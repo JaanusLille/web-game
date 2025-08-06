@@ -1,0 +1,1 @@
+// Core game logic (DOM elements, collisions, animation)
