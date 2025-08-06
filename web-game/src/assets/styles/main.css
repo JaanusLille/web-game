@@ -1,1 +1,18 @@
-/* Main stylesheet (imported in main.ts) */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f0f0f0; /* Optional */
+}
+
+#app {
+  position: relative;
+  width: min(90vmin, 90vw);
+  height: min(90vmin, 90vh);
+  background-color: #fff;
+  box-shadow: 0 0 20px rgba(0,0,0,0.2);
+}
