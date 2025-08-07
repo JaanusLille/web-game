@@ -4,6 +4,12 @@
   position: relative;
   width: 100%;
   height: 100%;
+
+  /*need theese stop block icon from appearing */
+  user-select: none;      /* prevent text selection */
+  -webkit-user-drag: none; /* prevent dragging images or elements */
+  cursor: default;        /* you can customize cursor */
+
 }
 
 .quadrant {
@@ -55,7 +61,7 @@
   position: absolute;
   width: 70vmin;
   height: 70vmin;
-  background-color: rgb(155, 117, 35);
+  background-color: rgb(155, 117, 35, 0.8);
   border: 0.8vmin solid black;
   border-radius: 50%;
   top: 50%;

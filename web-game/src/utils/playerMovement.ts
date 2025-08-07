@@ -20,18 +20,18 @@ export function setupPlayerMovement({player, arena, maxPowerDuration=1000,maxDis
     let mouseX = 0                         
     let mouseY = 0
 
-    arena.addEventListener('mousemove', (e) => {
+    document.addEventListener('mousemove', (e) => {
         mouseX = e.clientX
         mouseY = e.clientY
     })
 
-    arena.addEventListener('mousedown', (e) => {
+    document.addEventListener('mousedown', (e) => {
         if (e.button === 0) { // Left mouse button
             isMoving = true;
         }
     });
 
-    arena.addEventListener('mouseup', (e) => {
+    document.addEventListener('mouseup', (e) => {
         if (e.button === 0) {
             isMoving = false;
             player.vx = 0;

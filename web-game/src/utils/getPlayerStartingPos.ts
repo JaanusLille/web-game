@@ -1,5 +1,5 @@
 export function getPlayerStartingPosition(index: number, arenaSize: number, playerSize: number) {
-  const offset = arenaSize * 0.08;
+  const offset = arenaSize * 0.23;
 
   const positions = [
     { x: offset, y: offset }, // Top-left
