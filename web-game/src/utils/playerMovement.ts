@@ -1,17 +1,17 @@
-import { animateMovement } from "./animateMovement"
+import type { Player } from "../client/players"
 
 type MovementOptions = {
-    playerElement: HTMLDivElement
+    player: Player
     arena: HTMLElement
     maxPowerDuration?: number
     maxDistance?: number
 }
 
-export function setupPlayerMovement({playerElement, arena, maxPowerDuration=4000,maxDistance=200}: MovementOptions) {
+export function setupPlayerMovement({player, arena, maxPowerDuration=1000,maxDistance=200}: MovementOptions) {
     let isCharging = false
     let chargeStart = 0
-
-    const playerRect = () => playerElement.getBoundingClientRect()
+                   
+    const playerRect = () => player.element.getBoundingClientRect()
     // const arenaRect = () => arena.getBoundingClientRect()
 
     let mouseX = 0                         
@@ -42,21 +42,14 @@ export function setupPlayerMovement({playerElement, arena, maxPowerDuration=4000
             }
 
             const angle = Math.atan2(mouseY - playerCenter.y, mouseX - playerCenter.x)
-            const dx = Math.cos(angle) * distance
-            const dy = Math.sin(angle) * distance
-
-            const currentLeft = parseFloat(playerElement.style.left || '0')
-            const currentTop = parseFloat(playerElement.style.top || '0')
             
-
-            animateMovement( //wont work later on
-                playerElement,
-                currentLeft,
-                currentTop,
-                currentLeft + dx,
-                currentTop + dy,
-                400
-            );
+            player.vx = Math.cos(angle) * (distance / 0.3); // pixels per second
+            player.vy = Math.sin(angle) * (distance / 0.3);
+            
+            setTimeout(() => {
+                player.vx = 0
+                player.vy = 0
+            }, 300)
         }
 
     })

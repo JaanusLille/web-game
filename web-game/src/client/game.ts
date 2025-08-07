@@ -4,8 +4,11 @@ import { Player } from "./players";
 import { getPlayerStartingPosition } from "../utils/getPlayerStartingPos";
 import { setupPlayerMovement } from "../utils/playerMovement";
 
+import { setCurrentState } from "./state/gameState";
+import { startGameLoop } from "./loop/gameLoop";
 
-let players: Player[] = []
+
+export let players: Player[] = []
 let arena: HTMLElement
 let playerSize: number
 
@@ -14,6 +17,8 @@ export function initGame() {
     if (!arena) throw new Error('Arena not found in DOM')
 
     setUpPlayers()
+    setCurrentState("playing");
+    startGameLoop();
     
     window.addEventListener('resize', handleResize)
 
@@ -34,12 +39,13 @@ function setUpPlayers() {
     const pos = getPlayerStartingPosition(i, arenaSize, playerSize)
     const player = new Player(`player${i + 1}`, pos.x, pos.y, playerColors[i])
     player.setSize(playerSize)
-
+    
+    if (i === 0) {
     setupPlayerMovement({
-        playerElement: player.element,
+        player: player,
         arena: arena,
     });
-
+    }
     players.push(player)
     }
 }

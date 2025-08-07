@@ -4,6 +4,8 @@ export class Player {
     public element: HTMLDivElement;
     public x: number;
     public y: number;
+    public vx: number = 0;
+    public vy: number = 0;
     public id: string;
     public color: string;
 
@@ -35,5 +37,11 @@ export class Player {
 
     move(dx: number, dy: number) {
         this.setPosition(this.x + dx, this.y + dy)
+    }
+
+    updatePosition(delta: number) {
+        const dx = this.vx * delta
+        const dy = this.vy * delta
+        this.move(dx, dy)
     }
 }
