@@ -1,1 +1,5 @@
-// Vite entry point
+import { initGame } from "./game";
+
+window.addEventListener('DOMContentLoaded', () => {
+  initGame();
+});

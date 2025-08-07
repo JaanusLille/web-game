@@ -55,11 +55,19 @@
   position: absolute;
   width: 70vmin;
   height: 70vmin;
-  background-color: white;
+  background-color: rgb(155, 117, 35);
   border: 0.8vmin solid black;
   border-radius: 50%;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 2;
+}
+
+.player {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px black solid;
+  z-index: 3;
+  transition: transform 0.1s ease;
 }
