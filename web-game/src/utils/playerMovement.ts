@@ -1,3 +1,4 @@
+import { players } from "../client/game"
 import type { Player } from "../client/players"
 
 type MovementOptions = {
@@ -9,7 +10,9 @@ type MovementOptions = {
 
 export function setupPlayerMovement({player, arena, maxPowerDuration=1000,maxDistance=200}: MovementOptions) {
     let isCharging = false
+    let isBursting = false;
     let chargeStart = 0
+    let isMoving = false;
                    
     const playerRect = () => player.element.getBoundingClientRect()
     // const arenaRect = () => arena.getBoundingClientRect()
@@ -22,6 +25,20 @@ export function setupPlayerMovement({player, arena, maxPowerDuration=1000,maxDis
         mouseY = e.clientY
     })
 
+    arena.addEventListener('mousedown', (e) => {
+        if (e.button === 0) { // Left mouse button
+            isMoving = true;
+        }
+    });
+
+    arena.addEventListener('mouseup', (e) => {
+        if (e.button === 0) {
+            isMoving = false;
+            player.vx = 0;
+            player.vy = 0;
+        }
+    });
+
     document.addEventListener('keydown', (e) => {
         if (e.code === 'Space' && !isCharging) {
             isCharging = true
@@ -32,6 +49,7 @@ export function setupPlayerMovement({player, arena, maxPowerDuration=1000,maxDis
     document.addEventListener('keyup', (e)=> {
         if(e.code === "Space" && isCharging) {
             isCharging = false
+            isBursting = true
             const chargeDuration = Date.now() - chargeStart
             const chargeRatio = Math.min(chargeDuration / maxPowerDuration, 1)
             const distance = chargeRatio * maxDistance;
@@ -47,6 +65,7 @@ export function setupPlayerMovement({player, arena, maxPowerDuration=1000,maxDis
             player.vy = Math.sin(angle) * (distance / 0.3);
             
             setTimeout(() => {
+                isBursting = false;
                 player.vx = 0
                 player.vy = 0
             }, 300)
@@ -54,4 +73,29 @@ export function setupPlayerMovement({player, arena, maxPowerDuration=1000,maxDis
 
     })
 
+
+
+    function updateVelocity() {
+        if (isBursting) return;     
+        if (isMoving) {
+            const playerRect = player.element.getBoundingClientRect();
+            const playerCenter = {
+                x: playerRect.left + playerRect.width / 2,
+                y: playerRect.top + playerRect.height / 2,
+            };
+
+            const angle = Math.atan2(mouseY - playerCenter.y, mouseX - playerCenter.x);
+            const speed = maxDistance; 
+
+            player.vx = Math.cos(angle) * speed;
+            player.vy = Math.sin(angle) * speed;
+        } else if (!isCharging) {
+            
+            player.vx = 0;
+            player.vy = 0;
+        }
+        // If charging burst is active, don't overwrite vx/vy here — let burst run
+    }
+
+    return { updateVelocity };
 }

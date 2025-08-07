@@ -1,5 +1,6 @@
 import { getCurrentState } from "../state/gameState";
 import { players } from "../game";
+import { movementControl } from "../game";
 
 let lastTimeStamp = performance.now()
 
@@ -9,6 +10,9 @@ function gameLoop(timestamp: number) {
     lastTimeStamp = timestamp
 
     updatePlayers(delta)
+    if (movementControl) {
+      movementControl.updateVelocity();
+    }
     // updatePhysics();
     // checkCollisions();
     // renderGame();

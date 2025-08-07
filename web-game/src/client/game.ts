@@ -9,6 +9,7 @@ import { startGameLoop } from "./loop/gameLoop";
 
 
 export let players: Player[] = []
+export let movementControl: ReturnType<typeof setupPlayerMovement> | null = null;
 let arena: HTMLElement
 let playerSize: number
 
@@ -41,10 +42,10 @@ function setUpPlayers() {
     player.setSize(playerSize)
     
     if (i === 0) {
-    setupPlayerMovement({
+    movementControl = setupPlayerMovement({
         player: player,
         arena: arena,
-    });
+      });
     }
     players.push(player)
     }
