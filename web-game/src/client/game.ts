@@ -2,14 +2,15 @@
 
 import { Player } from "./players";
 import { getPlayerStartingPosition } from "../utils/getPlayerStartingPos";
-import { setupPlayerMovement } from "../utils/playerMovement";
+
+import { initPlayerControls } from "./controls";
 
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
 
 
 export let players: Player[] = []
-export let movementControl: ReturnType<typeof setupPlayerMovement> | null = null;
+
 let arena: HTMLElement
 let playerSize: number
 
@@ -42,10 +43,11 @@ function setUpPlayers() {
     player.setSize(playerSize)
     
     if (i === 0) {
-    movementControl = setupPlayerMovement({
-        player: player,
-        arena: arena,
-      });
+    initPlayerControls(
+        player,
+        arena,
+        { maxPowerDuration: 1000, maxDistance: 200}
+      );
     }
     players.push(player)
     }

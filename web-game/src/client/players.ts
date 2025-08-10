@@ -8,12 +8,14 @@ export class Player {
     public vy: number = 0;
     public id: string;
     public color: string;
+    public size: number;
 
     constructor(id: string, x: number, y: number, color: string) {
         this.id = id;
         this.x = x;
         this.y = y;
         this.color = color;
+        this.size = 0;
 
         this.element = document.createElement('div')
         this.element.className = 'player'
@@ -31,6 +33,7 @@ export class Player {
     }
 
     setSize(size: number){
+        this.size = size; 
         this.element.style.width = `${size}px`
         this.element.style.height = `${size}px`
     }
@@ -40,6 +43,15 @@ export class Player {
     }
 
     updatePosition(delta: number) {
+
+        const friction = 0.2; 
+        this.vx *= Math.pow(friction, delta);
+        this.vy *= Math.pow(friction, delta);
+
+
+        if (Math.abs(this.vx) < 0.01) this.vx = 0;
+        if (Math.abs(this.vy) < 0.01) this.vy = 0;
+
         const dx = this.vx * delta
         const dy = this.vy * delta
         this.move(dx, dy)
