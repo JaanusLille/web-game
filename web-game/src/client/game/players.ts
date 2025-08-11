@@ -1,4 +1,4 @@
-
+import type { PlayerNetData } from "./network/playerNetData";
 
 export class Player {
     public element: HTMLDivElement;
@@ -56,5 +56,30 @@ export class Player {
         const dx = this.vx * delta
         const dy = this.vy * delta
         this.move(dx, dy)
+    }
+
+    public toNetData(): PlayerNetData {
+        return {
+            id: this.id,
+            x: this.x,
+            y: this.y,
+            vx: this.vx,
+            vy: this.vy,
+            size: this.size,
+            color: this.color,
+            isOut: this.isOut
+        };
+    }
+
+    public fromNetData(data: PlayerNetData) {
+        this.x = data.x;
+        this.y = data.y;
+        this.vx = data.vx;
+        this.vy = data.vy;
+        this.size = data.size;
+        this.color = data.color;
+        this.isOut = data.isOut;
+        this.setPosition(this.x, this.y);
+        this.setSize(this.size);
     }
 }
