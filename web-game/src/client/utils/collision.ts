@@ -42,7 +42,9 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
         const minDistance = (p1.size / 2) + (p2.size / 2)
 
         if (distance < minDistance && distance > 0) {
+
             const overlap = minDistance - distance
+
             const nx = dx / distance
             const ny = dy / distance
 
@@ -51,20 +53,33 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
 
             p1.x -= pushX
             p1.y -= pushY
-             p2.x -= pushX
-            p2.y -= pushY
+            p2.x += pushX
+            p2.y += pushY
 
-            // velocity swap
+            const rvx = p2.vx - p1.vx;
+            const rvy = p2.vy - p1.vy;
 
-            const tempVx = p1.vx
-            const tempVy = p1.vy
-            p1.vx = p2.vx
-            p1.vy = p2.vy
-            p2.vx = tempVx
-            p2.vy = tempVy
+            const velAlongNormal = rvx * nx + rvy * ny;
+            if (velAlongNormal > 0) return;
+
+            const restitution = 0.8;
+            const friction = 0.98;
+
+            const j = -(1 + restitution) * velAlongNormal / 2
+
+            const impulseX = j * nx
+            const impulseY = j * ny
+
+            
+
+            //impulse apply
+            p1.vx -= impulseX
+            p1.vy -= impulseY
+            p2.vx += impulseX
+            p2.vy += impulseY
 
 
-            const friction = 0.95; // 1 = no friction, 0.9 = lose 10% per collision
+             // 1 = no friction, 0.9 = lose 10% per collision
             p1.vx *= friction;
             p1.vy *= friction;
             p2.vx *= friction;
