@@ -25,3 +25,13 @@ export function stopSong() {
         currentAudio = null
     }
 }
+
+export function playBounceSound() {
+    const sound = new Audio('/src/assets/sounds/punch-kick-1.mp3')
+    sound.play()
+}
+
+export function playPlayerOutSound () {
+    const sound = new Audio('/src/assets/sounds/metal-punch.mp3')
+    sound.play()
+}

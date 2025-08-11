@@ -27,11 +27,11 @@ function gameLoop(timestamp: number) {
 }
 
 function updateCollisions() {
-    // const arena = document.getElementById("game-container")!
+    const arena = document.getElementById("arena-circle")!
     
-    // for (const player of players) {
-    //     checkCircleArenaCollision(player, arena)
-    // }
+    for (const player of players) {
+        checkCircleArenaCollision(player, arena)
+    }
 
     // Player-to-player collisions
     for (let i = 0; i < players.length; i++) {

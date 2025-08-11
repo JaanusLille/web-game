@@ -6,6 +6,6 @@ window.addEventListener('DOMContentLoaded', () => {
   initGame();
   startTimer()
   document.addEventListener("click", () => {
-    playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 0.5 })
+    playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 })
 }, { once: true })
 });

@@ -9,6 +9,7 @@ export class Player {
     public id: string;
     public color: string;
     public size: number;
+    public isOut: boolean = false;
 
     constructor(id: string, x: number, y: number, color: string) {
         this.id = id;

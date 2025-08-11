@@ -1,38 +1,36 @@
 import type { Player } from "../players";
+import { playBounceSound } from "../sound";
+import { playPlayerOutSound } from "../sound";
 
 export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
+    const arenaRect = arena.getBoundingClientRect();
+    const containerRect = arena.parentElement!.getBoundingClientRect();
 
-    const arenaRect = arena.getBoundingClientRect()
     const arenaCenter = {
-        x: arenaRect.width / 2,
-        y: arenaRect.height / 2
-    }
-    const arenaRadius = arenaRect.width / 2 //perfect circle
+        x: (arenaRect.left - containerRect.left) + arenaRect.width / 2,
+        y: (arenaRect.top - containerRect.top) + arenaRect.height / 2
+    };
 
-    const playerRadius = player.size / 2
+    const arenaRadius = arenaRect.width / 2;
+    const playerRadius = player.size / 2;
 
-    const dx = player.x - arenaCenter.x
-    const dy = player.y - arenaCenter.y
-    const distance = Math.sqrt(dx * dx + dy * dy)
+    const playerCenterX = player.x + playerRadius;
+    const playerCenterY = player.y + playerRadius;
 
-    const maxDistance = arenaRadius - playerRadius
+    const dx = playerCenterX - arenaCenter.x;
+    const dy = playerCenterY - arenaCenter.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    const maxDistance = arenaRadius - playerRadius;
 
     if (distance > maxDistance) {
-
-        const angle = Math.atan2(dy, dx)
-        player.x = arenaCenter.x + Math.cos(angle) * maxDistance
-        player.y = arenaCenter.y + Math.sin(angle) * maxDistance
-
-        // Stop player velocity pushing them outside
-        player.vx = 0
-        player.vy = 0
-
-        player.setPosition(player.x, player.y)
+        if (!player.isOut) {
+            playPlayerOutSound();
+            player.isOut = true;
+        }
+    } else {
+        player.isOut = false;
     }
-
-
-
-
 }
 
     export function checkCircleCircleCollision(p1: Player, p2: Player) {
@@ -42,7 +40,7 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
         const minDistance = (p1.size / 2) + (p2.size / 2)
 
         if (distance < minDistance && distance > 0) {
-
+            playBounceSound()
             const overlap = minDistance - distance
 
             const nx = dx / distance
