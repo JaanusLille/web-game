@@ -22,7 +22,7 @@ export function initGame() {
     setCurrentState("playing");
     startGameLoop();
     
-    window.addEventListener('resize', handleResize)
+    // window.addEventListener('resize', handleResize)
 
 }
 
@@ -53,6 +53,11 @@ function setUpPlayers() {
     }
 }
 
-function handleResize() {
-  setUpPlayers();
-}
+
+// commented out because resizing actually complicates 
+// stuff and really is not needed if i make fixed game area size 
+// for all screens on pc.
+
+// function handleResize() {
+//   setUpPlayers();
+// }
