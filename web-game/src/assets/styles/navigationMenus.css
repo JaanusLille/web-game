@@ -1,13 +1,3 @@
-/* Generic styles for the body to center the menu */
-body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #303030;
-}
 
 #front-page-menu {
     display: flex;
