@@ -1,1 +1,27 @@
 // Audio handling
+//type annotation
+let currentAudio: HTMLAudioElement | null = null //can also be null, Start with it set to null
+
+export function playSong(src: string, {loop = false, volume = 1.0} = {}) {
+    if (currentAudio) {
+        currentAudio.pause()
+        currentAudio = null
+    }
+
+    const audio = new Audio(src)
+    audio.loop = loop
+    audio.volume = volume
+    audio.play().catch(error => {
+        console.warn("Unable to play audio: ", error)
+    })
+
+    currentAudio = audio
+    return audio
+}
+
+export function stopSong() {
+    if(currentAudio) {
+        currentAudio.pause()
+        currentAudio = null
+    }
+}

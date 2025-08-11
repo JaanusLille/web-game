@@ -13,7 +13,7 @@ export type ControlState = {
 
 export function setupControls(player: Player, {
     maxPowerDuration = 1000,
-    maxDistance = 200
+    maxDistance = 800
 } = {}) {
     const state: ControlState = {
         mouseX: 0,
@@ -38,8 +38,6 @@ export function setupControls(player: Player, {
     document.addEventListener("mouseup", (e) => {
         if (e.button === 0) {
             state.isMoving = false
-            player.vx = 0
-            player.vy = 0
         }
     })
 
@@ -70,9 +68,7 @@ export function setupControls(player: Player, {
 
             setTimeout(() => {
                 state.isBursting = false
-                player.vx = 0
-                player.vy = 0
-            }, 300)
+            }, 600) // Player can't move right after burst
         }
     })
 
