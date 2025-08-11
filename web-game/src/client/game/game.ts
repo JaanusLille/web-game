@@ -1,7 +1,7 @@
 // Core game logic (DOM elements, collisions, animation)
 
 import { Player } from "./players";
-import { getPlayerStartingPosition } from "../utils/getPlayerStartingPos";
+import { getPlayerStartingPosition } from "../../utils/getPlayerStartingPos";
 
 import { initPlayerControls } from "./controls";
 
