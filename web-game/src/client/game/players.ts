@@ -43,6 +43,14 @@ export class Player {
         this.setPosition(this.x + dx, this.y + dy)
     }
 
+    updateColor() {
+    if (this.isOut) {
+        this.element.style.backgroundColor = 'gray'
+    } else {
+        this.element.style.backgroundColor = this.color
+    }
+    }
+
     updatePosition(delta: number) {
 
         const friction = 0.2; 
@@ -56,6 +64,7 @@ export class Player {
         const dx = this.vx * delta
         const dy = this.vy * delta
         this.move(dx, dy)
+        this.updateColor() //Temporally placed here, MOVE LATER!
     }
 
     public toNetData(): PlayerNetData {
@@ -81,5 +90,6 @@ export class Player {
         this.isOut = data.isOut;
         this.setPosition(this.x, this.y);
         this.setSize(this.size);
+        // this.updateColor()
     }
 }

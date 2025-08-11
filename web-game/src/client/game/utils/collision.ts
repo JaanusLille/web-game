@@ -33,14 +33,27 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
     }
 }
 
+    let lastBounceTime = 0
+    const bounceCooldown = 500
+
     export function checkCircleCircleCollision(p1: Player, p2: Player) {
         const dx = p2.x - p1.x
         const dy = p2.y - p1.y
         const distance = Math.sqrt(dx * dx + dy * dy)
         const minDistance = (p1.size / 2) + (p2.size / 2)
 
+
+
         if (distance < minDistance && distance > 0) {
-            playBounceSound()
+            //--------------bounce
+            const now = Date.now();
+
+            if (now - lastBounceTime >= bounceCooldown) {
+                playBounceSound();
+                lastBounceTime = now;
+            }
+            //-----------------------------------
+
             const overlap = minDistance - distance
 
             const nx = dx / distance
