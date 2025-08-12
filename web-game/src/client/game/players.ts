@@ -10,6 +10,7 @@ export class Player {
     public color: string;
     public size: number;
     public isOut: boolean = false;
+    private lastAngleRad = 0;
 
     constructor(id: string, x: number, y: number, color: string) {
         this.id = id;
@@ -21,6 +22,12 @@ export class Player {
         this.element = document.createElement('div')
         this.element.className = 'player'
         this.element.style.backgroundColor = this.color
+
+        this.element.style.backgroundImage = 'url("/src/assets/images/SumoCharRed.png")';
+        this.element.style.backgroundSize = 'cover';
+        this.element.style.backgroundRepeat = 'no-repeat';
+        this.element.style.backgroundPosition = 'center';
+
         this.setPosition(x, y);
 
         document.getElementById('game-container')?.appendChild(this.element)
@@ -49,6 +56,25 @@ export class Player {
     } else {
         this.element.style.backgroundColor = this.color
     }
+    }
+
+    //LastAngleRad is tracked to fix rotation interpolation problem that makes character 
+    // do 360 turn on full rotation(css rotation uses absolute angles, when angle from Math.atan2 jumps from +179° to -179°,
+    // the browser sees it as a huge change and spins the shortest way, opposite direction )
+    setRotation(angleRad: number) {
+        // Offset if your sprite faces up
+        const adjusted = angleRad + Math.PI / 2;
+
+        // Normalize both to -π..π range
+        let diff = adjusted - this.lastAngleRad;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+
+        const smoothAngle = this.lastAngleRad + diff;
+        this.lastAngleRad = smoothAngle;
+
+        const angleDeg = smoothAngle * (180 / Math.PI);
+        this.element.style.transform = `rotate(${angleDeg}deg)`;
     }
 
     updatePosition(delta: number) {

@@ -11,6 +11,8 @@ export type ControlState = {
     isMoving: boolean
 }
 
+export const controlStates: Record<string, ControlState> = {};
+
 export function setupControls(player: Player, {
     maxPowerDuration = 1000,
     maxDistance = 800
@@ -23,6 +25,8 @@ export function setupControls(player: Player, {
         chargeStart: 0,
         isMoving: false
     }
+    //saving state for gameloop to use it
+    controlStates[player.id] = state;
 
     const playerRect = () => player.element.getBoundingClientRect()
 
