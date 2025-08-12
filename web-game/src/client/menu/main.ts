@@ -10,7 +10,7 @@ async function renderPage(pageName: string) {
 
     switch (pageName) {
         case 'front-page-menu':
-            newPageElement = await createFrontPageMenu();
+            newPageElement = await createFrontPage();
             break;
         case 'singleplayer-lobby':
             newPageElement = await createSingleplayerLobby();
@@ -18,8 +18,14 @@ async function renderPage(pageName: string) {
         case 'game':
             newPageElement = await prepareGame();
             break;
+        case 'tutorial':
+            newPageElement = await createTutorial();
+            break;
+        case 'settings':
+            newPageElement = await createSettings();
+            break;
         default:
-            newPageElement = await createFrontPageMenu();
+            newPageElement = await createFrontPage();
     }
 
     app.appendChild(newPageElement);
@@ -35,7 +41,7 @@ async function fetchHTML(componentName: string) {
   return responseText
 }
 
-async function createFrontPageMenu(): Promise<HTMLDivElement> {
+async function createFrontPage(): Promise<HTMLDivElement> {
 
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('front-page');
@@ -72,6 +78,20 @@ async function createSingleplayerLobby(): Promise<HTMLDivElement> {
         // This button's job is to start the game
         initGame();
     });
+
+    return tempDiv;
+}
+
+async function createTutorial(): Promise<HTMLDivElement> {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = await fetchHTML('tutorial');
+
+    return tempDiv;
+}
+
+async function createSettings(): Promise<HTMLDivElement> {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = await fetchHTML('settings');
 
     return tempDiv;
 }
