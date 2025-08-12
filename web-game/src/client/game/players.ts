@@ -20,7 +20,7 @@ export class Player {
         this.size = 0;
 
         this.element = document.createElement('div')
-        this.element.className = 'player'
+        this.element.className = 'player-character'
         this.element.style.backgroundColor = this.color
 
         this.element.style.backgroundImage = 'url("/src/assets/images/SumoCharRed.png")';

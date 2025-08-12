@@ -65,9 +65,9 @@ async function createFrontPageMenu(): Promise<HTMLDivElement> {
 
 async function createSingleplayerLobby(): Promise<HTMLDivElement> {
     const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = await fetchHTML('single-player-lobby');
+    tempDiv.innerHTML = await fetchHTML('singleplayer-lobby');
 
-    const startButton = tempDiv.querySelector('#start-solo-game-btn') as HTMLButtonElement;
+    const startButton = tempDiv.querySelector('#start-game-btn') as HTMLButtonElement;
     startButton.addEventListener('click', () => {
         // This button's job is to start the game
         initGame();

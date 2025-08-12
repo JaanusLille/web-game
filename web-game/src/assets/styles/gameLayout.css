@@ -25,7 +25,7 @@
   z-index: 2;
 }
 
-.player {
+.player-character {
   width: 5vmin;
   height: 5vmin;
   position: absolute;
