@@ -9,12 +9,17 @@ async function renderPage(pageName: string) {
     let newPageElement: HTMLDivElement;
 
     switch (pageName) {
-        case 'front-page-menu':
+        case 'front-page':
             newPageElement = await createFrontPage();
             break;
         case 'singleplayer-lobby':
             newPageElement = await createSingleplayerLobby();
             break;
+        // case 'multiplayer-lobby':
+        //     newPageElement = await
+        //     //newPageElement = await createMultiplayerBrowser();
+        //     //Multiplayer goes to browser which then either creates or joins a session
+        //     break;
         case 'game':
             newPageElement = await prepareGame();
             break;
@@ -46,6 +51,11 @@ async function createFrontPage(): Promise<HTMLDivElement> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('front-page');
 
+const testButton = tempDiv.querySelector('#test-game-btn') as HTMLButtonElement;
+    testButton.addEventListener('click', () => {
+        renderPage('game');
+    });
+
     const singleplayerButton = tempDiv.querySelector('#singleplayer-lobby-btn') as HTMLButtonElement;
     singleplayerButton.addEventListener('click', () => {
         renderPage('singleplayer-lobby');
@@ -53,7 +63,7 @@ async function createFrontPage(): Promise<HTMLDivElement> {
 
     const multiplayerButton = tempDiv.querySelector('#multiplayer-lobby-btn') as HTMLButtonElement;
     multiplayerButton.addEventListener('click', () => {
-        renderPage('game');
+        renderPage('multiplayer-lobby');
     });
 
     const settingsButton = tempDiv.querySelector('#settings-btn') as HTMLButtonElement;
