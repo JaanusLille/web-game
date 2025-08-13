@@ -4,8 +4,16 @@ import { playSong, stopSong } from "../game/sound";
 
 const app = document.getElementById('app') as HTMLDivElement;
 
-async function renderPage(pageName: string) {
+const pageHistory: string[] = [];
+
+async function renderPage(pageName: string, addToHistory: boolean = true) {
     app.innerHTML = ''; // Clear the previous content
+
+    //Check if the requested page is already written in history, if it isn't, record it
+    if (addToHistory && pageHistory[pageHistory.length - 1] !== pageName) {
+        pageHistory.push(pageName);
+    }
+
     let newPageElement: HTMLDivElement;
 
     switch (pageName) {
@@ -15,11 +23,12 @@ async function renderPage(pageName: string) {
         case 'singleplayer-lobby':
             newPageElement = await createSingleplayerLobby();
             break;
-        // case 'multiplayer-lobby':
-        //     newPageElement = await
-        //     //newPageElement = await createMultiplayerBrowser();
-        //     //Multiplayer goes to browser which then either creates or joins a session
-        //     break;
+        case 'session-browser':
+            newPageElement = await createSessionBrowser()
+            break;
+        case 'multiplayer-lobby':
+            newPageElement = await createMultiplayerLobby()
+            break;
         case 'game':
             newPageElement = await prepareGame();
             break;
@@ -46,32 +55,38 @@ async function fetchHTML(componentName: string) {
   return responseText
 }
 
+function goBack() {
+    if (pageHistory.length > 1) {
+        pageHistory.pop();
+
+        const previousPage = pageHistory[pageHistory.length-1];
+        renderPage(previousPage, false);
+    } else {
+        renderPage('front-page', false);
+    }
+}
 async function createFrontPage(): Promise<HTMLDivElement> {
 
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('front-page');
 
-const testButton = tempDiv.querySelector('#test-game-btn') as HTMLButtonElement;
-    testButton.addEventListener('click', () => {
-        renderPage('game');
+    const testButton = tempDiv.querySelector('.test-game-btn') as HTMLButtonElement;
+    testButton.addEventListener('click', async  () => {
+        await renderPage('game');
+        startGame();
     });
 
-    const singleplayerButton = tempDiv.querySelector('#singleplayer-lobby-btn') as HTMLButtonElement;
+    const singleplayerButton = tempDiv.querySelector('.singleplayer-lobby-btn') as HTMLButtonElement;
     singleplayerButton.addEventListener('click', () => {
         renderPage('singleplayer-lobby');
     });
 
-    const multiplayerButton = tempDiv.querySelector('#multiplayer-lobby-btn') as HTMLButtonElement;
+    const multiplayerButton = tempDiv.querySelector('.multiplayer-lobby-btn') as HTMLButtonElement;
     multiplayerButton.addEventListener('click', () => {
-        renderPage('multiplayer-lobby');
+        renderPage('session-browser');
     });
 
-    const settingsButton = tempDiv.querySelector('#settings-btn') as HTMLButtonElement;
-    settingsButton.addEventListener('click', () => {
-        renderPage('settings');
-    });
-
-    const tutorialButton = tempDiv.querySelector('#tutorial-btn') as HTMLButtonElement;
+    const tutorialButton = tempDiv.querySelector('.tutorial-btn') as HTMLButtonElement;
     tutorialButton.addEventListener('click', () => {
         renderPage('tutorial');
     });
@@ -81,14 +96,22 @@ const testButton = tempDiv.querySelector('#test-game-btn') as HTMLButtonElement;
 
 async function createSingleplayerLobby(): Promise<HTMLDivElement> {
     const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = await fetchHTML('singleplayer-lobby');
+    tempDiv.innerHTML = await fetchHTML('lobby-container');
 
-    const startButton = tempDiv.querySelector('#start-game-btn') as HTMLButtonElement;
-    startButton.addEventListener('click', () => {
-        // This button's job is to start the game
-        initGame();
-    });
+    return tempDiv;
+}
 
+async function createMultiplayerLobby(): Promise<HTMLDivElement> {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = await fetchHTML('lobby-container');
+
+    return tempDiv;
+}
+
+async function createSessionBrowser(): Promise<HTMLDivElement> {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = await fetchHTML('session-browser');
+    
     return tempDiv;
 }
 
@@ -109,17 +132,39 @@ async function createSettings(): Promise<HTMLDivElement> {
 async function prepareGame(): Promise<HTMLDivElement> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('game');
-
     return tempDiv
 }
 
 function startGame() {
     initGame();
-    startTimer()
     document.addEventListener("click", () => {
         playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 })
     }, { once: true })
 }
 
-// Initial load
+// Initial load + Global buttons
+
+app.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.classList.contains('back-btn')) {
+        // Call a function to navigate back
+        goBack();
+    }
+});
+
+app.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.classList.contains('settings-btn')) {
+        renderPage('settings')
+    }
+});
+// It is probably best not to have a global game start, since we will be adding modifiers and other constraints
+app.addEventListener('click', async (event) => {
+    const target = event.target as HTMLElement;
+    if (target.classList.contains('start-btn')) {
+        await renderPage('game');
+        startGame();
+    }
+});
+
 renderPage('front-page');
