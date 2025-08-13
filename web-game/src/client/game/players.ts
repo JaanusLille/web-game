@@ -1,4 +1,5 @@
 import type { PlayerNetData } from "./network/playerNetData";
+import { sendPlayerData } from "../network/network";
 
 export class Player {
     public element: HTMLDivElement;
@@ -113,6 +114,7 @@ export class Player {
 
         this.moveNormalized(this.vx * delta, this.vy * delta);
         this.updateColor();
+        sendPlayerData(this.toNetData());
     }
 
     public toNetData(): PlayerNetData {
