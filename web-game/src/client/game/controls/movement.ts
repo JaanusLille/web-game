@@ -10,6 +10,12 @@ export function updateVelocity(
 ) {
     if (controls.isBursting) return
 
+    const arena = document.getElementById('game-container');
+    if (!arena) return;
+
+    const arenaWidth = arena.getBoundingClientRect().width;
+    const speedNorm = maxDistance / arenaWidth;
+
     if (controls.isMoving) {
         const playerRect = player.element.getBoundingClientRect()
         const center = {
@@ -18,10 +24,9 @@ export function updateVelocity(
         }
 
         const angle = Math.atan2(controls.mouseY - center.y, controls.mouseX - center.x)
-        const speed = maxDistance
-
-        player.vx = Math.cos(angle) * speed
-        player.vy = Math.sin(angle) * speed
+        
+        player.vx = Math.cos(angle) * speedNorm
+        player.vy = Math.sin(angle) * speedNorm
     } else if (!controls.isCharging) {
         player.vx = 0
         player.vy = 0

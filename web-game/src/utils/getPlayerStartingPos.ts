@@ -1,11 +1,12 @@
 export function getPlayerStartingPosition(index: number, arenaSize: number, playerSize: number) {
-  const offset = arenaSize * 0.23;
+  const offsetFromWall = arenaSize * 0.24; // distance from wall to player edge
+  const halfSize = playerSize / 2;
 
   const positions = [
-    { x: offset, y: offset }, // Top-left
-    { x: arenaSize - playerSize - offset, y: offset }, // Top-right
-    { x: offset, y: arenaSize - playerSize - offset }, // Bottom-left
-    { x: arenaSize - playerSize - offset, y: arenaSize - playerSize - offset }, // Bottom-right
+    { x: offsetFromWall + halfSize, y: offsetFromWall + halfSize }, // Top-left center
+    { x: arenaSize - offsetFromWall - halfSize, y: offsetFromWall + halfSize }, // Top-right center
+    { x: offsetFromWall + halfSize, y: arenaSize - offsetFromWall - halfSize }, // Bottom-left center
+    { x: arenaSize - offsetFromWall - halfSize, y: arenaSize - offsetFromWall - halfSize }, // Bottom-right center
   ];
 
   return positions[index];

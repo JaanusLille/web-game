@@ -3,6 +3,9 @@ import { playBounceSound } from "../sound";
 import { playPlayerOutSound } from "../sound";
 
 export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
+    const container = document.getElementById('game-container');
+    if (!container) return;
+
     const arenaRect = arena.getBoundingClientRect();
     const containerRect = arena.parentElement!.getBoundingClientRect();
 
@@ -12,13 +15,13 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
     };
 
     const arenaRadius = arenaRect.width / 2;
-    const playerRadius = player.size / 2;
+ 
+    const playerPx = player.nx * containerRect.width;
+    const playerPy = player.ny * containerRect.height;
+    const playerRadius = (player.nsize * containerRect.width) / 2;
 
-    const playerCenterX = player.x + playerRadius;
-    const playerCenterY = player.y + playerRadius;
-
-    const dx = playerCenterX - arenaCenter.x;
-    const dy = playerCenterY - arenaCenter.y;
+    const dx = playerPx - arenaCenter.x;
+    const dy = playerPy - arenaCenter.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     const maxDistance = arenaRadius - playerRadius;
@@ -37,11 +40,23 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
     const bounceCooldown = 500
 
     export function checkCircleCircleCollision(p1: Player, p2: Player) {
-        const dx = p2.x - p1.x
-        const dy = p2.y - p1.y
-        const distance = Math.sqrt(dx * dx + dy * dy)
-        const minDistance = (p1.size / 2) + (p2.size / 2)
+        const container = document.getElementById('game-container');
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
 
+            // Convert normalized to pixel positions
+        const p1x = p1.nx * rect.width;
+        const p1y = p1.ny * rect.height;
+        const p2x = p2.nx * rect.width;
+        const p2y = p2.ny * rect.height;
+
+        const p1r = (p1.nsize * rect.width) / 2;
+        const p2r = (p2.nsize * rect.width) / 2;
+
+        const dx = p2x - p1x;
+        const dy = p2y - p1y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const minDistance = p1r + p2r;
 
 
         if (distance < minDistance && distance > 0) {
@@ -62,10 +77,13 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
             const pushX = nx * overlap / 2
             const pushY = ny * overlap / 2
 
-            p1.x -= pushX
-            p1.y -= pushY
-            p2.x += pushX
-            p2.y += pushY
+            const pushNormX = pushX / rect.width;
+            const pushNormY = pushY / rect.height;
+
+            p1.nx -= pushNormX;
+            p1.ny -= pushNormY;
+            p2.nx += pushNormX;
+            p2.ny += pushNormY;
 
             const rvx = p2.vx - p1.vx;
             const rvy = p2.vy - p1.vy;

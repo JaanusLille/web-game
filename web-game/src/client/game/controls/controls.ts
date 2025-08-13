@@ -57,9 +57,16 @@ export function setupControls(player: Player, {
             state.isCharging = false
             state.isBursting = true
 
+            const container = document.getElementById('game-container');
+            if (!container) return;
+
+            const arenaWidth = container.getBoundingClientRect().width;
+
             const chargeDuration = Date.now() - state.chargeStart
             const chargeRatio = Math.min(chargeDuration / maxPowerDuration, 1)
-            const distance = chargeRatio * maxDistance
+
+            const maxDistanceNorm = maxDistance / arenaWidth;
+            const distanceNorm = chargeRatio * maxDistanceNorm;
 
             const center = {
                 x: playerRect().left + playerRect().width / 2,
@@ -67,8 +74,10 @@ export function setupControls(player: Player, {
             }
             const angle = Math.atan2(state.mouseY - center.y, state.mouseX - center.x)
 
-            player.vx = Math.cos(angle) * (distance / 0.3)
-            player.vy = Math.sin(angle) * (distance / 0.3)
+            const burstDuration = 0.3;
+
+            player.vx = Math.cos(angle) * (distanceNorm / burstDuration)
+            player.vy = Math.sin(angle) * (distanceNorm / burstDuration)
 
             setTimeout(() => {
                 state.isBursting = false

@@ -7,12 +7,13 @@ import { initPlayerControls } from "./controls";
 
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
+import { startTimer } from "./utils/timer";
 
 
 export let players: Player[] = []
 
 let arena: HTMLElement
-let playerSize: number
+// let playerSize: number
 
 export function initGame() {
     arena = document.getElementById('game-container')!
@@ -21,7 +22,9 @@ export function initGame() {
     setUpPlayers()
     setCurrentState("playing");
     startGameLoop();
-    
+    if (players[0]) {
+        startTimer(players[0].nsize);
+    }
     // window.addEventListener('resize', handleResize)
 
 }
@@ -29,27 +32,35 @@ export function initGame() {
 
 
 function setUpPlayers() {
-    const arenaRect = arena.getBoundingClientRect()
-    const arenaSize = arenaRect.width
-    playerSize = arenaSize * 0.08
-    const playerColors = ['red', 'blue', 'green', 'yellow']
+    const arenaRect = arena.getBoundingClientRect();
+    const arenaSize = arenaRect.width; 
+    const playerColors = ['red', 'blue', 'green', 'yellow'];
+    const defaultNSize = 0.05; // normalized size (0–1)
 
-    players.forEach(p => p.element.remove())
-    players = []
+    
+    players.forEach(p => p.element.remove());
+    players = [];
 
     for (let i = 0; i < 4; i++) {
-    const pos = getPlayerStartingPosition(i, arenaSize, playerSize)
-    const player = new Player(`player${i + 1}`, pos.x, pos.y, playerColors[i])
-    player.setSize(playerSize)
-    
-    if (i === 0) {
-    initPlayerControls(
-        player,
-        arena,
-        { maxPowerDuration: 1000, maxDistance: 200}
-      );
-    }
-    players.push(player)
+        
+        const player = new Player(`player${i + 1}`, 0, 0, playerColors[i]);
+        player.setSizeNormalized(defaultNSize);
+
+        const playerPixelSize = player.nsize * arenaSize;
+
+        const pos = getPlayerStartingPosition(i, arenaSize, playerPixelSize);
+
+        // players are divided into their own corners 
+        const nx = pos.x / arenaSize;
+        const ny = pos.y / arenaSize;
+        player.setPositionNormalized(nx, ny);
+
+        // controls for first player atm
+        if (i === 0) {
+            initPlayerControls(player, arena, { maxPowerDuration: 1000, maxDistance: 200 });
+        }
+
+        players.push(player);
     }
 }
 
