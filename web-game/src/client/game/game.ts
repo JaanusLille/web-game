@@ -8,6 +8,7 @@ import { initPlayerControls } from "./controls";
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
 import { startTimer } from "./utils/timer";
+import { playSong } from "./sound";
 
 
 export let players: Player[] = []
@@ -15,9 +16,15 @@ export let players: Player[] = []
 let arena: HTMLElement
 // let playerSize: number
 
+
+
 export function initGame() {
     arena = document.getElementById('game-container')!
     if (!arena) throw new Error('Arena not found in DOM')
+    
+
+    playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 })
+
 
     setUpPlayers()
     setCurrentState("playing");

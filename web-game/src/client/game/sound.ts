@@ -35,3 +35,9 @@ export function playPlayerOutSound () {
     const sound = new Audio('/src/assets/sounds/metal-punch.mp3')
     sound.play()
 }
+
+//Not used atm
+export function playForwardChargeSound () {
+    const sound = new Audio('/src/assets/sounds/metal-punch.mp3')
+    sound.play()
+}

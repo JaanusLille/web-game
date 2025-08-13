@@ -1,6 +1,5 @@
 import { initGame } from "../game/game";
-import { startTimer } from "../game/utils/timer";
-import { playSong, stopSong } from "../game/sound";
+
 
 const app = document.getElementById('app') as HTMLDivElement;
 
@@ -137,9 +136,6 @@ async function prepareGame(): Promise<HTMLDivElement> {
 
 function startGame() {
     initGame();
-    document.addEventListener("click", () => {
-        playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 })
-    }, { once: true })
 }
 
 // Initial load + Global buttons
