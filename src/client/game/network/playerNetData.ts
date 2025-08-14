@@ -15,3 +15,13 @@ export interface PlayerNetData {
 export interface GameStatePayLoad {
     players : PlayerNetData[]
 }
+
+export interface PlayerInputData {
+    id: string
+    mouseX: number
+    mouseY: number
+    isCharging: boolean
+    isBursting: boolean
+    chargeStart: number
+    isMoving: boolean
+}
