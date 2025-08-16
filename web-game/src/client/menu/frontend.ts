@@ -6,7 +6,7 @@ const app = document.getElementById('app') as HTMLDivElement;
 const pageHistory: string[] = [];
 
 async function renderPage(pageName: string, addToHistory: boolean = true) {
-    app.innerHTML = ''; // Clear the previous content
+    app.innerHTML = '';
 
     //Check if the requested page is already written in history, if it isn't, record it
     if (addToHistory && pageHistory[pageHistory.length - 1] !== pageName) {
@@ -29,7 +29,7 @@ async function renderPage(pageName: string, addToHistory: boolean = true) {
             newPageElement = await createMultiplayerLobby()
             break;
         case 'game':
-            newPageElement = await prepareGame();
+            newPageElement = await prepareGameHTML();
             break;
         case 'tutorial':
             newPageElement = await createTutorial();
@@ -42,6 +42,7 @@ async function renderPage(pageName: string, addToHistory: boolean = true) {
     }
 
     app.appendChild(newPageElement);
+    
     if (pageName === 'game') {
         startGame();
     }
@@ -128,14 +129,27 @@ async function createSettings(): Promise<HTMLDivElement> {
     return tempDiv;
 }
 
-async function prepareGame(): Promise<HTMLDivElement> {
+async function prepareGameHTML(): Promise<HTMLDivElement> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('game');
-    return tempDiv
+
+    return tempDiv;
 }
 
-function startGame() {
+async function startGame() {
     initGame();
+}
+
+function pauseGame() {
+    console.log("Game is now paused.");
+}
+
+function resumeGame() {
+    console.log("Game is now resumed.");
+}
+
+function quitGame() {
+    console.log("Player quit the game")
 }
 
 // Initial load + Global buttons
@@ -147,7 +161,7 @@ app.addEventListener('click', (event) => {
         goBack();
     }
 });
-
+// This will probably be have to be made local to avoid rendering in-game or otherwise another settings btn would need to be made
 app.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
     if (target.classList.contains('settings-btn')) {
@@ -160,6 +174,35 @@ app.addEventListener('click', async (event) => {
     if (target.classList.contains('start-btn')) {
         await renderPage('game');
         startGame();
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    const pauseModal = document.getElementById('pause-modal');
+    const winscreenModal = document.getElementById('winscreen-modal');
+
+    if (event.key === 'Escape' && pauseModal) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        pauseModal.classList.toggle('hidden');
+        if (pauseModal.classList.contains('hidden')) {
+            resumeGame();
+        } else {
+            pauseGame();
+        }
+    }
+
+    if (event.ctrlKey && winscreenModal) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        winscreenModal.classList.toggle('hidden');
+        if (winscreenModal.classList.contains('hidden')) {
+            resumeGame();
+        } else {
+            pauseGame();
+        }
     }
 });
 
