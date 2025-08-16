@@ -9,31 +9,36 @@ import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
 import { startTimer } from "./utils/timer";
 import { playSong } from "./sound";
+import { connectSocket } from "./network/socket";
+import { socket } from "./network/socket";
 
 
 export let players: Player[] = []
 
-let arena: HTMLElement
+let arena: HTMLDivElement
 // let playerSize: number
 
 
 
 export function initGame() {
-    arena = document.getElementById('game-container')!
+    arena = document.getElementById('game-container')! as HTMLDivElement
     if (!arena) throw new Error('Arena not found in DOM')
     
 
     playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 })
 
 
-    setUpPlayers()
+    setUpPlayers() 
     setCurrentState("playing");
     startGameLoop();
     if (players[0]) {
-        startTimer(players[0].nsize);
+        startTimer(players[0].size);
     }
-    // window.addEventListener('resize', handleResize)
 
+    socket.on("state", (snapshot) => {
+        console.log("Got server state:", snapshot);
+        // Later: update Player.fromNetData(snapshot)
+    });
 }
 
 
@@ -42,7 +47,7 @@ function setUpPlayers() {
     const arenaRect = arena.getBoundingClientRect();
     const arenaSize = arenaRect.width; 
     const playerColors = ['red', 'blue', 'green', 'yellow'];
-    const defaultNSize = 0.05; // normalized size (0–1)
+    
 
     
     players.forEach(p => p.element.remove());
@@ -50,32 +55,36 @@ function setUpPlayers() {
 
     for (let i = 0; i < 4; i++) {
         
-        const player = new Player(`player${i + 1}`, 0, 0, playerColors[i]);
-        player.setSizeNormalized(defaultNSize);
+        const player = new Player(
+            /* id    */     `player${i + 1}`,
+            /* x     */     0,
+            /* y     */     0,
+            /* size  */     0.05,
+            /* color */     playerColors[i],
+            /*container */  arena
+        );
+        
 
-        const playerPixelSize = player.nsize * arenaSize;
+        const playerPixelSize = player.size * arenaSize;
 
-        const pos = getPlayerStartingPosition(i, arenaSize, playerPixelSize);
+        const pos = getPlayerStartingPosition({
+            index: i,
+            arenaSize: arenaSize,
+            playerSize: playerPixelSize
+        });
 
         // players are divided into their own corners 
-        const nx = pos.x / arenaSize;
-        const ny = pos.y / arenaSize;
-        player.setPositionNormalized(nx, ny);
+        const x = pos.x / arenaSize;
+        const y = pos.y / arenaSize;
+        player.setPositionNormalized(x, y);
 
         // controls for first player atm
         if (i === 0) {
+            socket.emit("spawnPlayer", { id: player.id, x, y });
             initPlayerControls(player, arena, { maxPowerDuration: 1000, maxDistance: 200 });
+            connectSocket()
         }
 
         players.push(player);
     }
 }
-
-
-// commented out because resizing actually complicates 
-// stuff and really is not needed if i make fixed game area size 
-// for all screens on pc.
-
-// function handleResize() {
-//   setUpPlayers();
-// }

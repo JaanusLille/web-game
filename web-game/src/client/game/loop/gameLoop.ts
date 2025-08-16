@@ -3,6 +3,8 @@ import { players } from "../game";
 import { updatePlayerControls } from "../controls";
 import { checkCircleArenaCollision, checkCircleCircleCollision } from "../utils/collision";
 import { controlStates } from "../controls/controls";
+
+
 let lastTimeStamp = performance.now()
 
 function gameLoop(timestamp: number) {
@@ -10,12 +12,9 @@ function gameLoop(timestamp: number) {
     const delta =(timestamp - lastTimeStamp) / 1000
     lastTimeStamp = timestamp
 
-  
     updatePlayerControls()
     updatePlayers(delta)
     updateCollisions()
-
-    
     // updatePhysics(); // not needed atm
     // checkCollisions();
     // renderGame(); //not needed 

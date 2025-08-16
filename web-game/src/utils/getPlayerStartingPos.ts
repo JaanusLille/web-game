@@ -1,7 +1,8 @@
 // MOVE TO GAME FOLDER IF NOT NEEDED GLOBALLY!
 
 
-export function getPlayerStartingPosition(index: number, arenaSize: number, playerSize: number) {
+export function getPlayerStartingPosition({ index, arenaSize, playerSize }: { index: number; arenaSize: number; playerSize: number;}) {
+  
   const offsetFromWall = arenaSize * 0.24; // distance from wall to player edge
   const halfSize = playerSize / 2;
 

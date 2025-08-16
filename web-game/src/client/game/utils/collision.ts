@@ -16,9 +16,9 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
 
     const arenaRadius = arenaRect.width / 2;
  
-    const playerPx = player.nx * containerRect.width;
-    const playerPy = player.ny * containerRect.height;
-    const playerRadius = (player.nsize * containerRect.width) / 2;
+    const playerPx = player.x * containerRect.width;
+    const playerPy = player.y * containerRect.height;
+    const playerRadius = (player.size * containerRect.width) / 2;
 
     const dx = playerPx - arenaCenter.x;
     const dy = playerPy - arenaCenter.y;
@@ -44,14 +44,14 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
         if (!container) return;
         const rect = container.getBoundingClientRect();
 
-            // Convert normalized to pixel positions
-        const p1x = p1.nx * rect.width;
-        const p1y = p1.ny * rect.height;
-        const p2x = p2.nx * rect.width;
-        const p2y = p2.ny * rect.height;
+        // Convert normalized to pixel positions
+        const p1x = p1.x * rect.width;
+        const p1y = p1.y * rect.height;
+        const p2x = p2.x * rect.width;
+        const p2y = p2.y * rect.height;
 
-        const p1r = (p1.nsize * rect.width) / 2;
-        const p2r = (p2.nsize * rect.width) / 2;
+        const p1r = (p1.size * rect.width) / 2;
+        const p2r = (p2.size * rect.width) / 2;
 
         const dx = p2x - p1x;
         const dy = p2y - p1y;
@@ -80,10 +80,10 @@ export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
             const pushNormX = pushX / rect.width;
             const pushNormY = pushY / rect.height;
 
-            p1.nx -= pushNormX;
-            p1.ny -= pushNormY;
-            p2.nx += pushNormX;
-            p2.ny += pushNormY;
+            p1.x -= pushNormX;
+            p1.y -= pushNormY;
+            p2.x += pushNormX;
+            p2.y += pushNormY;
 
             const rvx = p2.vx - p1.vx;
             const rvy = p2.vy - p1.vy;
