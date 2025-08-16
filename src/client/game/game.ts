@@ -1,13 +1,8 @@
 // Core game logic (DOM elements, collisions, animation)
 
-
 import { listenForPlayersUpdate } from "../network/network";
 import { connectSocket } from "../network/socket";
-// import { Player } from "./players";
-import { socket } from "../network/socket"; // if using socket.id later
-
-
-
+import { socket } from "../network/socket";
 import { Player } from "./players";
 import { getPlayerStartingPosition } from "../../utils/getPlayerStartingPos";
 
@@ -43,24 +38,14 @@ export function initGame() {
     }
     // window.addEventListener('resize', handleResize)
     // TEMP: Hardcoded local player ID
-    const localId = "player1"; // Replace with socket.id later
 
     listenForPlayersUpdate((dataArray) => {
-        console.log("Received update from server:", dataArray);
-
-        dataArray.forEach((data) => {
-            if (data.id === localId) return;
-
-            let player = players.find(p => p.id === data.id);
-
-            if (!player) {
-                player = new Player(data.id, data.x, data.y, data.color);
-                player.setSizeNormalized(data.size);
-                players.push(player);
+        for (const data of dataArray) {
+            const player = players.find(p => p.id === data.id);
+            if (player) {
+                player.fromNetData(data); // this updates the actual position, size, etc.
             }
-
-            player.fromNetData(data);
-        });
+        }
     });
 
 

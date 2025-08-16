@@ -1,6 +1,7 @@
 // Node.js WebSocket server (e.g. Socket.IO)
 import { Server } from "socket.io";
 import { createServer } from "http";
+import type { PlayerInputData, PlayerNetData } from "../../src/client/game/network/playerNetData";
 
 const httpServer = createServer();
 const io = new Server(httpServer, {
@@ -8,81 +9,102 @@ const io = new Server(httpServer, {
         origin: "*", // Allow all origins (change this in production!)
     }
 });
-
-interface PlayerNetData {
-    id: string;
-    x: number;
-    y: number;
-    vx: number;
-    vy: number;
-    size: number;
-    color: string;
-    isOut: boolean;
-}
-
+const inputMap: Record<string, PlayerInputData> = {};
 const players: Record<string, PlayerNetData> = {};
 
-// ---------------------------------------------------------------------
-// BOTZ HIER: 
-// Create 3 bot players
-const botIds = ["bot1", "bot2", "bot3"];
+function updateAllPlayerPositions(delta: number) {
+    const friction = 0.2;
+    const speed = 0.4; // or something based on arena size
 
-botIds.forEach((id, index) => {
-    players[id] = {
-        id,
-        x: 0.5 + 0.2 * Math.cos((index * 2 * Math.PI) / 3), // spread out
-        y: 0.5 + 0.2 * Math.sin((index * 2 * Math.PI) / 3),
-        vx: 0,
-        vy: 0,
-        size: 0.05,
-        color: ["blue", "green", "yellow"][index],
-        isOut: false
-    };
-});
-// : BOTZ HIER
-// ---------------------------------------------------------------------
+    for (const id in players) {
+        const player = players[id];
+        const input = inputMap[id];
 
-// Receive player updates
+        if (!input || input.isBursting) continue;
+
+        // Example: aim toward mouse if moving
+        if (input.isMoving) {
+            // console.log("---- MOVE DEBUG ----");
+            // console.log(`Player ID: ${id}`);
+            // console.log(`Player Position (x, y): ${player.x.toFixed(3)}, ${player.y.toFixed(3)}`);
+            // console.log(`Mouse Target (x, y): ${input.mouseX.toFixed(3)}, ${input.mouseY.toFixed(3)}`);
+
+            const angle = Math.atan2(
+                input.mouseY - player.y,
+                input.mouseX - player.x
+            );
+
+            // console.log(`Angle (radians): ${angle.toFixed(3)}`);
+            // console.log(`Velocity (vx, vy): ${Math.cos(angle).toFixed(3)}, ${Math.sin(angle).toFixed(3)}`);
+
+
+            player.vx = Math.cos(angle) * speed;
+            player.vy = Math.sin(angle) * speed;
+        }
+
+        if (player.isOut) {
+            player.vx = 0;
+            player.vy = 0;
+            continue; // Don’t update movement
+        }
+
+
+        // Apply friction and update position
+        player.vx *= Math.pow(friction, delta);
+        player.vy *= Math.pow(friction, delta);
+
+        if (Math.abs(player.vx) < 0.01) player.vx = 0;
+        if (Math.abs(player.vy) < 0.01) player.vy = 0;
+
+        player.x += player.vx * delta;
+        player.y += player.vy * delta;
+
+        player.x = Math.max(0, Math.min(1, player.x));
+        player.y = Math.max(0, Math.min(1, player.y));
+    }
+}
+
+
 io.on("connection", (socket) => {
     console.log(`Player connected: ${socket.id}`);
 
-    socket.on("player:update", (data: PlayerNetData) => {
-        players[data.id] = data;
+    socket.on("player:input", (input: PlayerInputData) => {
+        inputMap[input.id] = input;
+
+        // Create a new player object if one doesn't exist
+        if (!players[input.id]) {
+            players[input.id] = {
+                id: input.id,
+                x: 0.5,
+                y: 0.5,
+                vx: 0,
+                vy: 0,
+                size: 0.05,
+                color: "red",
+                isOut: false
+            };
+        }
     });
+
 
     socket.on("disconnect", () => {
         console.log(`Player disconnected: ${socket.id}`);
-        // Optional: remove player by socket ID or player ID
-        Object.keys(players).forEach((id) => {
-            if (players[id].id === socket.id) {
-                delete players[id];
-            }
-        });
+        // Optional cleanup if you map socket.id to player.id
     });
 });
 
+
+let lastUpdateTime = Date.now();
 // Broadcast player data 60 times per second
 setInterval(() => {
-    // Move bots before emitting
-    const t = Date.now() / 1000; // seconds
+    const now = Date.now();
+    const delta = (now - lastUpdateTime) / 1000;
+    lastUpdateTime = now;
 
-    botIds.forEach((id, i) => {
-        const bot = players[id];
-        const angle = t + i * 2; // offset angle for uniqueness
-
-        const radius = 0.25;
-        bot.x = 0.5 + radius * Math.cos(angle);
-        bot.y = 0.5 + radius * Math.sin(angle);
-
-        bot.vx = -radius * Math.sin(angle);
-        bot.vy = radius * Math.cos(angle);
-    });
-    // console.log(players["bot1"]);
-
+    updateAllPlayerPositions(delta);
 
     io.emit("players:update", Object.values(players));
-}, 1000 / 60);
-// ~60 updates per second
+}, 1000 / 60); // 60 inputs per second
 
 const PORT = 3000;
 httpServer.listen(PORT, () => {

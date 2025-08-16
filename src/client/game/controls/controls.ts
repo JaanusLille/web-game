@@ -31,13 +31,41 @@ export function setupControls(player: Player, {
     const playerRect = () => player.element.getBoundingClientRect()
 
     document.addEventListener("mousemove", (e) => {
-        state.mouseX = e.clientX
-        state.mouseY = e.clientY
+        state.mouseX = Math.max(0, Math.min(1, e.clientX));
+        state.mouseY = Math.max(0, Math.min(1, e.clientY));
     })
 
     document.addEventListener("mousedown", (e) => {
-        if (e.button === 0) state.isMoving = true
-    })
+        const container = document.getElementById('game-container');
+        if (!container) return;
+
+        const rect = container.getBoundingClientRect();
+
+        const insideArena =
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom;
+
+        if (!insideArena) {
+            console.log("Click outside arena - ignored");
+            return;
+        }
+
+        const normX = (e.clientX - rect.left) / rect.width;
+        const normY = (e.clientY - rect.top) / rect.height;
+        state.mouseX = Math.max(0, Math.min(1, normX));
+        state.mouseY = Math.max(0, Math.min(1, normY));
+
+        if (e.button === 0) {
+            state.isMoving = true;
+        }
+
+        // console.log("controls.ts:  --- Normalized Click ---");
+        // console.log("controls.ts:  Raw:", e.clientX, e.clientY);
+        // console.log("controls.ts:  Normalized:", normX.toFixed(3), normY.toFixed(3));
+
+    });
 
     document.addEventListener("mouseup", (e) => {
         if (e.button === 0) {

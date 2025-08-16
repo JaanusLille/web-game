@@ -1,5 +1,6 @@
-import type { PlayerNetData } from "./network/playerNetData";
+import type { PlayerInputData, PlayerNetData } from "./network/playerNetData";
 import { sendPlayerData } from "../network/network";
+import { controlStates } from "./controls/controls";
 
 export class Player {
     public element: HTMLDivElement;
@@ -8,7 +9,7 @@ export class Player {
     public nx: number; // normalized x (0–1)
     public ny: number; // normalized y (0–1)
     public nsize: number; // normalized size (0–1 of container width)
-    
+
     // public x: number;
     // public y: number;
     public vx: number = 0;
@@ -16,7 +17,7 @@ export class Player {
     public id: string;
     public color: string;
     public size: number;
-    
+
     public isOut: boolean = false;
     private lastAngleRad = 0;
 
@@ -37,7 +38,7 @@ export class Player {
         this.element.style.backgroundRepeat = 'no-repeat';
         this.element.style.backgroundPosition = 'center';
 
-        
+
 
         document.getElementById('game-container')?.appendChild(this.element)
 
@@ -78,11 +79,11 @@ export class Player {
     }
 
     updateColor() {
-    if (this.isOut) {
-        this.element.style.backgroundColor = 'gray'
-    } else {
-        this.element.style.backgroundColor = this.color
-    }
+        if (this.isOut) {
+            this.element.style.backgroundColor = 'gray'
+        } else {
+            this.element.style.backgroundColor = this.color
+        }
     }
 
     //LastAngleRad is tracked to fix rotation interpolation problem that makes character 
@@ -92,7 +93,6 @@ export class Player {
         // Offset if your sprite faces up
         const adjusted = angleRad + Math.PI / 2;
 
-        // Normalize both to -π..π range
         let diff = adjusted - this.lastAngleRad;
         while (diff < -Math.PI) diff += Math.PI * 2;
         while (diff > Math.PI) diff -= Math.PI * 2;
@@ -104,29 +104,31 @@ export class Player {
         this.element.style.transform = `rotate(${angleDeg}deg)`;
     }
 
-    updatePosition(delta: number) {
-        const friction = 0.2; 
-        this.vx *= Math.pow(friction, delta);
-        this.vy *= Math.pow(friction, delta);
+    public toInputData(): PlayerInputData {
+        const state = controlStates[this.id];
+        if (!state) {
+            throw new Error(`No control state found for player ${this.id}`);
+        }
 
-        if (Math.abs(this.vx) < 0.01) this.vx = 0;
-        if (Math.abs(this.vy) < 0.01) this.vy = 0;
+        const container = document.getElementById('game-container');
+        if (!container) {
+            throw new Error("Game container not found");
+        }
 
-        this.moveNormalized(this.vx * delta, this.vy * delta);
-        this.updateColor();
-        sendPlayerData(this.toNetData());
-    }
+        // const rect = container.getBoundingClientRect();
+        let normalizedMouseX = state.mouseX;
+        let normalizedMouseY = state.mouseY;
+        normalizedMouseX = Math.max(0, Math.min(1, normalizedMouseX));
+        normalizedMouseY = Math.max(0, Math.min(1, normalizedMouseY));
 
-    public toNetData(): PlayerNetData {
         return {
             id: this.id,
-            x: this.nx,
-            y: this.ny,
-            vx: this.vx,
-            vy: this.vy,
-            size: this.nsize,
-            color: this.color,
-            isOut: this.isOut
+            mouseX: normalizedMouseX,  // normalized 0–1
+            mouseY: normalizedMouseY, // normalized 0–1
+            isCharging: state.isCharging,
+            isBursting: state.isBursting,
+            chargeStart: state.chargeStart,
+            isMoving: state.isMoving
         };
     }
 
