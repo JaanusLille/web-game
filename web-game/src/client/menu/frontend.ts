@@ -193,17 +193,17 @@ document.addEventListener('keydown', (event) => {
         }
     }
 
-    if (event.ctrlKey && winscreenModal) {
-        event.preventDefault();
-        event.stopPropagation();
+    // if (event.ctrlKey && winscreenModal) {
+    //     event.preventDefault();
+    //     event.stopPropagation();
 
-        winscreenModal.classList.toggle('hidden');
-        if (winscreenModal.classList.contains('hidden')) {
-            resumeGame();
-        } else {
-            pauseGame();
-        }
-    }
+    //     winscreenModal.classList.toggle('hidden');
+    //     if (winscreenModal.classList.contains('hidden')) {
+    //         resumeGame();
+    //     } else {
+    //         pauseGame();
+    //     }
+    // }
 });
 
 renderPage('front-page');

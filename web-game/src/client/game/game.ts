@@ -1,90 +1,127 @@
-// Core game logic (DOM elements, collisions, animation)
-
 import { Player } from "./players";
-import { getPlayerStartingPosition } from "../../utils/getPlayerStartingPos";
 
 import { initPlayerControls } from "./controls";
-
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
-import { startTimer } from "./utils/timer";
+// import { startTimer } from "./utils/timer";
 import { playSong } from "./sound";
-import { connectSocket } from "./network/socket";
-import { socket } from "./network/socket";
+import { socket, connectSocket } from "../network/socket";
 
+export let frontendPlayers: Record<string, Player> = {};
 
-export let players: Player[] = []
+let arena: HTMLDivElement;
 
-let arena: HTMLDivElement
-// let playerSize: number
-
-
+const startingPositions = [
+    { x: 0.25, y: 0.25 }, // Top-left
+    { x: 0.25, y: 0.75 }, // Bottom-left
+    { x: 0.75, y: 0.25 }, // Top-right
+    { x: 0.75, y: 0.75 }, // Bottom-right
+];
 
 export function initGame() {
-    arena = document.getElementById('game-container')! as HTMLDivElement
-    if (!arena) throw new Error('Arena not found in DOM')
-    
-
-    playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 })
-
-
-    setUpPlayers() 
+    arena = document.getElementById('game-container')! as HTMLDivElement;
+        if (!arena) throw new Error('Arena not found in DOM');
+    // createLocalPlayer();
+    createMultiplayerPlayer()
     setCurrentState("playing");
     startGameLoop();
-    if (players[0]) {
-        startTimer(players[0].size);
-    }
+    playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
+}
 
-    socket.on("state", (snapshot) => {
-        console.log("Got server state:", snapshot);
-        // Later: update Player.fromNetData(snapshot)
+// Create a single local player
+function createLocalPlayer() {
+
+    const player = new Player("local", 0, 0, arena);
+
+    const position = startingPositions[0];
+
+    player.setPosition(position.x, position.y);
+    frontendPlayers[player.id] = player;
+
+    initPlayerControls(player);
+    // startTimer(player.size);
+}
+
+
+function createMultiplayerPlayer() {
+    connectSocket();
+    
+    socket.once("connect", () => {
+        if (!socket.id) return;
+        if (frontendPlayers[socket.id]) return;
+
+        console.log("Connected as:", socket.id);
+
+        // 1. Handle your own player
+        socket.on("current-player", (data) => {
+            const player = new Player(data.id, data.x, data.y, arena);
+            player.setPosition(data.x, data.y);
+            frontendPlayers[player.id] = player;
+
+            initPlayerControls(player); // only for local player
+        });
+
+        // 2. Handle already existing players
+        socket.on("existing-players", (players) => {
+            players.forEach((player: any) => {
+                if (frontendPlayers[player.id]) return; // don’t duplicate
+                const otherPlayers = new Player(player.id, player.x, player.y, arena);
+                otherPlayers.setPosition(player.x, player.y);
+                frontendPlayers[otherPlayers.id] = otherPlayers;
+            });
+        });
+
+        // 3. Handle new players joining
+        socket.on("player-joined", (p) => {
+            if (frontendPlayers[p.id]) return;
+            console.log("Player joined:", p.id);
+
+            const otherPlayers = new Player(p.id, p.x, p.y, arena);
+            otherPlayers.setPosition(p.x, p.y);
+            frontendPlayers[otherPlayers.id] = otherPlayers;
+        });
+
+        // 4. Handle players leaving
+        socket.on("player-left", ({ id }) => {
+            console.log("Player left:", id);
+            if (frontendPlayers[id]) {
+                // frontendPlayers[id].destroy?.(); // cleanup if you have a destroy method
+                delete frontendPlayers[id];
+            }
+        });
     });
 }
 
+socket.on("state-update", (serverPlayers) => {
+  for (const sp of serverPlayers) {
+    let player = frontendPlayers[sp.id];
 
-
-function setUpPlayers() {
-    const arenaRect = arena.getBoundingClientRect();
-    const arenaSize = arenaRect.width; 
-    const playerColors = ['red', 'blue', 'green', 'yellow'];
-    
-
-    
-    players.forEach(p => p.element.remove());
-    players = [];
-
-    for (let i = 0; i < 4; i++) {
-        
-        const player = new Player(
-            /* id    */     `player${i + 1}`,
-            /* x     */     0,
-            /* y     */     0,
-            /* size  */     0.05,
-            /* color */     playerColors[i],
-            /*container */  arena
-        );
-        
-
-        const playerPixelSize = player.size * arenaSize;
-
-        const pos = getPlayerStartingPosition({
-            index: i,
-            arenaSize: arenaSize,
-            playerSize: playerPixelSize
-        });
-
-        // players are divided into their own corners 
-        const x = pos.x / arenaSize;
-        const y = pos.y / arenaSize;
-        player.setPositionNormalized(x, y);
-
-        // controls for first player atm
-        if (i === 0) {
-            socket.emit("spawnPlayer", { id: player.id, x, y });
-            initPlayerControls(player, arena, { maxPowerDuration: 1000, maxDistance: 200 });
-            connectSocket()
-        }
-
-        players.push(player);
+    if (!player) {
+      // Player doesn't exist yet, create them
+      player = new Player(sp.id, sp.x, sp.y, arena);
+      frontendPlayers[sp.id] = player;
+      if (sp.id !== socket.id) {
+        // initialize controls only for local player
+      }
     }
-}
+
+    // Sync all players, including local
+    player.syncFromServer(sp);
+  }
+});
+
+
+// function createRemoteMultiPlayer(data: { id: string, x: number, y: number }) {
+//     if (frontendPlayers[data.id]) return; // don’t duplicate
+
+//     const player = new Player(data.id, data.x, data.y, arena);
+//     frontendPlayers[player.id] = player;
+// }
+
+// socket.on("existing-players", (players) => {
+//     players.forEach((p: any) => createRemoteMultiPlayer(p));
+// });
+
+// socket.on("player-joined", (data) => {
+//     createRemoteMultiPlayer(data);
+// });

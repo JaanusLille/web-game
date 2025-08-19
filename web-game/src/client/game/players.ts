@@ -1,24 +1,29 @@
 import { PlayerCore } from "../../playercore";
+import { playBounceSound, playPlayerOutSound } from "./sound";
 
 export class Player extends PlayerCore {
   public element: HTMLDivElement;
   private container: HTMLElement;
+  private lastBounceTime = 0;
+  private bounceCooldown = 500;
+  private hasPlayedOutSound = false;
 
   constructor(
     id: string,
     x: number,
     y: number,
-    size: number,
-    color: string,
     container: HTMLElement
   ) {
-    super(id, x, y, size, color);
+    super(id, x, y,);
+      if (!(container instanceof HTMLElement)) {
+    throw new Error("Player container must be a valid HTMLElement");
+  }
     this.container = container;
 
     // create element and ensure absolute positioning
     this.element = document.createElement('div');
     this.element.className = 'player-character';
-    this.element.style.position = 'absolute'; // very important
+    this.element.style.position = 'absolute'; 
     this.element.style.transformOrigin = '50% 50%';
     this.element.style.backgroundImage = 'url("/src/assets/images/SumoCharRed.png")';
     this.element.style.backgroundSize = 'cover';
@@ -28,13 +33,41 @@ export class Player extends PlayerCore {
     this.container.appendChild(this.element);
 
     // initial render after appending to DOM
-    requestAnimationFrame(() => this.updateRender());
+    // requestAnimationFrame(() => this.updateRender());
   }
 
   // call super then render
   updatePosition(delta: number) {
     super.updatePosition(delta);
     this.updateRender();
+  }
+
+override checkArenaCollision() {
+    super.checkArenaCollision();
+
+    if (this.isOut && !this.hasPlayedOutSound) {
+        playPlayerOutSound();
+        console.log("out sound triggered");
+        this.hasPlayedOutSound = true;
+    }
+
+    // reset if they come back in
+    if (!this.isOut) this.hasPlayedOutSound = false;
+}
+
+    override resolveCollisionWith(other: Player) {
+    const beforeVX = this.vx;
+    const beforeVY = this.vy;
+
+    super.resolveCollisionWith(other);
+
+    // play bounce sound if velocities actually changed
+    const now = Date.now();
+    if ((this.vx !== beforeVX || this.vy !== beforeVY) &&
+        now - this.lastBounceTime > this.bounceCooldown) {
+      playBounceSound();
+      this.lastBounceTime = now;
+    }
   }
 
   updateRender() {
@@ -64,4 +97,32 @@ export class Player extends PlayerCore {
   onResize() {
     this.updateRender();
   }
+
+  syncFromServer(data: {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    speed: number;
+    size: number;
+    isOut?: boolean;
+    lastMouseX?: number;
+    lastMouseY?: number;
+    lastAngleRad?: number;
+  }) {
+    this.x = data.x;
+    this.y = data.y;
+    this.vx = data.vx;
+    this.vy = data.vy;
+    this.speed = data.speed;
+    this.size = data.size;
+    if (data.isOut !== undefined) this.isOut = data.isOut;
+    if (data.lastMouseX !== undefined) this.lastMouseX = data.lastMouseX;
+    if (data.lastMouseY !== undefined) this.lastMouseY = data.lastMouseY;
+    if (data.lastAngleRad !== undefined) this.lastAngleRad = data.lastAngleRad;
+
+    // Re-render immediately
+    this.updateRender();
+  }
 }
+

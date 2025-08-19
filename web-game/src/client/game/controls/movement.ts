@@ -1,38 +1,37 @@
 // Mouse directional movement logic and rotation applied
 
-import type { Player } from "../players"
-import type { ControlState } from "./controls"
+import type { Player } from "../players";
+import type { ControlState } from "./controls";
 
-export function updateVelocity(
-    player: Player,
-    controls: ControlState,
-    maxDistance: number
-    ) {
-    if (controls.isBursting) return;
-        
-    const arena = document.getElementById("game-container");
-    if (!arena) return;
+export function updateVelocity(player: Player, controls: ControlState) {
+  const arena = document.getElementById("game-container");
+  if (!arena) return;
 
-    const arenaWidth = arena.getBoundingClientRect().width;
-    const defaultArenaWidth = 800;
-    const speedNorm = maxDistance / defaultArenaWidth;
-    const scaledSpeed = speedNorm * arenaWidth;
-    const angle = Math.atan2(
-      controls.mouseY - player.y,
-      controls.mouseX - player.x
-    );
-    player.setRotation(angle)
+  const rect = arena.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
 
-    if (controls.isMoving) {
+  // Convert both player + mouse into pixel coords for angle calc
+  const playerX = player.x * rect.width;
+  const playerY = player.y * rect.height;
+  const mouseX = controls.mouseX * rect.width;
+  const mouseY = controls.mouseY * rect.height;
+  // Compute angle toward mouse
+  const angle = Math.atan2(mouseY - playerY, mouseX - playerX);
+  // player.setRotation(angle);
 
-
-
-        // tell the PlayerCore what direction it should move
-        const vx = Math.cos(angle) * (scaledSpeed / arenaWidth);
-        const vy = Math.sin(angle) * (scaledSpeed / arenaWidth);
-
-        player.setVelocity(vx, vy);
-    } else if (!controls.isCharging) {
-        player.stopMovement();
-    }
+if (controls.isBursting) {
+  if (!controls.burstApplied) {
+    const chargeDuration = Date.now() - controls.chargeStart;
+    player.startBurst(angle, chargeDuration);
+    controls.burstApplied = true;
+  }
+}
+  else if (controls.isMoving) {
+    const vx = Math.cos(angle) * player.speed;
+    const vy = Math.sin(angle) * player.speed;
+    player.setVelocity(vx, vy);
+  } 
+  else if (!controls.isCharging && !controls.isBursting) {
+    player.stopMovement();
+  } 
 }
