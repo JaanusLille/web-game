@@ -1,4 +1,4 @@
-import { initGame } from "../game/game";
+import { startGame } from "../game/state/startGame";
 
 
 const app = document.getElementById('app') as HTMLDivElement;
@@ -44,12 +44,12 @@ async function renderPage(pageName: string, addToHistory: boolean = true) {
     app.appendChild(newPageElement);
     
     if (pageName === 'game') {
-        startGame();
+        loadGame();
     }
 }
 
 async function fetchHTML(componentName: string) {
-  let response: Response = await fetch(`/src/client/menu/components/${componentName}.html`);
+  let response: Response = await fetch(`/src/client/frontend/components/${componentName}.html`);
   let responseText: string = await response.text();
 
   return responseText
@@ -73,7 +73,7 @@ async function createFrontPage(): Promise<HTMLDivElement> {
     const testButton = tempDiv.querySelector('.test-game-btn') as HTMLButtonElement;
     testButton.addEventListener('click', async  () => {
         await renderPage('game');
-        startGame();
+        loadGame();
     });
 
     const singleplayerButton = tempDiv.querySelector('.singleplayer-lobby-btn') as HTMLButtonElement;
@@ -136,8 +136,8 @@ async function prepareGameHTML(): Promise<HTMLDivElement> {
     return tempDiv;
 }
 
-async function startGame() {
-    initGame();
+async function loadGame() {
+    startGame();
 }
 
 function pauseGame() {

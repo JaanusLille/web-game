@@ -1,5 +1,5 @@
 import { getCurrentState } from "../state/gameState";
-import { frontendPlayers } from "../game";
+import { frontendPlayers } from "../state/startGame";
 import { controlStates } from "../controls/controls";
 
 import { updatePlayerControls } from "../controls";

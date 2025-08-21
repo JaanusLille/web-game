@@ -1,4 +1,4 @@
-import type { Player } from "../players";
+import type { Player } from "../utils/player-client";
 import { socket } from "../../network/socket";
 
 export type ControlState = {

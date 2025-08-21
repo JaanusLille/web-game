@@ -1,11 +1,10 @@
-import { Player } from "./players";
+import { initPlayerControls } from "../controls";
+import { setCurrentState } from "../state/gameState";
+import { startGameLoop } from "../loop/gameLoop";
+import { playSong } from "../utils/sound";
+import { connectSocket, socket } from "../../network/socket";
+import { Player } from "../utils/player-client";
 
-import { initPlayerControls } from "./controls";
-import { setCurrentState } from "./state/gameState";
-import { startGameLoop } from "./loop/gameLoop";
-// import { startTimer } from "./utils/timer";
-import { playSong } from "./sound";
-import { socket, connectSocket } from "../network/socket";
 
 export let frontendPlayers: Record<string, Player> = {};
 
@@ -18,7 +17,7 @@ const startingPositions = [
     { x: 0.75, y: 0.75 }, // Bottom-right
 ];
 
-export function initGame() {
+export function startGame() {
     arena = document.getElementById('game-container')! as HTMLDivElement;
         if (!arena) throw new Error('Arena not found in DOM');
     // createLocalPlayer();
@@ -28,19 +27,19 @@ export function initGame() {
     playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
 }
 
-// Create a single local player
-function createLocalPlayer() {
+// // Create a single local player
+// function createLocalPlayer() {
 
-    const player = new Player("local", 0, 0, arena);
+//     const player = new Player("local", 0, 0, arena);
 
-    const position = startingPositions[0];
+//     const position = startingPositions[0];
 
-    player.setPosition(position.x, position.y);
-    frontendPlayers[player.id] = player;
+//     player.setPosition(position.x, position.y);
+//     frontendPlayers[player.id] = player;
 
-    initPlayerControls(player);
-    // startTimer(player.size);
-}
+//     initPlayerControls(player);
+//     // startTimer(player.size);
+// }
 
 
 function createMultiplayerPlayer() {

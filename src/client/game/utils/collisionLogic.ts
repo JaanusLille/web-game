@@ -1,6 +1,6 @@
-import type { Player } from "../players";
-import { playBounceSound } from "../sound";
-import { playPlayerOutSound } from "../sound";
+import type { Player } from "./player-client";
+import { playBounceSound } from "./sound";
+import { playPlayerOutSound } from "./sound";
 
 export function checkCircleArenaCollision(player: Player, arena: HTMLElement) {
     const container = document.getElementById('game-container');

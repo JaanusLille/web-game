@@ -1,6 +1,6 @@
-import { PlayerCore } from "../playercore";
+import { PlayerEntity } from "../utils/playerEntity";
 
-export const players: Record<string, PlayerCore> = {};
+export const players: Record<string, PlayerEntity> = {};
 
 const positions = [
   { x: 0.25, y: 0.25 }, // normalized positions
@@ -27,7 +27,7 @@ export function addPlayer(id: string) {
     }
 
     // Create the new player
-    const player = new PlayerCore(id, position.x, position.y);
+    const player = new PlayerEntity(id, position.x, position.y);
     players[id] = player;
 
     console.log(`Player ${id} added at position (${position.x}, ${position.y})`);
@@ -57,34 +57,21 @@ export function handleInput(id: string, input: any) {
   if (input.isMoving) {
     player.vx = Math.cos(angle) * player.speed;
     player.vy = Math.sin(angle) * player.speed;
-  // } else {
-  //   player.stopMovement();
+  } else {
+    player.stopMovement();
   }
 
   // Handle burst (spacebar)
   if (input.isBursting) {
-    const chargeDuration =  2000; // default
+    const chargeDuration = input.chargeDuration ?? 500; // default
     player.startBurst(angle, chargeDuration);
-    player.hasBurstApplied = true
-  } else {
-    player.hasBurstApplied = false
   }
 }
 
 
-
 export function update(delta: number) {
-  const ids = Object.keys(players);
-
-  // 1. Update each player's position
-  for (const id of ids) {
-    players[id].updatePosition(delta);
-  }
-
-  // 2. Resolve collisions between all pairs
-  for (let i = 0; i < ids.length; i++) {
-    for (let j = i + 1; j < ids.length; j++) {
-      players[ids[i]].resolveCollisionWith(players[ids[j]]);
-    }
+  for (const id in players) {
+    const player = players[id];
+    player.updatePosition(delta);
   }
 }

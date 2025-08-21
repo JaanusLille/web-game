@@ -1,4 +1,4 @@
-// PlayerCore.ts (shared server/client logic)
+// PlayerEntity.ts (shared server/client logic)
 export type PlayerNetData = {
   id: string;
   x: number;
@@ -13,7 +13,7 @@ export type PlayerNetData = {
   lastMouseY: number;
 };
 
-export class PlayerCore {
+export class PlayerEntity {
   public id: string;
   public x: number;
   public y: number;
@@ -110,7 +110,7 @@ const strength = minStrength + chargeScaled * (maxStrength - minStrength);
     }
   }
 
-resolveCollisionWith(other: PlayerCore) {
+resolveCollisionWith(other: PlayerEntity) {
   const dx = other.x - this.x;
   const dy = other.y - this.y;
   const distance = Math.sqrt(dx * dx + dy * dy);

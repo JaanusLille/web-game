@@ -1,7 +1,7 @@
-import { PlayerCore } from "../../playercore";
+import { PlayerEntity } from "../../../utils/playerEntity";
 import { playBounceSound, playPlayerOutSound } from "./sound";
 
-export class Player extends PlayerCore {
+export class Player extends PlayerEntity {
   public element: HTMLDivElement;
   private container: HTMLElement;
   private lastBounceTime = 0;

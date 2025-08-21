@@ -1,6 +1,6 @@
 // Mouse directional movement logic and rotation applied
 
-import type { Player } from "../players";
+import type { Player } from "../utils/player-client";
 import type { ControlState } from "./controls";
 
 export function updateVelocity(player: Player, controls: ControlState) {
