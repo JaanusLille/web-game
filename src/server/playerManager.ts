@@ -57,21 +57,34 @@ export function handleInput(id: string, input: any) {
   if (input.isMoving) {
     player.vx = Math.cos(angle) * player.speed;
     player.vy = Math.sin(angle) * player.speed;
-  } else {
-    player.stopMovement();
+  // } else {
+  //   player.stopMovement();
   }
 
   // Handle burst (spacebar)
   if (input.isBursting) {
-    const chargeDuration = input.chargeDuration ?? 500; // default
+    const chargeDuration =  2000; // default
     player.startBurst(angle, chargeDuration);
+    player.hasBurstApplied = true
+  } else {
+    player.hasBurstApplied = false
   }
 }
 
 
+
 export function update(delta: number) {
-  for (const id in players) {
-    const player = players[id];
-    player.updatePosition(delta);
+  const ids = Object.keys(players);
+
+  // 1. Update each player's position
+  for (const id of ids) {
+    players[id].updatePosition(delta);
+  }
+
+  // 2. Resolve collisions between all pairs
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      players[ids[i]].resolveCollisionWith(players[ids[j]]);
+    }
   }
 }

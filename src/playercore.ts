@@ -29,6 +29,8 @@ export class PlayerCore {
   public lastMouseY = 0;
 
   public lastAngleRad = 0; 
+  public hasBurstApplied = false
+  public burstTimer = 0
 
   constructor(id: string, x = 0, y = 0,) {
       this.id = id;
@@ -48,23 +50,33 @@ export class PlayerCore {
       this.vy = 0;
   }
 
-  applyImpulse(angleRad: number, distanceNorm: number, duration: number) {
-      const vx = Math.cos(angleRad) * (distanceNorm / duration);
-      const vy = Math.sin(angleRad) * (distanceNorm / duration);
-      this.setVelocity(vx, vy);
-      this.setRotation(angleRad);
-  }
+applyImpulse(angleRad: number, strength: number) {
+  const vx = Math.cos(angleRad) * strength;
+  const vy = Math.sin(angleRad) * strength;
+  this.setVelocity(vx, vy);
+  this.setRotation(angleRad);
+}
 
-  startBurst(angleRad: number, chargeDurationMs: number) {
-    const maxDistanceNorm = 2;     // shared constant
-    const maxChargeTime = 2000;    // ms
-    const burstDuration = 1.5;     // seconds
+startBurst(angleRad: number, chargeDurationMs: number) {
 
-    const chargeRatio = Math.min(chargeDurationMs / maxChargeTime, 1);
-    const distanceNorm = chargeRatio * maxDistanceNorm;
+  const maxChargeTime = 2000;   // ms to fully charge
 
-    this.applyImpulse(angleRad, distanceNorm, burstDuration);
-  }
+  const chargeRatio = Math.min(chargeDurationMs / maxChargeTime, 1);
+
+
+const minStrength = 0.05;
+const maxStrength = 0.3;
+const curve = 10; // >1 makes early charges weaker, 0.5 would make them stronger
+const chargeScaled = Math.pow(chargeRatio, curve);
+
+const strength = minStrength + chargeScaled * (maxStrength - minStrength);
+  // ensures even tiny taps have SOME movement (>0.2)
+
+  this.applyImpulse(angleRad, strength);
+
+  // Fixed dash duration
+  this.burstTimer = 0.2;
+}
 
   setPosition(x: number, y: number) {
     this.x = x;
@@ -98,69 +110,80 @@ export class PlayerCore {
     }
   }
 
-   resolveCollisionWith(other: PlayerCore) {
-    const dx = other.x - this.x;
-    const dy = other.y - this.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    const minDistance = (this.size + other.size) / 2;
+resolveCollisionWith(other: PlayerCore) {
+  const dx = other.x - this.x;
+  const dy = other.y - this.y;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  const minDistance = (this.size + other.size) / 2;
 
-    if (distance < minDistance && distance > 0) {
-      const overlap = minDistance - distance;
+  if (distance < minDistance && distance > 0) {
+    const overlap = minDistance - distance;
 
-      // normal vector
-      const nx = dx / distance;
-      const ny = dy / distance;
+    // normal vector
+    const nx = dx / distance;
+    const ny = dy / distance;
 
-      // push apart
-      const push = overlap / 2;
-      this.x -= nx * push;
-      this.y -= ny * push;
-      other.x += nx * push;
-      other.y += ny * push;
+    // --- Position correction (split evenly) ---
+    const correction = overlap / 2;
+    this.x -= nx * correction;
+    this.y -= ny * correction;
+    other.x += nx * correction;
+    other.y += ny * correction;
 
-      // relative velocity
-      const rvx = other.vx - this.vx;
-      const rvy = other.vy - this.vy;
-      const velAlongNormal = rvx * nx + rvy * ny;
+    // --- Relative velocity along normal ---
+    const rvx = other.vx - this.vx;
+    const rvy = other.vy - this.vy;
+    const velAlongNormal = rvx * nx + rvy * ny;
 
-      if (velAlongNormal > 0) return; // moving apart
+    // already moving apart
+    if (velAlongNormal > 0) return;
 
-      const restitution = 0.8;  // bounciness
-      const friction = 0.98;
+    // --- Impulse scalar ---
+    const restitution = 0.6; // less than 1 for softer bounce
+    const impulseMag = -(1 + restitution) * velAlongNormal / 2; // divide by 2 since both have mass=1
 
-      const j = -(1 + restitution) * velAlongNormal / 2;
+    const impulseX = impulseMag * nx;
+    const impulseY = impulseMag * ny;
 
-      const impulseX = j * nx;
-      const impulseY = j * ny;
+    // --- Apply impulses ---
+    this.vx -= impulseX;
+    this.vy -= impulseY;
+    other.vx += impulseX;
+    other.vy += impulseY;
 
-      this.vx -= impulseX;
-      this.vy -= impulseY;
-      other.vx += impulseX;
-      other.vy += impulseY;
-
-      // friction
-      this.vx *= friction;
-      this.vy *= friction;
-      other.vx *= friction;
-      other.vy *= friction;
-    }
+    // --- Tangential damping (friction-like) ---
+    const friction = 0.98;
+    this.vx *= friction;
+    this.vy *= friction;
+    other.vx *= friction;
+    other.vy *= friction;
+  }
   }
 
   // delta is in seconds
-    updatePosition(delta: number) {
-    // choose damping per second (0.9 means keep 90% each second)
-    const dampingPerSecond = 0.3 ;
-    this.vx *= Math.pow(dampingPerSecond, delta);
-    this.vy *= Math.pow(dampingPerSecond, delta);
+updatePosition(delta: number) {
+    if (this.burstTimer > 0) {
+      this.burstTimer -= delta;
 
-    // deadzone to avoid drifting tiny velocities
-    if (Math.abs(this.vx) < 0.01) this.vx = 0;
-    if (Math.abs(this.vy) < 0.01) this.vy = 0;
+      if (this.burstTimer <= 0) {
+        this.burstTimer = 0;
+        this.stopMovement();   // stop dash completely
+      }
+    } else {
+      // normal damping if not in active burst
+      const dampingPerSecond = 0.1;
+      this.vx *= Math.pow(dampingPerSecond, delta);
+      this.vy *= Math.pow(dampingPerSecond, delta);
 
-    // integrate (vx, vy are in normalized units per second)
+      // deadzone to avoid drifting tiny velocities
+      if (Math.abs(this.vx) < 0.01) this.vx = 0;
+      if (Math.abs(this.vy) < 0.01) this.vy = 0;
+    }
+
+    // integrate position
     this.move(this.vx * delta, this.vy * delta);
 
-    // clamp to [0,1] if desired:
+    // clamp to [0,1]
     this.x = Math.max(0, Math.min(1, this.x));
     this.y = Math.max(0, Math.min(1, this.y));
 
