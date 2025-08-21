@@ -1,9 +1,16 @@
-import { startGame } from "../game/state/startGame";
+import type { menuPlayerEntity } from "../utils/menuPlayerEntity";
+import type { roomEntity } from "../utils/roomEntity";
+import type { serverEntity } from "../utils/serverEntity";
+import { startGame } from "./client/game/state/startGame";
 
 
 const app = document.getElementById('app') as HTMLDivElement;
 
 const pageHistory: string[] = [];
+
+let activeSessions: serverEntity;
+let gameRooms: Record<string, roomEntity>
+let preparedPlayers: Record<number, menuPlayerEntity> = {};
 
 async function renderPage(pageName: string, addToHistory: boolean = true) {
     app.innerHTML = '';
@@ -49,7 +56,7 @@ async function renderPage(pageName: string, addToHistory: boolean = true) {
 }
 
 async function fetchHTML(componentName: string) {
-  let response: Response = await fetch(`/src/client/frontend/components/${componentName}.html`);
+  let response: Response = await fetch(`/src/frontend/components/${componentName}.html`);
   let responseText: string = await response.text();
 
   return responseText

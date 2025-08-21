@@ -1,4 +1,4 @@
-import type { GameState } from "../client/game/state/gameState";
+import type { GameState } from "../frontend/client/game/state/gameState";
 import type { PlayerEntity } from "./playerEntity";
 
 export class roomEntity {

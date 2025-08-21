@@ -1,4 +1,4 @@
-import { PlayerEntity } from "../../../utils/playerEntity";
+import { PlayerEntity } from "../../../../utils/playerEntity";
 import { playBounceSound, playPlayerOutSound } from "./sound";
 
 export class Player extends PlayerEntity {

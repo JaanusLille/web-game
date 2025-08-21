@@ -1,5 +1,5 @@
 import { initPlayerControls } from "../controls";
-import { setCurrentState } from "../state/gameState";
+import { setCurrentState } from "./gameState";
 import { startGameLoop } from "../loop/gameLoop";
 import { playSong } from "../utils/sound";
 import { connectSocket, socket } from "../../network/socket";

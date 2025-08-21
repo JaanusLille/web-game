@@ -34,7 +34,7 @@ export function addPlayer(id: string) {
     return player;
 }
 
-export function removePlayer(id: string) {      
+export function removePlayer(id: string) {
 }
 
 export function handleInput(id: string, input: any) {
