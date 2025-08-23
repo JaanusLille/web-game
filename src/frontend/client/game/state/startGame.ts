@@ -20,6 +20,7 @@ const startingPositions = [
 export function startGame() {
     arena = document.getElementById('game-container')! as HTMLDivElement;
         if (!arena) throw new Error('Arena not found in DOM');
+    console.log("Start game called")
     // createLocalPlayer();
     createMultiplayerPlayer()
     setCurrentState("playing");

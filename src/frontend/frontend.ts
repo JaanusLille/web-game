@@ -1,18 +1,50 @@
-import type { menuPlayerEntity } from "../utils/menuPlayerEntity";
-import type { roomEntity } from "../utils/roomEntity";
-import type { serverEntity } from "../utils/serverEntity";
 import { startGame } from "./client/game/state/startGame";
+import { connectSocket, socket } from "./client/network/socket";
 
+connectSocket()
 
 const app = document.getElementById('app') as HTMLDivElement;
 
 const pageHistory: string[] = [];
 
-let activeSessions: serverEntity;
-let gameRooms: Record<string, roomEntity>
-let preparedPlayers: Record<number, menuPlayerEntity> = {};
+//// TESTING
 
-async function renderPage(pageName: string, addToHistory: boolean = true) {
+interface Player {
+    id:string;
+    name:string;
+}
+interface Room {
+    roomId:string;
+    hostId:string;
+    players: Player[];
+    status:string;
+}
+
+let sessionCounter: number = 1;
+
+let gameRooms: Room[] = [{
+        roomId: "session1",
+        hostId: "Mike",
+        players: [{
+            id: "Mike",
+            name: "Mike",
+        }],
+        status: "waiting",
+    },
+    {
+        roomId: "session2",
+        hostId: "Joe",
+        players: [{
+            id: "Joe",
+            name: "Joe",
+        }],
+        status: "waiting",
+    }];
+
+    console.log("Game sessions being hosted by backend: " + gameRooms.length)
+//// TESTING
+
+async function renderPage(pageName: string, addToHistory: boolean = true, roomId?: string) {
     app.innerHTML = '';
 
     //Check if the requested page is already written in history, if it isn't, record it
@@ -33,7 +65,10 @@ async function renderPage(pageName: string, addToHistory: boolean = true) {
             newPageElement = await createSessionBrowser()
             break;
         case 'multiplayer-lobby':
-            newPageElement = await createMultiplayerLobby()
+            if (!roomId) {
+                throw new Error("Cannot render multiplayer lobby without a roomId.");
+            }
+            newPageElement = await createMultiplayerLobby(roomId);
             break;
         case 'game':
             newPageElement = await prepareGameHTML();
@@ -51,6 +86,7 @@ async function renderPage(pageName: string, addToHistory: boolean = true) {
     app.appendChild(newPageElement);
     
     if (pageName === 'game') {
+        console.log("Page game called")
         loadGame();
     }
 }
@@ -108,9 +144,60 @@ async function createSingleplayerLobby(): Promise<HTMLDivElement> {
     return tempDiv;
 }
 
-async function createMultiplayerLobby(): Promise<HTMLDivElement> {
+async function createMultiplayerLobby(roomId: string): Promise<HTMLDivElement> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('lobby-container');
+
+    const currentRoom = (gameRooms.find(room => room.roomId === roomId));
+
+    let isCurrentPlayerHost = currentRoom?.hostId === socket.id;
+
+    const playerCountDiv = tempDiv.querySelector('#player-count') as HTMLButtonElement;
+    console.log(currentRoom?.players);
+    playerCountDiv.textContent = currentRoom?.players.length + "/4 players";
+    const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
+
+
+    currentRoom?.players.forEach(player => {
+        const playerCard = document.createElement("div")
+        playerCard.classList.add("player")
+        
+            const playerName = document.createElement("div")
+            playerName.textContent = player.name;
+            if(isCurrentPlayerHost) {
+                const removePlayer = document.createElement("button")
+                removePlayer.innerHTML = "X";
+                removePlayer.classList.add("remove-player");
+            }
+            playerCard.appendChild(playerName);
+
+        playerList.appendChild(playerCard);
+    })
+
+    const addButton = document.createElement('button')
+    addButton.textContent = "Add test player"
+    addButton.addEventListener('click', () => {
+        handleJoinRoom(roomId);
+    })
+
+    const lobbyTopSection = tempDiv.querySelector(".top-section");
+    lobbyTopSection?.appendChild(addButton);
+    
+    //Additional check for the back button to ensure a better user experience
+    const backButton = tempDiv.querySelector('.back-btn') as HTMLButtonElement;
+    backButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        
+        if(isCurrentPlayerHost) {
+            const confirmLeave = confirm("Are you sure you want to leave? This will delete the room.")
+            if (confirmLeave) {
+                handleRoomDeletion(roomId)
+                goBack()
+            }
+        } else {
+            goBack()
+        }
+    })
 
     return tempDiv;
 }
@@ -119,6 +206,75 @@ async function createSessionBrowser(): Promise<HTMLDivElement> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('session-browser');
     
+    gameRooms.forEach(room => {
+        const sessionCard = document.createElement('div')
+        sessionCard.id = room.roomId
+        sessionCard.classList.add("session");
+
+            const sessionName = document.createElement('div');
+            sessionName.textContent = room.roomId
+
+            const playerAmount = document.createElement('div');
+            playerAmount.classList.add("players-in-session");
+            playerAmount.textContent = room.players.length + "/4 players";
+
+            const roomStatus = document.createElement('div');
+            roomStatus.classList.add('session-status');
+            roomStatus.textContent = room.status;
+
+            const joinButton = document.createElement('button');
+            joinButton.classList.add('join-session-btn');
+            joinButton.textContent = "Join";
+            if (room.players.length === 4) {
+                joinButton.classList.add('disabled');
+                joinButton.disabled = true;
+            } else {
+                joinButton.classList.remove('disabled');
+                joinButton.disabled = false;
+            }
+
+            joinButton.addEventListener('click',  () => {
+                handleJoinRoom(room.roomId);
+            })
+
+        sessionCard.appendChild(sessionName);
+        sessionCard.appendChild(playerAmount);
+        sessionCard.appendChild(roomStatus);
+        sessionCard.appendChild(joinButton);
+
+        const sessionList = tempDiv.querySelector("#session-list");
+        sessionList?.appendChild(sessionCard);
+    })
+
+    const createButton = tempDiv.querySelector('#create-session-btn') as HTMLButtonElement;
+    createButton.addEventListener('click', () => {
+        if (!socket.connected) {
+            return
+        }
+        console.log("Create clicked")
+        socket.emit('createRoom', socket.id)
+        let hostId: string;
+
+        if (socket.id) {
+            hostId = socket.id;
+        } else {
+            console.error('Socket not connected yet, cannot get host ID.');
+        }
+        // Mocking backend behavior
+        setTimeout(() => {
+            handleRoomCreated(hostId)
+        }, 500)
+        
+    });
+
+    const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
+    refreshButton.addEventListener('click',  () => {
+        //socket.emit('session-list-request');
+        // socket.on('sessions-update', () => {
+            
+        // })
+    });
+
     return tempDiv;
 }
 
@@ -212,5 +368,18 @@ document.addEventListener('keydown', (event) => {
     //     }
     // }
 });
+
+// socket.on('roomCreated', name => {
+//     console.log("Room created received")
+//         renderPage('multiplayer-lobby')
+//         gameRooms.push({
+//             roomId:"Session " + sessionCounter,
+//             hostId: name,
+//             players: [],
+//         })
+//         sessionCounter++;
+//         console.log("Room created, rooms available: " + gameRooms.length)
+//     });
+
 
 renderPage('front-page');

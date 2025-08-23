@@ -123,9 +123,9 @@ h1 {
     background-color: #1a242f;
 }
 
-.create-session-btn,
+#create-session-btn,
 .join-session-btn,
-.refresh-session-list-btn {
+#refresh-session-list-btn {
     padding: 12px 25px;
     border: none;
     border-radius: 5px;
@@ -137,7 +137,7 @@ h1 {
     letter-spacing: 1px;
 }
 
-.create-session-btn {
+#create-session-btn {
     background-color: #27ae60;
     color: #fff;
 }
@@ -147,21 +147,26 @@ h1 {
     color: #fff;
 }
 
-.refresh-session-list-btn {
+#refresh-session-list-btn {
     background-color: #95a5a6;
     color: #fff;
 }
 
-.create-session-btn:hover,
+#create-session-btn:hover,
 .join-session-btn:hover,
-.refresh-session-list-btn:hover {
+#refresh-session-list-btn:hover {
     filter: brightness(1.1);
 }
 
-.create-session-btn:active,
+#create-session-btn:active,
 .join-session-btn:active,
-.refresh-session-list-btn:active {
+#refresh-session-list-btn:active {
     transform: scale(0.98);
+}
+
+.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 #lobby-container {

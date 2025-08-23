@@ -23,15 +23,15 @@ export class PlayerEntity {
   public defaultSpeed = 0.2
   public size = 0.07;
   
-  // public username: string = '';
-  // public score: number = 0;
+  public name: string = '';
+  public score: number = 0;
 
   public isOut = false;
 
   public lastMouseX = 0;
   public lastMouseY = 0;
 
-  public lastAngleRad = 0; 
+  public lastAngleRad = 0;
   public hasBurstApplied = false
   public burstTimer = 0
 

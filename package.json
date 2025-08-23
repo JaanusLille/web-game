@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "vite",
-    "server": "nodemon --watch src --exec tsx src/backend/backend.ts",
+    "server": "nodemon --watch src --exec tsx src/backend/server.ts",
     "build": "tsc && vite build",
     "preview": "vite preview"
   },
