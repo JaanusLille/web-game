@@ -10,13 +10,13 @@ export class ServerEntity {
 
 export class RoomEntity {
     id: string;
-    name: string;
+    roomName: string;
     hostId: string;
     players: PlayerEntity[] = [];
     status: GameState = 'menu';
     constructor (id: string, name: string, hostId: string) {
         this.id = id;
-        this.name = name;
+        this.roomName = name;
         this.hostId = hostId;
     }
 }

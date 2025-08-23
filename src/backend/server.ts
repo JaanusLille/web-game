@@ -7,11 +7,11 @@ import type { RoomEntity } from "../utils/serverStatus";
 
 
 ///////////////////////////////////////////////////////////////////////// INITIAL DATA AND VARIABLES
-let sessionCounter: number = 1;
+let sessionCounter = { value: 3 };
 
-let gameRooms: RoomEntity[] = [{
+export const gameRooms: RoomEntity[] = [{
     id: "session" + 1,
-    name: "session" + 1,
+    roomName: "session" + 1,
     hostId: "Mike",
     players: [{
         id: "Mike",
@@ -66,7 +66,7 @@ let gameRooms: RoomEntity[] = [{
     },
     {
         id: "session" + 2,
-        name: "session" + 2,
+        roomName: "session" + 2,
         hostId: "Joe",
         players: [{
             id: "Joe",
@@ -119,7 +119,8 @@ let gameRooms: RoomEntity[] = [{
     status: "menu",
 }];
 
-    console.log("Game sessions being hosted by backend: " + gameRooms.length, sessionCounter)
+    console.log("\nGame sessions being hosted by backend: " + gameRooms.length, sessionCounter)
+    console.log("This { sessionCounter } value needs to be fixed when defaults are removed \n")
 /////////////////////////////////////////////////////////////////////////////////////SERVER CREATION
 
 const PORT = 3000;
@@ -135,6 +136,22 @@ const io = new Server(httpServer, {
 menuSockets(io, gameRooms, sessionCounter);
 gameSockets(io);
 //aiSockets(io);
+
+async function loadGame() {
+    //startGame();
+}
+
+function pauseGame() {
+    console.log("Game is now paused.");
+}
+
+function resumeGame() {
+    console.log("Game is now resumed.");
+}
+
+function quitGame() {
+    console.log("Player quit the game")
+}
 
 ///////////////////////////////////////////////////////////////////////////////////SERVER ACTIVATION
 

@@ -1,0 +1,30 @@
+import { fetchHTML } from "../utils/fetchHTML";
+import { renderPage } from "../../frontend";
+export async function createFrontPage(): Promise<HTMLDivElement> {
+
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = await fetchHTML('front-page');
+
+    const testButton = tempDiv.querySelector('.test-game-btn') as HTMLButtonElement;
+    testButton.addEventListener('click', async  () => {
+        await renderPage('game');
+        console.log("Test button pressed, disabled for the time being")
+    });
+
+    const singleplayerButton = tempDiv.querySelector('.singleplayer-lobby-btn') as HTMLButtonElement;
+    singleplayerButton.addEventListener('click', () => {
+        renderPage('singleplayer-lobby');
+    });
+
+    const multiplayerButton = tempDiv.querySelector('.multiplayer-lobby-btn') as HTMLButtonElement;
+    multiplayerButton.addEventListener('click', () => {
+        renderPage('session-browser');
+    });
+
+    const tutorialButton = tempDiv.querySelector('.tutorial-btn') as HTMLButtonElement;
+    tutorialButton.addEventListener('click', () => {
+        renderPage('tutorial');
+    });
+
+    return tempDiv
+}
