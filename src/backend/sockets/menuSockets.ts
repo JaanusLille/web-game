@@ -9,8 +9,8 @@ export default function menuSockets(io: Server, gameRooms: RoomEntity[], session
             socket.emit("sessions-list-update",(gameRooms))
         })
         socket.on("create-room-request", (creatorId) => {
-            gameRooms.push({
-                id: "Session " + sessionCounter.value,
+            const createdRoom: RoomEntity = {
+                id: "Session_" + sessionCounter.value,
                 roomName: "Session " + sessionCounter.value,
                 hostId: creatorId,
                 players: [{
@@ -62,27 +62,26 @@ export default function menuSockets(io: Server, gameRooms: RoomEntity[], session
                     }
                 }],
                 status: "menu",
-            });
+            }
+            gameRooms.push(createdRoom);
             sessionCounter.value++;
             console.log("Room created, rooms available: " + (gameRooms.length - 2) + " [+ 2 default lobbies]");
-            gameRooms.forEach(room => {
-                    room.players.forEach(player => {
-                        console.log("Hostname: " + player.name);
-                    });
-                });
-
-            socket.emit("create-room-response", ("Session " + sessionCounter.value));
+            console.log("roomId is: " + createdRoom.id)
+            socket.emit("create-room-response", (createdRoom.id));
+            socket.join(createdRoom.id);
+            console.log(`Socket ${socket.id} joined room ${createdRoom.id}`);
+            
             io.emit("sessions-list-update", gameRooms)
         })
         
-        socket.on("join-room-request", (roomId:string) => {
+        socket.on("join-room-request", (roomId:string, username:string) => {
             const currentRoom = gameRooms.find(room => room.id === roomId)
             if (currentRoom?.players.length == 4) {
                 return;
-            } else {
-                currentRoom?.players.push({
+            } else if (currentRoom) {
+                const newPlayer: PlayerEntity = {
                     id: "Fake user" + (currentRoom.players.length+1),
-                    name: "Jonathan " + (currentRoom.players.length+1),
+                    name: username || "Player " + (currentRoom.players.length+1),
                     x: 0,
                     y: 0,
                     vx: 0,
@@ -127,11 +126,15 @@ export default function menuSockets(io: Server, gameRooms: RoomEntity[], session
                     updatePosition: function (delta: number): void {
                         throw new Error("Function not implemented.");
                     }
-                })
+                }
+                currentRoom?.players.push(newPlayer);
             }
-            
-            console.log(currentRoom?.players)
+
             socket.emit("join-room-response", (roomId));
+            socket.join(roomId);
+            console.log(`Socket ${socket.id} joined room ${roomId}`);
+
+            io.to(roomId).emit('room-update', currentRoom);
         })
 
         socket.on("current-room-data-request", (roomId:string) => {

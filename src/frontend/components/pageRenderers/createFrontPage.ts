@@ -1,5 +1,7 @@
 import { fetchHTML } from "../utils/fetchHTML";
 import { renderPage } from "../../frontend";
+
+
 export async function createFrontPage(): Promise<HTMLDivElement> {
 
     const tempDiv = document.createElement('div');
@@ -19,6 +21,11 @@ export async function createFrontPage(): Promise<HTMLDivElement> {
     const multiplayerButton = tempDiv.querySelector('.multiplayer-lobby-btn') as HTMLButtonElement;
     multiplayerButton.addEventListener('click', () => {
         renderPage('session-browser');
+    });
+
+    const settingsButton = tempDiv.querySelector('.settings-btn') as HTMLButtonElement;
+    settingsButton.addEventListener('click', () => {
+        renderPage('settings');
     });
 
     const tutorialButton = tempDiv.querySelector('.tutorial-btn') as HTMLButtonElement;

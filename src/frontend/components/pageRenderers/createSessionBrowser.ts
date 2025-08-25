@@ -53,7 +53,10 @@ export async function createSessionBrowser(): Promise<HTMLDivElement> {
             sessionList?.appendChild(sessionCard);
         })
     })
-    
+
+    socket.on("join-room-response", (roomId) => {
+        renderPage("multiplayer-lobby", false, roomId);
+    })
 
     const createButton = tempDiv.querySelector('#create-session-btn') as HTMLButtonElement;
     createButton.addEventListener('click', () => {
@@ -62,18 +65,11 @@ export async function createSessionBrowser(): Promise<HTMLDivElement> {
         }
         console.log("Create clicked")
         socket.emit('create-room-request', socket.id)
-        let hostId: string;
-
-        if (socket.id) {
-            hostId = socket.id;
-        } else {
-            console.error('Socket not connected yet, cannot get host ID.');
-        }
-        socket.on("create-room-response", (roomId:string) => {
-            renderPage("multiplayer-lobby", false, roomId)
-        })
-        
     });
+
+    socket.on("create-room-response", (roomId:string) => {
+        renderPage("multiplayer-lobby", false, roomId)
+    })
 
     const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
     refreshButton.addEventListener('click',  () => {

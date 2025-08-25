@@ -1,19 +1,23 @@
-import { connectSocket } from "./client/network/socket";
+import { connectSocket, socket } from "./client/network/socket";
 import { createFrontPage } from "./components/pageRenderers/createFrontPage";
 import { createMultiplayerLobby } from "./components/pageRenderers/createMultiplayerLobby";
 import { createSessionBrowser } from "./components/pageRenderers/createSessionBrowser";
 import { createSettings } from "./components/pageRenderers/createSettings";
 import { createSingleplayerLobby } from "./components/pageRenderers/createSingleplayerLobby";
 import { createTutorial } from "./components/pageRenderers/createTutorial";
-import { initGlobalListeners } from "./components/events/globalListeners";
 import { pageHistory } from "./components/utils/pageHistory";
 import { prepareGameHTML } from "./components/pageRenderers/createGameHTML";
+import { initModalListeners } from "./components/utils/screenModals";
+import { initGlobalListeners } from "./components/events/globalListeners";
 
 const app = document.getElementById('app') as HTMLDivElement;
 
 connectSocket()
 
 export async function renderPage(pageName: string, addToHistory: boolean = true, roomId?: string) {
+
+    socket.off()
+    
     app.innerHTML = '';
 
     //Check if the requested page is already written in history, if it isn't, record it
@@ -22,6 +26,8 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     }
 
     let newPageElement: HTMLDivElement;
+
+    app.innerHTML = '<h1>Loading...</h1>';
 
     switch (pageName) {
         case 'front-page':
@@ -52,7 +58,10 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
             newPageElement = await createFrontPage();
     }
 
-    app.appendChild(newPageElement);
+    if (newPageElement) {
+        app.innerHTML = '';
+        app.appendChild(newPageElement);
+    }
     
     if (pageName === 'game') {
         console.log("Page game called")
@@ -60,4 +69,5 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
 }
 
 initGlobalListeners();
+initModalListeners();
 renderPage('front-page');
