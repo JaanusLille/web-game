@@ -25,13 +25,14 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState}
             gameRooms.set(createdRoom.id, createdRoom);
             sessionCounter.value++;
-            console.log("Room created, rooms available: " + (gameRooms.size) + " [2 default lobbies]");
-            console.log("roomId is: " + createdRoom.id)
-            socket.emit("create-room-response", (createdRoom.id));
+            console.log(`Room created, rooms available: ${gameRooms.size}[2 default lobbies]`);
+            console.log(`roomId is: ${createdRoom.id}`)
             socket.join(createdRoom.id);
             console.log(`Socket ${socket.id} joined room ${createdRoom.id}`);
-            
-            io.emit("sessions-list-update", gameRooms)
+            socket.emit("create-room-response", (createdRoom.id));
+
+            const serializableGameRooms = Object.fromEntries(gameRooms);
+            io.emit("sessions-list-update", serializableGameRooms)
         })
         
         socket.on("join-room-request", (roomId:string, username:string) => {
@@ -40,7 +41,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
                 return;
             } else if (currentRoom) {
                 const newPlayer: PlayerNetData = {
-                    id: "Fake user" + (currentRoom.players.length+1),
+                    id: socket.id,
                     name: username || "Player " + (currentRoom.players.length+1),
                     x: 0,
                     y: 0,
@@ -62,6 +63,9 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             console.log(`Socket ${socket.id} joined room ${roomId}`);
 
             io.to(roomId).emit('room-update', currentRoom);
+
+            const serializableGameRooms = Object.fromEntries(gameRooms);
+            io.emit("sessions-list-update",(serializableGameRooms))
         })
 
         socket.on("sessions-list-request", () => {
@@ -80,6 +84,11 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
 
         socket.on("room-delete-request", (roomId:string) => {
             gameRooms.delete(roomId);
+            console.log(`Room deleted, rooms available: ${gameRooms.size} [2 default lobbies]`);
+            io.to(roomId).emit('room-delete-response', roomId);
+
+            const serializableGameRooms = Object.fromEntries(gameRooms);
+            io.emit("sessions-list-update",(serializableGameRooms))
         })
 
         socket.on("remove-player-request", (currentRoomId: string, playerId: string) => {
@@ -95,10 +104,20 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
     function removePlayerFromRoom (roomId: string, playerId: string) {
         const currentRoom = gameRooms.get(roomId)
         if (currentRoom) {
-            currentRoom.players = currentRoom.players.filter(player => {
-            return player.id !== playerId;
-            })
+
+            const removedPlayerSocket = io.sockets.sockets.get(playerId);
+            if (removedPlayerSocket) {
+                removedPlayerSocket.leave(roomId);
+                removedPlayerSocket.emit('player-removed');
+            }
+
+            currentRoom.players = currentRoom.players.filter(player => player.id !== playerId);
+            console.log(`Socket ${playerId} has left the room ${roomId}`);
             io.to(roomId).emit('room-update', currentRoom);
+
+            const serializableGameRooms = Object.fromEntries(gameRooms);
+            io.emit("sessions-list-update",(serializableGameRooms))
+
         } else {
             console.log("Couldn't find a room to remove a player from (menuSockets)")
         }

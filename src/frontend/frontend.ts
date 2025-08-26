@@ -79,8 +79,9 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     if (pageName === 'game') {
         console.log("Page game called")
     }
+    console.log("Page history: " + pageHistory)
 }
 
 initGlobalListeners();
 initModalListeners();
-renderPage('front-page');
+renderPage('front-page', true);
