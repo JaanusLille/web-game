@@ -1,4 +1,4 @@
-import { connectSocket, socket } from "./client/network/socket";
+import { connectSocket } from "./client/network/socket";
 import { createFrontPage } from "./components/pageRenderers/createFrontPage";
 import { createMultiplayerLobby } from "./components/pageRenderers/createMultiplayerLobby";
 import { createSessionBrowser } from "./components/pageRenderers/createSessionBrowser";
@@ -9,16 +9,22 @@ import { pageHistory } from "./components/utils/pageHistory";
 import { prepareGameHTML } from "./components/pageRenderers/createGameHTML";
 import { initModalListeners } from "./components/utils/screenModals";
 import { initGlobalListeners } from "./components/events/globalListeners";
+import type { PageSetup } from "./components/utils/pageSetup";
 
 const app = document.getElementById('app') as HTMLDivElement;
 
 connectSocket()
 
-export async function renderPage(pageName: string, addToHistory: boolean = true, roomId?: string) {
+let currentPageCleanup: (() => void) | null = null;
 
-    socket.off()
+export async function renderPage(pageName: string, addToHistory: boolean = true, roomId?: string) {
     
     app.innerHTML = '';
+
+    if (currentPageCleanup) {
+        currentPageCleanup();
+    }
+    
 
     //Check if the requested page is already written in history, if it isn't, record it
     if (addToHistory && pageHistory[pageHistory.length - 1] !== pageName) {
@@ -26,6 +32,8 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     }
 
     let newPageElement: HTMLDivElement;
+    let newPageCleanup: (() => void) | null = null;
+    let pageSetup: PageSetup;
 
     app.innerHTML = '<h1>Loading...</h1>';
 
@@ -37,13 +45,17 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
             newPageElement = await createSingleplayerLobby();
             break;
         case 'session-browser':
-            newPageElement = await createSessionBrowser()
+            pageSetup = await createSessionBrowser();
+            newPageElement = pageSetup.element;
+            newPageCleanup = pageSetup.cleanup;
             break;
         case 'multiplayer-lobby':
             if (!roomId) {
                 throw new Error("Cannot render multiplayer lobby without a roomId.");
             }
-            newPageElement = await createMultiplayerLobby(roomId);
+            pageSetup = await createMultiplayerLobby(roomId);
+            newPageElement = pageSetup.element;
+            newPageCleanup = pageSetup.cleanup;
             break;
         case 'game':
             newPageElement = await prepareGameHTML();
@@ -61,6 +73,7 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     if (newPageElement) {
         app.innerHTML = '';
         app.appendChild(newPageElement);
+        currentPageCleanup = newPageCleanup;
     }
     
     if (pageName === 'game') {

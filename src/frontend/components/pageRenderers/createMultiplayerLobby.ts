@@ -3,58 +3,80 @@ import { socket } from "../../client/network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
 import { goBack } from "../utils/pageHistory";
-export async function createMultiplayerLobby(roomId: string): Promise<HTMLDivElement> {
+import type { PageSetup } from "../utils/pageSetup";
+
+let currentRoom: RoomEntity | null = null;
+
+function handleRoomUpdate(room: RoomEntity, tempDiv: HTMLDivElement) {
+    currentRoom = room;
+    renderPlayers(room, tempDiv);
+}
+
+function handleRoomDataResponse(room:RoomEntity, tempDiv:HTMLDivElement) {
+    currentRoom = room;
+    renderPlayers(room, tempDiv);
+}
+const handleRoomDeleteResponse = (success: boolean) => {
+    if (success) {
+        console.log("Room successfully deleted. Navigating back.");
+        goBack();
+    } else {
+        console.log("Room deletion failed.");
+    }
+}
+
+export async function createMultiplayerLobby(roomId: string): Promise<PageSetup> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('lobby-container');
     
-    socket.on("current-room-data-response", async (room:RoomEntity) =>  {
+    const onDataResponse = (room: RoomEntity) => handleRoomDataResponse(room, tempDiv);
+    const onRoomUpdate = (room: RoomEntity) => handleRoomUpdate(room, tempDiv);
+    const onRoomDeleteResponse = (success: boolean) => handleRoomDeleteResponse(success);
 
-        renderPlayers(room, tempDiv);
-        
-        
-        const addButton = document.createElement('button')
-        addButton.textContent = "Add test player"
-        addButton.addEventListener('click', () => {
-            const fakePlayerName = `TestPlayer${Math.floor(Math.random() * 10)}`;
-            addFakePlayerToRoom(room.id, fakePlayerName);
-        })
-        
-        const lobbyTopSection = tempDiv.querySelector(".top-section");
-        lobbyTopSection?.appendChild(addButton);
-
-        let isCurrentPlayerHost = room?.hostId === socket.id;
-        //Additional check for the back button to ensure a better user experience
-        //This will be added if you are the host, otherwise the global back button is used
-        const backButton = tempDiv.querySelector('.back-btn') as HTMLButtonElement;
-        backButton.addEventListener('click', () => {
-            if(isCurrentPlayerHost) {
-                const confirmLeave = confirm("Are you sure you want to leave? This will delete the room.")
-                if (confirmLeave) {
-                    socket.on("room-delete-response", (success:boolean) => {
-                        if (success) {
-                            console.log("Room successfully deleted. Navigating back.");
-                            goBack()
-                        } else {
-                            console.log("Room deletion failed.");
-                        }
-                    })
-                    socket.emit("room-delete-request", room.id)
-                }
-            }
-        });
-
-        const startButton = tempDiv.querySelector(".start-btn");
-        startButton?.addEventListener('click', () => {
-            socket.emit('start-game-request', (roomId));
-        })
-    })
+    socket.on("current-room-data-response", onDataResponse)
+    socket.on("room-update", onRoomUpdate);
+    socket.on("room-delete-response", onRoomDeleteResponse);
 
     socket.emit("current-room-data-request", (roomId));
 
-    socket.on("room-update", (room) => {
-        renderPlayers(room, tempDiv);
+    const cleanup = () => {
+        socket.off("current-room-data-response", onDataResponse);
+        socket.off("room-update", onRoomUpdate);
+        socket.off("room-delete-response", onRoomDeleteResponse);
+    };
+
+    const addButton = document.createElement('button')
+    addButton.textContent = "Add test player"
+    addButton.addEventListener('click', () => {
+        const fakePlayerName = `TestPlayer${Math.floor(Math.random() * 10)}`;
+        addFakePlayerToRoom(roomId, fakePlayerName);
+    })
+    
+    const lobbyTopSection = tempDiv.querySelector(".top-section");
+    lobbyTopSection?.appendChild(addButton);
+
+    let isCurrentPlayerHost = currentRoom?.hostId === socket.id;
+    //Additional check for the back button to ensure a better user experience
+    //This will be added if you are the host, otherwise the global back button is used
+    const backButton = tempDiv.querySelector('.back-btn') as HTMLButtonElement;
+    backButton.addEventListener('click', () => {
+        if(isCurrentPlayerHost) {
+            const confirmLeave = confirm("Are you sure you want to leave? This will delete the room.")
+            if (confirmLeave) {
+                socket.emit("room-delete-request", roomId)
+            }
+        } if (!isCurrentPlayerHost) {
+            socket.emit('remove-player-request', roomId, socket.id);
+        }
+
     });
-    return tempDiv;
+    const startButton = tempDiv.querySelector(".start-btn");
+    startButton?.addEventListener('click', () => {
+        socket.emit('start-game-request', (roomId));
+    })
+    
+    //Return div and its socket cleaners
+    return { element: tempDiv, cleanup };
 }
 
 function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
@@ -91,3 +113,4 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
             playerList.appendChild(playerCard);
         })
 }
+
