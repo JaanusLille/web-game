@@ -1,71 +1,31 @@
 import { Server, Socket } from "socket.io"
 import type { RoomEntity } from "../../utils/serverStatus";
-import type { PlayerEntity } from "../../utils/playerEntity";
+import { type PlayerNetData } from "../../utils/playerEntity";
+import type { GameState } from "../../frontend/client/game/state/gameState";
 
-export default function menuSockets(io: Server, gameRooms: RoomEntity[], sessionCounter: { value: number }) {
+export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntity>, sessionCounter: { value: number }) {
     io.on("connection", (socket: Socket) => {
 
-        socket.on("sessions-list-data-request", () => {
-            socket.emit("sessions-list-update",(gameRooms))
-        })
         socket.on("create-room-request", (creatorId) => {
-            const createdRoom: RoomEntity = {
-                id: "Session_" + sessionCounter.value,
-                roomName: "Session " + sessionCounter.value,
-                hostId: creatorId,
-                players: [{
-                    id: socket.id,
-                    name: "Jonathan " + sessionCounter.value,
-                    x: 0,
-                    y: 0,
-                    vx: 0,
-                    vy: 0,
-                    speed: 0,
-                    defaultSpeed: 0,
-                    size: 0,
-                    score: 0,
-                    isOut: false,
-                    lastMouseX: 0,
-                    lastMouseY: 0,
-                    lastAngleRad: 0,
-                    hasBurstApplied: false,
-                    burstTimer: 0,
-                    setVelocity: function (vx: number, vy: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    stopMovement: function (): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    applyImpulse: function (angleRad: number, strength: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    startBurst: function (angleRad: number, chargeDurationMs: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    setPosition: function (x: number, y: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    move: function (dx: number, dy: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    setRotation: function (angleRad: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    checkArenaCollision: function (): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    resolveCollisionWith: function (other: PlayerEntity): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    updatePosition: function (delta: number): void {
-                        throw new Error("Function not implemented.");
-                    }
-                }],
-                status: "menu",
-            }
-            gameRooms.push(createdRoom);
+            const hostPlayer = {
+                id: creatorId,
+                name: "Player " + 1,
+                x: 0,
+                y: 0,
+                vx: 0,
+                vy: 0,
+                speed: 0,
+                defaultSpeed: 0,
+                size: 0,
+                score: 0,
+                isOut: false,
+                lastMouseX: 0,
+                lastMouseY: 0,
+                }
+            const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState}
+            gameRooms.set(createdRoom.id, createdRoom);
             sessionCounter.value++;
-            console.log("Room created, rooms available: " + (gameRooms.length - 2) + " [+ 2 default lobbies]");
+            console.log("Room created, rooms available: " + (gameRooms.size) + " [2 default lobbies]");
             console.log("roomId is: " + createdRoom.id)
             socket.emit("create-room-response", (createdRoom.id));
             socket.join(createdRoom.id);
@@ -75,11 +35,11 @@ export default function menuSockets(io: Server, gameRooms: RoomEntity[], session
         })
         
         socket.on("join-room-request", (roomId:string, username:string) => {
-            const currentRoom = gameRooms.find(room => room.id === roomId)
+            const currentRoom = gameRooms.get(roomId);
             if (currentRoom?.players.length == 4) {
                 return;
             } else if (currentRoom) {
-                const newPlayer: PlayerEntity = {
+                const newPlayer: PlayerNetData = {
                     id: "Fake user" + (currentRoom.players.length+1),
                     name: username || "Player " + (currentRoom.players.length+1),
                     x: 0,
@@ -93,39 +53,6 @@ export default function menuSockets(io: Server, gameRooms: RoomEntity[], session
                     isOut: false,
                     lastMouseX: 0,
                     lastMouseY: 0,
-                    lastAngleRad: 0,
-                    hasBurstApplied: false,
-                    burstTimer: 0,
-                    setVelocity: function (vx: number, vy: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    stopMovement: function (): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    applyImpulse: function (angleRad: number, strength: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    startBurst: function (angleRad: number, chargeDurationMs: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    setPosition: function (x: number, y: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    move: function (dx: number, dy: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    setRotation: function (angleRad: number): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    checkArenaCollision: function (): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    resolveCollisionWith: function (other: PlayerEntity): void {
-                        throw new Error("Function not implemented.");
-                    },
-                    updatePosition: function (delta: number): void {
-                        throw new Error("Function not implemented.");
-                    }
                 }
                 currentRoom?.players.push(newPlayer);
             }
@@ -137,8 +64,13 @@ export default function menuSockets(io: Server, gameRooms: RoomEntity[], session
             io.to(roomId).emit('room-update', currentRoom);
         })
 
+        socket.on("sessions-list-request", () => {
+            const serializableGameRooms = Object.fromEntries(gameRooms);
+            socket.emit("sessions-list-update",(serializableGameRooms))
+        })
+
         socket.on("current-room-data-request", (roomId:string) => {
-            const currentRoom = gameRooms.find(room => room.id === roomId);
+            const currentRoom = gameRooms.get(roomId);
             if (currentRoom) {
                 socket.emit("current-room-data-response", currentRoom);
             } else {
@@ -147,11 +79,24 @@ export default function menuSockets(io: Server, gameRooms: RoomEntity[], session
         });
 
         socket.on("room-delete-request", (roomId:string) => {
-            gameRooms = gameRooms.filter( room => roomId != room.id);
+            gameRooms.delete(roomId);
         })
 
-        socket.on("session-list-request", () => {
-            socket.emit("session-browser-data-response",(gameRooms))
+        socket.on("remove-player-request", (currentRoomId: string, playerId: string) => {
+            removePlayerFromRoom(currentRoomId, playerId);
         })
     })
+
+    function removePlayerFromRoom (roomId: string, playerId: string) {
+        const currentRoom = gameRooms.get(roomId)
+        if (currentRoom) {
+            currentRoom.players = currentRoom.players.filter(player => {
+            return player.id !== playerId;
+            })
+            io.to(roomId).emit('room-update', currentRoom);
+        } else {
+            console.log("Couldn't find a room to remove a player from (menuSockets)")
+        }
+        
+    }
 }

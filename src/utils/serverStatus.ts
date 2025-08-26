@@ -1,32 +1,22 @@
 import type { GameState } from "../frontend/client/game/state/gameState";
-import type { PlayerEntity } from "./playerEntity";
+import type { PlayerNetData } from "./playerEntity";
 
 // This was originally for frontend, but is now moot.
 // Can be refactored to be used in backend for data transformation and processing.
 
-export class ServerEntity {
-    sessionsCounter: number = 0;
+export interface ServerEntity {
+    sessionsCounter: number;
 }
 
-export class RoomEntity {
+export interface RoomEntity {
     id: string;
     roomName: string;
     hostId: string;
-    players: PlayerEntity[] = [];
-    status: GameState = 'menu';
-    constructor (id: string, name: string, hostId: string) {
-        this.id = id;
-        this.roomName = name;
-        this.hostId = hostId;
-    }
+    players: PlayerNetData[];
+    status: GameState;
 }
 
-export class ServerStatus {
+export interface ServerStatus {
     activeSessions: ServerEntity;
-    gameRooms: Record<string, RoomEntity>;
-
-    constructor() {
-        this.activeSessions = new ServerEntity();
-        this.gameRooms = {};
-    }
+    gameRooms: Map<string, RoomEntity>;
 }

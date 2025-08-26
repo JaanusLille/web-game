@@ -7,20 +7,30 @@ export async function createSessionBrowser(): Promise<HTMLDivElement> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('session-browser');
     const sessionList = tempDiv.querySelector("#session-list");
+    
+    socket.emit("sessions-list-request");
 
-    socket.emit("sessions-list-data-request");
-    socket.on("sessions-list-update", (gameRooms:RoomEntity[]) => {
+    socket.on("sessions-list-update", (plainGameRoomsObject: Record<string, RoomEntity>) => {
+        console.log("Received data:", plainGameRoomsObject);
         if (sessionList) {
             sessionList.innerHTML = '';
         }
-        console.log("List update received, updating")
-        gameRooms.forEach(room => {
+        //Since websockets do not have "Map" type data structure,
+        //it gets converted into a plain Java object (during JSON serialization).
+        //This means we have to rebuild the map to get all the nice features it has, or adapt to the plain object.
+        const gameRooms = new Map(Object.entries(plainGameRoomsObject));
+
+        console.log("gameRooms inside list update after mapping: " + gameRooms.size)
+
+
+        //gameRooms.values() gives the values of each key inside  the map
+        for (const room of gameRooms.values()) {
             const sessionCard = document.createElement('div')
             sessionCard.id = room.id
             sessionCard.classList.add("session");
 
                 const sessionName = document.createElement('div');
-                sessionName.textContent = room.id
+                sessionName.textContent = room.roomName
 
                 const playerAmount = document.createElement('div');
                 playerAmount.classList.add("players-in-session");
@@ -51,7 +61,7 @@ export async function createSessionBrowser(): Promise<HTMLDivElement> {
             sessionCard.appendChild(joinButton);
 
             sessionList?.appendChild(sessionCard);
-        })
+        }
     })
 
     socket.on("join-room-response", (roomId) => {
@@ -73,7 +83,7 @@ export async function createSessionBrowser(): Promise<HTMLDivElement> {
 
     const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
     refreshButton.addEventListener('click',  () => {
-        socket.emit('sessions-list-data-request');
+        socket.emit('sessions-list-request');
         console.log("Refresh button clicked, data requested")
     });
 

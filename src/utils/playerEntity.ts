@@ -1,6 +1,7 @@
 // PlayerEntity.ts (shared server/client logic)
 export type PlayerNetData = {
   id: string;
+  name:string;
   x: number;
   y: number;
   vx: number;
@@ -8,6 +9,7 @@ export type PlayerNetData = {
   speed: number;
   defaultSpeed: number;
   size: number;
+  score: number;
   isOut: boolean;
   lastMouseX: number;
   lastMouseY: number;

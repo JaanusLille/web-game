@@ -1,4 +1,4 @@
-import { RoomEntity } from "../../../utils/serverStatus";
+import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
@@ -73,6 +73,11 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
                         const removePlayer = document.createElement("button")
                         removePlayer.innerHTML = "X";
                         removePlayer.classList.add("remove-player");
+                        removePlayer.addEventListener('click', () => {
+                            console.log("Remove player called in RoomId: " + room.id + " for playerId: " + player.id)
+                            socket.emit('remove-player-request', room.id, player.id);
+                        })
+
                         playerCard.appendChild(removePlayer);
                     }
                 }
