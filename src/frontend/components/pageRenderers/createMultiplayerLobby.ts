@@ -42,6 +42,11 @@ export async function createMultiplayerLobby(roomId: string): Promise<HTMLDivEle
                 }
             }
         });
+
+        const startButton = tempDiv.querySelector(".start-btn");
+        startButton?.addEventListener('click', () => {
+            socket.emit('start-game-request', (roomId));
+        })
     })
 
     socket.emit("current-room-data-request", (roomId));

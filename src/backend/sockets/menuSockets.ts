@@ -85,6 +85,11 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
         socket.on("remove-player-request", (currentRoomId: string, playerId: string) => {
             removePlayerFromRoom(currentRoomId, playerId);
         })
+
+        socket.on('start-game-request', (roomId) => {
+            //insert method to start game here by giving the roomId that needs to be inserted
+            //from gameRooms in backend
+        });
     })
 
     function removePlayerFromRoom (roomId: string, playerId: string) {
