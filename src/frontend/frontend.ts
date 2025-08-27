@@ -39,7 +39,9 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
 
     switch (pageName) {
         case 'front-page':
-            newPageElement = await createFrontPage();
+            pageSetup = await createFrontPage();
+            newPageElement = pageSetup.element;
+            newPageCleanup = pageSetup.cleanup;
             break;
         case 'singleplayer-lobby':
             newPageElement = await createSingleplayerLobby();
@@ -67,7 +69,9 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
             newPageElement = await createSettings();
             break;
         default:
-            newPageElement = await createFrontPage();
+            pageSetup = await createFrontPage();
+            newPageElement = pageSetup.element;
+            newPageCleanup = pageSetup.cleanup;
     }
 
     if (newPageElement) {

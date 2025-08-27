@@ -2,9 +2,21 @@ import { Server, Socket } from "socket.io"
 import type { RoomEntity } from "../../utils/serverStatus";
 import { type PlayerNetData } from "../../utils/playerEntity";
 import type { GameState } from "../../frontend/client/game/state/gameState";
+import { isNameTaken } from "../../frontend/components/utils/isNameTaken";
 
 export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntity>, sessionCounter: { value: number }) {
     io.on("connection", (socket: Socket) => {
+
+        socket.on("name-validation-request", (enteredName: string) => {
+            enteredName = enteredName.trim();
+            if (isNameTaken(gameRooms, enteredName) || enteredName.length < 3) {
+                let success:boolean = false;
+                socket.emit("name-validation-response", { success });
+            } else {
+                let success:boolean = true;
+                socket.emit("name-validation-response", { success, enteredName });
+            }
+        })
 
         socket.on("create-room-request", (creatorId) => {
             const hostPlayer = {
