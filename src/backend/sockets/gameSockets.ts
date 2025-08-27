@@ -1,65 +1,34 @@
-import { Server, Socket } from "socket.io";
-import { addPlayer, players, handleInput, removePlayer, update } from "../playerManager";
+// import { Server, Socket } from "socket.io";
+// import { addPlayer, players, handleInput, removePlayer, update } from "../playerManager";
 
 
-export default function gameSockets(io: Server) {
-    io.on("join-game", (socket: Socket) => {
-        console.log("Connected player ID:", socket.id)
-        const backendPlayer = addPlayer(socket.id);
-        //New player gets their own state
-        socket.emit("current-player", {
-            id: backendPlayer.id,
-            x: backendPlayer.x,
-            y: backendPlayer.y,
-            vx: backendPlayer.vx,
-            vy: backendPlayer.vy,
-            speed: backendPlayer.speed,
-            size: backendPlayer.size,
-        });
-        //New player gets existing players
-        const existingPlayers = Object.values(players).filter(player => player.id !== socket.id);
-        socket.emit("existing-players", existingPlayers.map(player => ({
-            id: player.id,
-            x: player.x,
-            y: player.y,
-            vx: player.vx,
-            vy: player.vy,
-            speed: player.speed,
-            size: player.size,
-        })));
+// export default function gameSockets(io: Server) {
+//     io.on("connection", (socket: Socket) => {
+//         // Hook into start-game initialization
+//         socket.on("start-game", ({ roomId, players }) => {
+//             /**add players 1 by 1 */
+//             players.forEach((p: any) => {
+//                 const backendPlayer = addPlayer(p.id);
+//                 backendPlayer.x = p.x;
+//                 backendPlayer.y = p.y;
+                
+//             });
 
-        //Send new player to everybody else.
-        socket.broadcast.emit("player-joined", {
-            id: backendPlayer.id,
-            x: backendPlayer.x,
-            y: backendPlayer.y,
-            vx: backendPlayer.vx,
-            vy: backendPlayer.vy,
-            speed: backendPlayer.speed,
-            size: backendPlayer.size,
-        });
+//             // Optionally: move everyone’s socket into the game loop namespace
+//             // io.to(roomId).emit("game-begun", { players });
+//         });
 
-        // Handle control updates
-        socket.on("player-controls", (data: any) => {
-            handleInput(socket.id, data);
-        });
+//         // ... your existing player-controls, disconnect, etc.
+//     });
 
-        //Disconnect broadcast
-        socket.on("disconnect", () => {
-            removePlayer(socket.id);
-            socket.broadcast.emit("player-left", { id: socket.id });
-        });
+//     // Same update loop stays:
+//     let lastTime = Date.now();
+//     setInterval(() => {
+//         const now = Date.now();
+//         const delta = (now - lastTime) / 1000;
+//         lastTime = now;
 
-    });
-
-    let lastTime = Date.now();
-    setInterval(() => {
-        const now = Date.now();
-        const delta = (now - lastTime) / 1000;
-        lastTime = now;
-
-        update(delta);
-
-        io.emit("state-update", Object.values(players));
-    }, 15);
-}
+//         update(delta);
+//         io.emit("state-update", Object.values(players));
+//     }, 15);
+// }

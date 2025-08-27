@@ -1,92 +1,114 @@
+// server.ts (single session only)
+
 import { Server } from "socket.io";
 import { createServer } from "http";
-import gameSockets from "./sockets/gameSockets";
+import { players, addPlayer, handleInput, removePlayer, update } from "./playerManager";
+import { getStructuresNetData, updateStructures } from "./structureManager";
+import { loadArena } from "./arenaStorage.ts/arenaLoader";
+import { getCurrentState, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
 import type { RoomEntity } from "../utils/serverStatus";
 import type { GameState } from "../frontend/client/game/state/gameState";
 
+/////////////////////////////////////////////////////////////////////////////////////
+// ONE ROOM ONLY
+let sessionCounter = { value: 1 };
 
-///////////////////////////////////////////////////////////////////////// INITIAL DATA AND VARIABLES
-let sessionCounter = { value: 3 };
+export const gameRooms: Map<string, RoomEntity> = new Map();
+let activeRoomId: string | null = null; // only one session
 
-const player1Data = {
-    id: "Mike",
-    name: "Mike Bike",
-    x: 0,
-    y: 0,
-    vx: 0,
-    vy: 0,
-    speed: 0,
-    defaultSpeed: 0,
-    size: 0,
-    score: 0,
-    isOut: false,
-    lastMouseX: 0,
-    lastMouseY: 0,
-}
-
-const player2Data = {
-    id: "Joe",
-    name: "Joe Doe",
-    x: 0,
-    y: 0,
-    vx: 0,
-    vy: 0,
-    speed: 0,
-    defaultSpeed: 0,
-    size: 0,
-    score: 0,
-    isOut: false,
-    lastMouseX: 0,
-    lastMouseY: 0,
-}
-
-const defaultLobby1 = {id:"session1", roomName: "Mike's room", hostId: "Mike", players: [player1Data], status: "menu" as GameState};
-const defaultLobby2 = {id:"session2", roomName: "Joe's room", hostId: "Joe", players: [player2Data], status: "menu" as GameState};
-
-export const gameRooms: Map<string, RoomEntity> = new Map ([
-    [defaultLobby1.id, defaultLobby1],
-    [defaultLobby2.id, defaultLobby2],
-]);
-
-    console.log("\nGame sessions being hosted by backend: " + gameRooms.size, sessionCounter)
-    console.log("This { sessionCounter } value needs to be checked when defaults are removed \n")
-/////////////////////////////////////////////////////////////////////////////////////SERVER CREATION
-
+/////////////////////////////////////////////////////////////////////////////////////
+// SERVER CREATION
 const PORT = 3000;
 const httpServer = createServer();
 const io = new Server(httpServer, {
-    cors: {
-        origin: "*", // Allow all origins
-    }
+  cors: { origin: "*" },
 });
 
-/////////////////////////////////////////////////////////////////////////////////////////////SOCKETS
-
+/////////////////////////////////////////////////////////////////////////////////////
+// LOBBY SOCKETS
 menuSockets(io, gameRooms, sessionCounter);
-gameSockets(io);
-//aiSockets(io);
 
-async function loadGame() {
-    //startGame();
-}
+/////////////////////////////////////////////////////////////////////////////////////
+// GAME SOCKETS
+io.on("connection", (socket) => {
+  console.log("Connected:", socket.id);
 
-function pauseGame() {
-    console.log("Game is now paused.");
-}
+  // Wait until "start-game-request" marks a room as active
+  socket.on("start-game-request", (roomId: string) => {
+    if (activeRoomId) {
+      console.log("A game is already running.");
+      return;
+    }
+    const room = gameRooms.get(roomId);
+    if (!room) return;
 
-function resumeGame() {
-    console.log("Game is now resumed.");
-}
+    activeRoomId = roomId;
 
-function quitGame() {
-    console.log("Player quit the game")
-}
+    // Load arena + set running
+    loadArena("arena1");
+    setCurrentState("running");
 
-///////////////////////////////////////////////////////////////////////////////////SERVER ACTIVATION
+    // Add lobby players into game
+    room.players.forEach((p) => {
+      if (!players[p.id]) addPlayer(p.id);
+    });
 
-httpServer.listen(PORT, () => {
-    console.log(`Socket.IO server running on http://localhost:${PORT}`);
+    io.to(roomId).emit("start-game", {
+      roomId,
+      arena: "arena1",
+      players: Object.values(players),
+    });
+
+    console.log(`Game started in room ${roomId}`);
+  });
+
+  // Gameplay input only if inside active room
+  socket.on("player-controls", (data) => {
+    if (activeRoomId && players[socket.id]) {
+      handleInput(socket.id, data);
+    }
+  });
+
+  socket.on("game-master-control", ({ action }) => {
+    if (!activeRoomId) return;
+
+    switch (action) {
+      case "pause":
+        setCurrentState(getCurrentState() === "running" ? "paused" : "running");
+        break;
+    }
+  });
+
+  socket.on("disconnect", () => {
+    if (players[socket.id]) {
+      removePlayer(socket.id);
+      socket.broadcast.emit("player-left", { id: socket.id });
+    }
+  });
 });
-    
 
+/////////////////////////////////////////////////////////////////////////////////////
+// GAME LOOP
+let lastTime = Date.now();
+setInterval(() => {
+  if (!activeRoomId || getCurrentState() !== "running") return;
+
+  const now = Date.now();
+  const delta = (now - lastTime) / 1000;
+  lastTime = now;
+
+  update(delta);
+  updateStructures(delta);
+
+  io.to(activeRoomId).emit("state-update", {
+    players: Object.values(players),
+    structures: getStructuresNetData(),
+  });
+}, 15);
+
+/////////////////////////////////////////////////////////////////////////////////////
+// START SERVER
+httpServer.listen(PORT, () => {
+  console.log(`Socket.IO server running on http://localhost:${PORT}`);
+});

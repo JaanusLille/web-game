@@ -1,19 +1,4 @@
 // PlayerEntity.ts (shared server/client logic)
-export type PlayerNetData = {
-  id: string;
-  name:string;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  speed: number;
-  defaultSpeed: number;
-  size: number;
-  score: number;
-  isOut: boolean;
-  lastMouseX: number;
-  lastMouseY: number;
-};
 
 export class PlayerEntity {
   public id: string;
@@ -25,7 +10,8 @@ export class PlayerEntity {
   public defaultSpeed = 0.2
   public size = 0.07;
   
-  public name: string = '';
+  
+  public username: string = '';
   public score: number = 0;
 
   public isOut = false;
@@ -33,7 +19,9 @@ export class PlayerEntity {
   public lastMouseX = 0;
   public lastMouseY = 0;
 
-  public lastAngleRad = 0;
+  public lastAngleRad = 0; 
+  public isCharging = false
+  public chargeStartTime = 0;
   public hasBurstApplied = false
   public burstTimer = 0
 
@@ -41,7 +29,6 @@ export class PlayerEntity {
       this.id = id;
       this.x = x;
       this.y = y;
-      
       this.speed = this.defaultSpeed;
   }
 
@@ -57,31 +44,33 @@ export class PlayerEntity {
 
 applyImpulse(angleRad: number, strength: number) {
   const vx = Math.cos(angleRad) * strength;
+  
   const vy = Math.sin(angleRad) * strength;
   this.setVelocity(vx, vy);
+  
   this.setRotation(angleRad);
+    //   console.log(
+    //     "[applyImpulse]",
+    //     "strength:", strength.toFixed(4),
+    //     "vx:", vx.toFixed(4),
+    //     "vy:", vy.toFixed(4)
+    // );
 }
 
-startBurst(angleRad: number, chargeDurationMs: number) {
+  startBurst(angleRad: number, chargeDurationMs: number) {
+    const maxChargeTime = 2000;  
+    const chargeRatio = Math.min(chargeDurationMs / maxChargeTime, 1);
+    const minStrength = 0.2;
+    const maxStrength = 1;
+    const curve = 2; 
+    const chargeScaled = Math.pow(chargeRatio, curve);
+    const strength = minStrength + chargeScaled * (maxStrength - minStrength);
 
-  const maxChargeTime = 2000;   // ms to fully charge
+    // console.log(`[startBurst] ${this.id} | chargeRatio=${chargeRatio.toFixed(3)} strength=${strength.toFixed(3)}`);
+    this.applyImpulse(angleRad, strength);
 
-  const chargeRatio = Math.min(chargeDurationMs / maxChargeTime, 1);
-
-
-const minStrength = 0.05;
-const maxStrength = 0.3;
-const curve = 10; // >1 makes early charges weaker, 0.5 would make them stronger
-const chargeScaled = Math.pow(chargeRatio, curve);
-
-const strength = minStrength + chargeScaled * (maxStrength - minStrength);
-  // ensures even tiny taps have SOME movement (>0.2)
-
-  this.applyImpulse(angleRad, strength);
-
-  // Fixed dash duration
-  this.burstTimer = 0.2;
-}
+    this.burstTimer = 0.5; // seconds
+  }
 
   setPosition(x: number, y: number) {
     this.x = x;
@@ -166,36 +155,43 @@ resolveCollisionWith(other: PlayerEntity) {
   }
 
   // delta is in seconds
-updatePosition(delta: number) {
+  updatePosition(delta: number) {
+    let moving = false;
+
     if (this.burstTimer > 0) {
-      this.burstTimer -= delta;
-
-      if (this.burstTimer <= 0) {
-        this.burstTimer = 0;
-        this.stopMovement();   // stop dash completely
-      }
+        moving = true;
+        this.burstTimer -= delta;
+        if (this.burstTimer <= 0) {
+            this.burstTimer = 0;
+            this.stopMovement();
+        }
     } else {
-      // normal damping if not in active burst
-      const dampingPerSecond = 0.1;
-      this.vx *= Math.pow(dampingPerSecond, delta);
-      this.vy *= Math.pow(dampingPerSecond, delta);
-
-      // deadzone to avoid drifting tiny velocities
-      if (Math.abs(this.vx) < 0.01) this.vx = 0;
-      if (Math.abs(this.vy) < 0.01) this.vy = 0;
+        // Apply small damping outside burst
+        const dampingPerSecond = 0.1;
+        this.vx *= Math.pow(dampingPerSecond, delta);
+        this.vy *= Math.pow(dampingPerSecond, delta);
+        if (Math.abs(this.vx) < 0.001) this.vx = 0;
+        if (Math.abs(this.vy) < 0.001) this.vy = 0;
     }
 
-    // integrate position
+    // Integrate position
+    const oldX = this.x;
+    const oldY = this.y;
     this.move(this.vx * delta, this.vy * delta);
 
-    // clamp to [0,1]
+    // Clamp to arena
     this.x = Math.max(0, Math.min(1, this.x));
     this.y = Math.max(0, Math.min(1, this.y));
-
     this.checkArenaCollision();
+
+    // Debug log per frame
+    // console.log(
+    //   `[updatePosition] ${this.id} | burstTimer=${this.burstTimer.toFixed(3)} moving=${moving} ` +
+    //   `pos=(${this.x.toFixed(3)},${this.y.toFixed(3)}) ` +
+    //   `deltaPos=(${(this.x - oldX).toFixed(4)},${(this.y - oldY).toFixed(4)}) ` +
+    //   `vel=(${this.vx.toFixed(4)},${this.vy.toFixed(4)})`
+    // );
   }
-
-
 }
 
 function normalizeAngle(angle: number) {
@@ -203,3 +199,19 @@ function normalizeAngle(angle: number) {
   while (angle > Math.PI) angle -= 2 * Math.PI;
   return angle;
 }
+
+export type PlayerNetData = {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  speed: number;
+  defaultSpeed: number;
+  size: number;
+  score: number;
+  isOut: boolean;
+  lastMouseX: number;
+  lastMouseY: number;
+};
