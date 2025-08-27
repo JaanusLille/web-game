@@ -10,6 +10,7 @@ import { prepareGameHTML } from "./components/pageRenderers/createGameHTML";
 import { initModalListeners } from "./components/utils/screenModals";
 import { initGlobalListeners } from "./components/events/globalListeners";
 import type { PageSetup } from "./components/utils/pageSetup";
+import { startGame } from "./client/game/game";
 
 const app = document.getElementById('app') as HTMLDivElement;
 
@@ -61,6 +62,7 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
             break;
         case 'game':
             newPageElement = await prepareGameHTML();
+            newPageCleanup = null;
             break;
         case 'tutorial':
             newPageElement = await createTutorial();
@@ -82,6 +84,7 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     
     if (pageName === 'game') {
         console.log("Page game called")
+        startGame();
     }
     console.log("Page history: " + pageHistory)
 }

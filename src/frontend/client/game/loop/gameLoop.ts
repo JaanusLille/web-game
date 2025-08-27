@@ -1,6 +1,6 @@
 import { getCurrentState } from "../state/gameState";
-import { frontendPlayers } from "../state/startGame";
-import { controlStates } from "../controls/controls";
+import { frontendPlayers } from "../game";
+
 
 import { updatePlayerControls } from "../controls";
 
@@ -11,23 +11,24 @@ function gameLoop(timestamp: number) {
     lastTimeStamp = timestamp;
 
     updatePlayerControls();
-    // updatePlayers(delta);
     updateCollisions();
 
     if (getCurrentState() === "playing") {
         requestAnimationFrame(gameLoop);
     }
+    
+    window.addEventListener("resize", () => {
+        Object.values(frontendPlayers).forEach(p => p.onResize());
+    });
 }
 
 function updateCollisions() {
     const playersArray = Object.values(frontendPlayers);
 
-    // Player-to-arena collisions
     for (const player of playersArray) {
         player.checkArenaCollision(); 
     }
 
-    // ✅ Player-to-player collisions
     for (let i = 0; i < playersArray.length; i++) {
         for (let j = i + 1; j < playersArray.length; j++) {
             playersArray[i].resolveCollisionWith(playersArray[j]);
@@ -57,3 +58,4 @@ function updateCollisions() {
 export function startGameLoop() {
     requestAnimationFrame(gameLoop);
 }
+

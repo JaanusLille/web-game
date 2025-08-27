@@ -1,24 +1,18 @@
-import type { Player } from "../utils/player-client";
+import type { Player } from "../player-client";
 import { socket } from "../../network/socket";
 
-export type ControlState = {
-  mouseX: number;
-  mouseY: number;
-  isCharging: boolean;
-  isBursting: boolean;
-  chargeStart: number;
-  isMoving: boolean;
-  burstApplied: boolean;
-};
-
+const MAX_CHARGE = 2000; // ms
 export const controlStates: Record<string, ControlState> = {};
 //------------------------------------------------------------------------------
 export function emitControlState(playerId: string, state: ControlState) {
   if (!socket.connected) return;
 
-  const chargeDuration = state.isCharging
-    ? Date.now() - state.chargeStart
-  : 0;
+  const now = Date.now();
+const chargeDuration = state.isBursting
+  ? state.chargeDuration
+  : state.isCharging
+    ? Math.min(now - state.chargeStart, MAX_CHARGE)
+    : 0;
 
   socket.emit("player-controls", {
     id: playerId,
@@ -46,6 +40,7 @@ export function setupControls(player: Player) {
     chargeStart: 0,
     isMoving: false,
     burstApplied: false,
+    chargeDuration: 0
     
   };
 
@@ -74,21 +69,47 @@ export function setupControls(player: Player) {
     if (e.code === "Space" && !state.isCharging) {
       state.isCharging = true;
       state.chargeStart = Date.now();
+      state.chargeDuration = 0;
     }
   });
 
+  document.addEventListener("keyup", (e) =>{
+    if (e.code === "KeyP") {
+      console.log("sending pause from", socket.id);
+      /**TODO: and is game master check also */
+      socket.emit("game-master-control", { action: "pause", by: socket.id })
+    }
+  })
+
+
   document.addEventListener("keyup", (e) => {
     if (e.code === "Space" && state.isCharging) {
+      // Capture duration, but clamp to MAX_CHARGE
+      const duration = Math.min(Date.now() - state.chargeStart, MAX_CHARGE);
+
       state.isCharging = false;
       state.isBursting = true;
+      state.chargeDuration = duration;
 
-      // Burst ends after a short timeout
       setTimeout(() => {
         state.isBursting = false;
         state.burstApplied = false;
+        state.chargeDuration = 0;
       }, 600);
     }
   });
 
   return state;
 }
+
+
+export type ControlState = {
+  mouseX: number;
+  mouseY: number;
+  isCharging: boolean;
+  isBursting: boolean;
+  chargeStart: number;
+  isMoving: boolean;
+  burstApplied: boolean;
+  chargeDuration: number;
+};

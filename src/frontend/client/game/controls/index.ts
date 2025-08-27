@@ -1,5 +1,5 @@
 
-import type { Player } from "../utils/player-client"
+import type { Player } from "../player-client"
 import { setupControls } from "./controls"
 import { updateVelocity } from "./movement"
 

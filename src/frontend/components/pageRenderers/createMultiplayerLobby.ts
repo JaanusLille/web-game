@@ -1,5 +1,6 @@
 import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
+import { renderPage } from "../../frontend";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
 import { goBack } from "../utils/pageHistory";
@@ -38,6 +39,11 @@ function handlePlayerRemoved() {
     goBack()
 }
 
+function handleStartGame() {
+    console.log("Game start has been confirmed by server")
+    renderPage("game", false);
+}
+
 export async function createMultiplayerLobby(roomId: string): Promise<PageSetup> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('lobby-container');
@@ -46,11 +52,13 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const onRoomUpdate = (room: RoomEntity) => handleRoomUpdate(room, tempDiv);
     const onRoomDeleteResponse = (roomId:string) => handleRoomDeleteResponse(roomId);
     const onPlayerRemoved = () => handlePlayerRemoved();
+    const onStartGame = () => handleStartGame();
 
     socket.on("current-room-data-response", onDataResponse)
     socket.on("room-update", onRoomUpdate);
     socket.on("room-delete-response", onRoomDeleteResponse);
     socket.on("player-removed", onPlayerRemoved);
+    socket.on("start-game", onStartGame);
 
     socket.emit("current-room-data-request", (roomId));
 
@@ -59,6 +67,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
         socket.off("room-update", onRoomUpdate);
         socket.off("room-delete-response", onRoomDeleteResponse);
         socket.off("player-removed", onPlayerRemoved);
+        socket.off("start-game", onStartGame)
     };
 
     const addButton = document.createElement('button')
