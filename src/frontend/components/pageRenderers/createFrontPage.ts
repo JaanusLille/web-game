@@ -4,11 +4,11 @@ import { socket } from "../../client/network/socket";
 import type { PageSetup } from "../utils/pageSetup";
 import { getPlayerName, setPlayerName } from "../utils/nameManager";
 
-let currentName: string;
+let currentName: string = "Player";
 
 function handleNameResponse(data: {success: boolean, enteredName?: string}) {
     if (!data.success) {
-        console.log(`Name is too short (less than 3 characters)`)
+        console.log(`Name is invalid, must be [3 - 20] characters)`)
     } else if (data.success && data.enteredName) {
         currentName = data.enteredName;
         console.log(`Current name is: ${currentName}`)
@@ -17,37 +17,6 @@ function handleNameResponse(data: {success: boolean, enteredName?: string}) {
         enableInputField(false);
     }
 }
-
-function enableInputField(enable:boolean) {
-    if (enable) {
-        const nameInput = document?.querySelector('#name-input') as HTMLInputElement;
-        nameInput.value = '';
-
-        const nameForm = document?.querySelector('#name-form') as HTMLFormElement;
-        nameForm.style.display = 'block';
-
-        const playerNameContainer = document?.querySelector("#player-name-container") as HTMLDivElement;
-        playerNameContainer.style.display = 'none';
-    } else {
-        const nameInput = document?.querySelector('#name-input') as HTMLInputElement;
-        nameInput.value = '';
-
-        const nameForm = document?.querySelector('#name-form') as HTMLFormElement;
-        nameForm.style.display = 'none';
-
-        const playerNameContainer = document?.querySelector("#player-name-container") as HTMLDivElement;
-        playerNameContainer.style.display = 'block';
-
-        const playerNameElement = document?.querySelector("#player-name") as HTMLDivElement;
-        playerNameElement.textContent = `You are playing as: ${currentName}`
-
-        const editButton = document?.querySelector("#edit-name-btn") as HTMLButtonElement;
-        editButton.addEventListener('click', () => {
-            enableInputField(true);
-        })
-    }
-}
-
 
 export async function createFrontPage(): Promise<PageSetup> {
 
@@ -75,8 +44,23 @@ export async function createFrontPage(): Promise<PageSetup> {
         if (enteredName.length >= 3 || enteredName.length <= 20) {
             socket.emit("name-validation-request", enteredName);
         }
-        
     });
+
+    const nameInput = tempDiv.querySelector('#name-input') as HTMLInputElement;
+
+    const confirmButton = tempDiv.querySelector("#confirm-btn") as HTMLButtonElement;
+    confirmButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        const enteredName = nameInput.value.trim();
+        if (enteredName.length >= 3 || enteredName.length <= 20) {
+            socket.emit("name-validation-request", enteredName);
+        }
+    })
+    const cancelButton = tempDiv.querySelector("#cancel-btn") as HTMLButtonElement;
+    cancelButton.addEventListener('click', () => {
+        nameInput.value = ``;
+        enableInputField(false);
+    })
 
     const testButton = tempDiv.querySelector('.test-game-btn') as HTMLButtonElement;
     testButton.addEventListener('click', async  () => {
@@ -105,4 +89,36 @@ export async function createFrontPage(): Promise<PageSetup> {
     });
 
     return { element: tempDiv, cleanup }
+}
+
+
+function enableInputField(enable:boolean) {
+    if (enable) {
+        const nameInput = document?.querySelector('#name-input') as HTMLInputElement;
+        nameInput.value = `${currentName}`;
+
+        const nameForm = document?.querySelector('#name-form') as HTMLFormElement;
+        nameForm.style.display = 'block';
+
+        const playerNameContainer = document?.querySelector("#player-name-container") as HTMLDivElement;
+        playerNameContainer.style.display = 'none';
+        
+    } else {
+        const nameInput = document?.querySelector('#name-input') as HTMLInputElement;
+        nameInput.value = '';
+
+        const nameForm = document?.querySelector('#name-form') as HTMLFormElement;
+        nameForm.style.display = 'none';
+
+        const playerNameContainer = document?.querySelector("#player-name-container") as HTMLDivElement;
+        playerNameContainer.style.display = 'block';
+
+        const playerNameElement = document?.querySelector("#player-name") as HTMLDivElement;
+        playerNameElement.textContent = `You are playing as: ${currentName}`
+
+        const editButton = document?.querySelector("#edit-name-btn") as HTMLButtonElement;
+        editButton.addEventListener('click', () => {
+            enableInputField(true);
+        })
+    }
 }

@@ -3,7 +3,6 @@ import type { RoomEntity } from "../../utils/serverStatus";
 import { type PlayerNetData } from "../../utils/playerEntity";
 import type { GameState } from "../../frontend/client/game/state/gameState";
 import { isNameTaken } from "../../frontend/components/utils/isNameTaken";
-import { create } from "domain";
 
 export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntity>, sessionCounter: { value: number }) {
     io.on("connection", (socket: Socket) => {
@@ -19,6 +18,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             }
         })
 
+        //socket.emit('create-room-request', socket.id, currentName) in createSessionBrowser.ts @105
         socket.on("create-room-request", (creatorId, playerName?) => {
             const hostPlayer = {
                 id: creatorId,

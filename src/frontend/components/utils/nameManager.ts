@@ -1,5 +1,10 @@
 export function getPlayerName(): string | null {
-    return localStorage.getItem("playerName");
+    const returnedName = localStorage.getItem("playerName");
+    if (returnedName) {
+        return returnedName;
+    } else {
+        return "Player"
+    }
 }
 
 export function setPlayerName(name: string): void {
