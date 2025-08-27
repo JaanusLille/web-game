@@ -8,7 +8,6 @@ import { loadArena } from "./arenaStorage.ts/arenaLoader";
 import { getCurrentState, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
 import type { RoomEntity } from "../utils/serverStatus";
-import type { GameState } from "../frontend/client/game/state/gameState";
 
 /////////////////////////////////////////////////////////////////////////////////////
 // ONE ROOM ONLY
