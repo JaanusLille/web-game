@@ -18,7 +18,7 @@ connectSocket()
 
 let currentPageCleanup: (() => void) | null = null;
 
-export async function renderPage(pageName: string, addToHistory: boolean = true, roomId?: string) {
+export async function renderPage(pageName: string, addToHistory: boolean = true, roomId?: string, playerName?: string) {
     
     app.innerHTML = '';
 

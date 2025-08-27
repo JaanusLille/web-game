@@ -2,7 +2,10 @@ import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
 import { renderPage } from "../../frontend";
 import { fetchHTML } from "../utils/fetchHTML";
+import { getPlayerName } from "../utils/nameManager";
 import type { PageSetup } from "../utils/pageSetup";
+
+let currentName: string | null = null;
 
 function handleSessionListUpdate(plainGameRoomsObject: Record<string, RoomEntity>, tempDiv:HTMLDivElement) {
     const sessionList = tempDiv.querySelector("#session-list");
@@ -48,7 +51,7 @@ function handleSessionListUpdate(plainGameRoomsObject: Record<string, RoomEntity
             }
 
             joinButton.addEventListener('click',  () => {
-                socket.emit("join-room-request", room.id);
+                socket.emit("join-room-request", room.id, currentName);
             })
 
         sessionCard.appendChild(sessionName);
@@ -60,20 +63,25 @@ function handleSessionListUpdate(plainGameRoomsObject: Record<string, RoomEntity
     }
 }
 
-function handleJoinRoomResponse(roomId:string) {
-    renderPage("multiplayer-lobby", true, roomId);
+function handleCreateRoomResponse(data: {roomId:string, playerName?: string}){
+    renderPage("multiplayer-lobby", true, data.roomId, data.playerName);
 }
 
-function handleCreateRoomResponse(roomId:string){
-    renderPage("multiplayer-lobby", true, roomId);
+function handleJoinRoomResponse(data: {roomId:string, playerName?: string}) {
+    renderPage("multiplayer-lobby", true, data.roomId, data.playerName);
 }
 
 export async function createSessionBrowser(): Promise<PageSetup> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('session-browser');
 
-    const onCreateRoomResponse = (roomId:string) => handleCreateRoomResponse(roomId);
-    const onJoinRoomResponse = (roomId:string) => handleJoinRoomResponse(roomId);
+    const storedName = getPlayerName();
+    if (storedName) {
+        currentName = storedName;
+    }
+
+    const onCreateRoomResponse = (data: {roomId:string, playerName?: string}) => handleCreateRoomResponse(data);
+    const onJoinRoomResponse = (data: {roomId:string, playerName?: string}) => handleJoinRoomResponse(data);
     const onSessionListUpdate = (data: Record<string, RoomEntity>) => handleSessionListUpdate(data, tempDiv);
 
     socket.on("join-room-response", onJoinRoomResponse);
@@ -94,7 +102,7 @@ export async function createSessionBrowser(): Promise<PageSetup> {
             return
         }
         console.log("Create clicked")
-        socket.emit('create-room-request', socket.id)
+        socket.emit('create-room-request', socket.id, currentName)
     });
 
 

@@ -22,7 +22,7 @@ label {
     color: white;
 }
 
-#front-page-container button {
+#front-page-container button:not(#edit-name-btn) {
     width: 100%;
     padding: 15px 25px;
     font-size: 1.2em;
@@ -59,6 +59,66 @@ label {
         padding: 12px 20px;
         font-size: 1em;
     }
+}
+
+#name-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+#name-form label {
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    color: #ffffff;
+}
+
+#name-input {
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    font-size: 16px;
+    width: 250px;
+    transition: border-color 0.3s ease;
+}
+
+#name-input:focus {
+    outline: none;
+    border-color: #007bff;
+}
+
+#player-name-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    font-family: Arial, sans-serif;
+    color: #ffffff;
+    background-color: #f0f0f02a;
+    padding: 10px 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+#player-name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#edit-name-btn {
+    padding: 5px 10px;
+    width: fit-content;
+    height: fit-content;
+    border: none;
+    border-radius: 3px;
+    background-color: #bdb7b7c4;
+    color: rgb(3, 52, 145);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.1s ease;
 }
 
 #session-browser-container {

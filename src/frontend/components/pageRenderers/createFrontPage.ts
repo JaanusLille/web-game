@@ -2,6 +2,7 @@ import { fetchHTML } from "../utils/fetchHTML";
 import { renderPage } from "../../frontend";
 import { socket } from "../../client/network/socket";
 import type { PageSetup } from "../utils/pageSetup";
+import { getPlayerName, setPlayerName } from "../utils/nameManager";
 
 let currentName: string;
 
@@ -11,8 +12,39 @@ function handleNameResponse(data: {success: boolean, enteredName?: string}) {
     } else if (data.success && data.enteredName) {
         currentName = data.enteredName;
         console.log(`Current name is: ${currentName}`)
+
+        setPlayerName(currentName);
+        enableInputField(false);
+    }
+}
+
+function enableInputField(enable:boolean) {
+    if (enable) {
         const nameInput = document?.querySelector('#name-input') as HTMLInputElement;
         nameInput.value = '';
+
+        const nameForm = document?.querySelector('#name-form') as HTMLFormElement;
+        nameForm.style.display = 'block';
+
+        const playerNameContainer = document?.querySelector("#player-name-container") as HTMLDivElement;
+        playerNameContainer.style.display = 'none';
+    } else {
+        const nameInput = document?.querySelector('#name-input') as HTMLInputElement;
+        nameInput.value = '';
+
+        const nameForm = document?.querySelector('#name-form') as HTMLFormElement;
+        nameForm.style.display = 'none';
+
+        const playerNameContainer = document?.querySelector("#player-name-container") as HTMLDivElement;
+        playerNameContainer.style.display = 'block';
+
+        const playerNameElement = document?.querySelector("#player-name") as HTMLDivElement;
+        playerNameElement.textContent = `You are playing as: ${currentName}`
+
+        const editButton = document?.querySelector("#edit-name-btn") as HTMLButtonElement;
+        editButton.addEventListener('click', () => {
+            enableInputField(true);
+        })
     }
 }
 
@@ -23,19 +55,27 @@ export async function createFrontPage(): Promise<PageSetup> {
     tempDiv.innerHTML = await fetchHTML('front-page');
 
     const onNameResponse = (data: {success:boolean, enteredName?: string}) => handleNameResponse(data);
-
     socket.on("name-validation-response", onNameResponse);
 
     const cleanup = () => {
         socket.off("name-validation-response", onNameResponse);
     };
 
+    const storedName = getPlayerName();
+    if (storedName) {
+        currentName = storedName;
+    }
+    
+
     const nameForm = tempDiv.querySelector('#name-form') as HTMLFormElement;
     nameForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const nameInput = tempDiv.querySelector('#name-input') as HTMLInputElement;
         const enteredName = nameInput.value.trim();
-        socket.emit("name-validation-request", enteredName);
+        if (enteredName.length >= 3 || enteredName.length <= 20) {
+            socket.emit("name-validation-request", enteredName);
+        }
+        
     });
 
     const testButton = tempDiv.querySelector('.test-game-btn') as HTMLButtonElement;

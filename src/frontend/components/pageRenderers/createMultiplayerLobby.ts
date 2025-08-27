@@ -3,10 +3,12 @@ import { socket } from "../../client/network/socket";
 import { renderPage } from "../../frontend";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
+import { getPlayerName } from "../utils/nameManager";
 import { goBack } from "../utils/pageHistory";
 import type { PageSetup } from "../utils/pageSetup";
 
 let currentRoom: RoomEntity | null = null;
+let currentName: string | null = null;
 
 function handleRoomUpdate(room: RoomEntity, tempDiv: HTMLDivElement) {
     
@@ -47,6 +49,11 @@ function handleStartGame() {
 export async function createMultiplayerLobby(roomId: string): Promise<PageSetup> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('lobby-container');
+    
+    const storedName = getPlayerName();
+    if (storedName) {
+        currentName = storedName;
+    }
     
     const onDataResponse = (room: RoomEntity) => handleRoomDataResponse(room, tempDiv);
     const onRoomUpdate = (room: RoomEntity) => handleRoomUpdate(room, tempDiv);
