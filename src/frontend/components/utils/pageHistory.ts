@@ -1,4 +1,4 @@
-import { renderPage } from "../../../utils/renderPage";
+import { renderPage } from "./renderPage";
 
 export const pageHistory: string[] = [];
 
