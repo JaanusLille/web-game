@@ -1,6 +1,6 @@
+import { renderPage } from "../../../utils/renderPage";
 import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
-import { renderPage } from "../../frontend";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
 import { getPlayerName } from "../utils/nameManager";
@@ -61,7 +61,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const onPlayerRemoved = () => handlePlayerRemoved();
     const onStartGame = () => handleStartGame();
 
-    socket.on("current-room-data-response", onDataResponse)
+    socket.on("current-room-data-response", onDataResponse);
     socket.on("room-update", onRoomUpdate);
     socket.on("room-delete-response", onRoomDeleteResponse);
     socket.on("player-removed", onPlayerRemoved);

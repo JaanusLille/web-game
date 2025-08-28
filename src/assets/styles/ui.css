@@ -18,11 +18,18 @@
     color: #cfcfcf;
 }
 
+#name-form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
 label {
     color: white;
 }
-
-#front-page-container button:not(#edit-name-btn) {
+/* eww, but it works for now so you saw nothing */
+#front-page-container button:not(#edit-name-btn, #confirm-btn, #cancel-btn) {
     width: 100%;
     padding: 15px 25px;
     font-size: 1.2em;
@@ -108,17 +115,26 @@ label {
     font-weight: bold;
 }
 
-#edit-name-btn {
+#edit-name-btn, #confirm-btn, #cancel-btn {
     padding: 5px 10px;
     width: fit-content;
     height: fit-content;
     border: none;
     border-radius: 3px;
-    background-color: #bdb7b7c4;
     color: rgb(3, 52, 145);
     font-size: 14px;
     cursor: pointer;
     transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+#edit-name-btn {
+    background-color: #bdb7b7c4;
+}
+#confirm-btn {
+    background-color: #49b152c4;
+}
+#cancel-btn {
+    background-color: #ff4e4ec4;
 }
 
 #session-browser-container {
