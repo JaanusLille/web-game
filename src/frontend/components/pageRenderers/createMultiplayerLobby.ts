@@ -1,4 +1,4 @@
-import { renderPage } from "../../../utils/renderPage";
+import { renderPage } from "../utils/renderPage";
 import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";

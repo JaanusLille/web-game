@@ -1,13 +1,13 @@
-import { startGame } from "../frontend/client/game/game";
-import { createFrontPage } from "../frontend/components/pageRenderers/createFrontPage";
-import { prepareGameHTML } from "../frontend/components/pageRenderers/createGameHTML";
-import { createMultiplayerLobby } from "../frontend/components/pageRenderers/createMultiplayerLobby";
-import { createSessionBrowser } from "../frontend/components/pageRenderers/createSessionBrowser";
-import { createSettings } from "../frontend/components/pageRenderers/createSettings";
-import { createSingleplayerLobby } from "../frontend/components/pageRenderers/createSingleplayerLobby";
-import { createTutorial } from "../frontend/components/pageRenderers/createTutorial";
-import { pageHistory } from "../frontend/components/utils/pageHistory";
-import type { PageSetup } from "../frontend/components/utils/pageSetup";
+import { startGame } from "../../client/game/game";
+import { createFrontPage } from "../pageRenderers/createFrontPage";
+import { prepareGameHTML } from "../pageRenderers/createGameHTML";
+import { createMultiplayerLobby } from "../pageRenderers/createMultiplayerLobby";
+import { createSessionBrowser } from "../pageRenderers/createSessionBrowser";
+import { createSettings } from "../pageRenderers/createSettings";
+import { createSingleplayerLobby } from "../pageRenderers/createSingleplayerLobby";
+import { createTutorial } from "../pageRenderers/createTutorial";
+import { pageHistory } from "./pageHistory";
+import type { PageSetup } from "./pageSetup";
 
 let currentPageCleanup: (() => void) | null = null;
 const app = document.getElementById('app') as HTMLDivElement;
