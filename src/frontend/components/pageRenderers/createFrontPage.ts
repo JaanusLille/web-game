@@ -1,5 +1,5 @@
 import { fetchHTML } from "../utils/fetchHTML";
-import { renderPage } from "../../frontend";
+import { renderPage } from "../../../utils/renderPage";
 import { socket } from "../../client/network/socket";
 import type { PageSetup } from "../utils/pageSetup";
 import { getPlayerName, setPlayerName } from "../utils/nameManager";

@@ -1,6 +1,6 @@
 import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
-import { renderPage } from "../../frontend";
+import { renderPage } from "../../../utils/renderPage";
 import { fetchHTML } from "../utils/fetchHTML";
 import { getPlayerName } from "../utils/nameManager";
 import type { PageSetup } from "../utils/pageSetup";

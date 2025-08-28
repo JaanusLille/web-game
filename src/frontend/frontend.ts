@@ -13,3 +13,4 @@ initGlobalListeners();
 initModalListeners();
 
 renderPage('front-page', true);
+
