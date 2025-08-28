@@ -60,19 +60,17 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     console.log("Arena loaded");
     setCurrentState("running");
 
-    // Add lobby players into game
-    room.players.forEach((player) => {
-      if (!players[player.id]) addPlayer(player.id);
-            console.log("Emitting to", player.id, "socket exists?", io.sockets.sockets.has(player.id));
-      
-      const p = players[player.id]
-      console.log("here", p)
-
-      io.to(player.id).emit("current-player", p);
-      console.log("BANG")
-    });
-
+    
     io.to(roomId).emit("start-game");
+
+    // Add lobby players into game
+    setTimeout(() => {
+      room.players.forEach((player) => {
+        if (!players[player.id]) addPlayer(player.id);
+        const p = players[player.id];
+        io.to(player.id).emit("current-player", p);
+      });
+    }, 100);
 
     console.log(`Game started in room ${roomId}`);
   });
