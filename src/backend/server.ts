@@ -35,7 +35,17 @@ menuSockets(io, gameRooms, sessionCounter, socket);
   console.log("Connected:", socket.id);
 
   // Wait until "start-game-request" marks a room as active
-  socket.on("start-game-request", (roomId: string) => {
+  socket.on("start-game-request", ( roomId ) => {
+    console.log("start request")
+    const currentRoom = gameRooms.get(roomId);
+    if (!currentRoom) return;
+    console.log(currentRoom)
+
+    if (socket.id !== currentRoom.hostId) {
+        socket.emit("error", "Only host can start the game");
+        return;
+    }
+
     if (activeRoomId) {
       console.log("A game is already running.");
       return;
@@ -44,9 +54,10 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     if (!room) return;
 
     activeRoomId = roomId;
-
+    
     // Load arena + set running
     loadArena("arena1");
+    console.log("Arena loaded");
     setCurrentState("running");
 
     // Add lobby players into game
@@ -58,13 +69,10 @@ menuSockets(io, gameRooms, sessionCounter, socket);
       console.log("here", p)
 
       io.to(player.id).emit("current-player", p);
+      console.log("BANG")
     });
 
-    io.to(roomId).emit("start-game", {
-      roomId,
-      arena: "arena1",
-      players: Object.values(players),
-    });
+    io.to(roomId).emit("start-game");
 
     console.log(`Game started in room ${roomId}`);
   });

@@ -109,26 +109,6 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             removePlayerFromRoom(currentRoomId, playerId);
         })
 
-        socket.on("start-game-request", (roomId: string) => {
-            const currentRoom = gameRooms.get(roomId);
-            if (!currentRoom) return;
-
-            if (socket.id !== currentRoom.hostId) {
-                socket.emit("error", "Only host can start the game");
-                return;
-            }
-
-            currentRoom.status = "playing";
-
-            /**current room status update to every client */
-            io.to(roomId).emit("room-update", currentRoom);
-
-            /**GameSockets initalize the players of current room */
-            io.to(roomId).emit("start-game", { roomId, players: currentRoom.players });
-
-            console.log(`Game started in room ${roomId} with ${currentRoom.players.length} players`);
-        });
-    
 
     function removePlayerFromRoom (roomId: string, playerId: string) {
         const currentRoom = gameRooms.get(roomId)

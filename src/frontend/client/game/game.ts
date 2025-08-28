@@ -19,11 +19,11 @@ const startingPositions = [
     { x: 0.75, y: 0.75 }, // Bottom-right
 ];
 
-export function startGame() {
+export async function startGame() {
   arena = document.getElementById("game-container")! as HTMLDivElement;
   if (!arena) throw new Error("Arena not found in DOM");
 
-  initMultiplayerListeners();   // 🔑 make sure listeners are in place
+  await initMultiplayerListeners();   // 🔑 make sure listeners are in place
   setCurrentState("playing");
   startGameLoop();
   playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
@@ -44,7 +44,7 @@ export function startGame() {
 // }
 let multiplayerInitialized = false;
 
-export function initMultiplayerListeners() {
+export async function initMultiplayerListeners() {
   if (multiplayerInitialized) return;
   multiplayerInitialized = true;
 

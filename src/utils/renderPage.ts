@@ -77,7 +77,7 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     
     if (pageName === 'game') {
         console.log("Page game called")
-        startGame();
+        await startGame();
     }
     console.log("Page history: " + pageHistory)
 }
