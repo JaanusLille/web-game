@@ -24,17 +24,28 @@ const io = new Server(httpServer, {
   cors: { origin: "*" },
 });
 
+io.on("connection", (socket) => {
 /////////////////////////////////////////////////////////////////////////////////////
 // LOBBY SOCKETS
-menuSockets(io, gameRooms, sessionCounter);
+menuSockets(io, gameRooms, sessionCounter, socket);
 
 /////////////////////////////////////////////////////////////////////////////////////
 // GAME SOCKETS
-io.on("connection", (socket) => {
+
   console.log("Connected:", socket.id);
 
   // Wait until "start-game-request" marks a room as active
-  socket.on("start-game-request", (roomId: string) => {
+  socket.on("start-game-request", ( roomId ) => {
+    console.log("start request")
+    const currentRoom = gameRooms.get(roomId);
+    if (!currentRoom) return;
+    console.log(currentRoom)
+
+    if (socket.id !== currentRoom.hostId) {
+        socket.emit("error", "Only host can start the game");
+        return;
+    }
+
     if (activeRoomId) {
       console.log("A game is already running.");
       return;
@@ -43,21 +54,23 @@ io.on("connection", (socket) => {
     if (!room) return;
 
     activeRoomId = roomId;
-
+    
     // Load arena + set running
     loadArena("arena1");
+    console.log("Arena loaded");
     setCurrentState("running");
 
-    // Add lobby players into game
-    room.players.forEach((p) => {
-      if (!players[p.id]) addPlayer(p.id);
-    });
+    
+    io.to(roomId).emit("start-game");
 
-    io.to(roomId).emit("start-game", {
-      roomId,
-      arena: "arena1",
-      players: Object.values(players),
-    });
+    // Add lobby players into game
+    setTimeout(() => {
+      room.players.forEach((player) => {
+        if (!players[player.id]) addPlayer(player.id);
+        const p = players[player.id];
+        io.to(player.id).emit("current-player", p);
+      });
+    }, 100);
 
     console.log(`Game started in room ${roomId}`);
   });

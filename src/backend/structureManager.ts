@@ -13,12 +13,14 @@ export function addStructure(id: string, options: Omit<StructureOptions, "id">) 
   structures[id] = structure;
   return structure;
 }
+
 /**Destrpy structure by id */
 export function destroyStructures(id: string) {
     if (structures[id]) {
         delete structures[id];
     }
 }
+
 /**Update structures accordingly to the updated values */
 export function updateStructures(delta: number){
   if(getCurrentState() === 'running'){
