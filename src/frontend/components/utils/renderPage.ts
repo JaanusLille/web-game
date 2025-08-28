@@ -11,7 +11,7 @@ import type { PageSetup } from "./pageSetup";
 
 let currentPageCleanup: (() => void) | null = null;
 const app = document.getElementById('app') as HTMLDivElement;
-export async function renderPage(pageName: string, addToHistory: boolean = true, roomId?: string, playerName?: string) {
+export async function renderPage(pageName: string, addToHistory: boolean = true, roomId?: string) {
     
     app.innerHTML = '';
 

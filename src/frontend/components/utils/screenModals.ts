@@ -16,16 +16,16 @@ export function initModalListeners () {
                 }
             }
 
-            // if (event.ctrlKey && winscreenModal) {
-            //     event.preventDefault();
-            //     event.stopPropagation();
+            if (event.key.toUpperCase() === 'T' && winscreenModal) {
+                event.preventDefault();
+                event.stopPropagation();
 
-            //     winscreenModal.classList.toggle('hidden');
-            //     if (winscreenModal.classList.contains('hidden')) {
-            //         console.log("Resume game")
-            //     } else {
-            //         console.log("Pause game")
-            //     }
-            // }
+                winscreenModal.classList.toggle('hidden');
+                if (winscreenModal.classList.contains('hidden')) {
+                    console.log("Resume game")
+                } else {
+                    console.log("Pause game")
+                }
+            }
         });
 }

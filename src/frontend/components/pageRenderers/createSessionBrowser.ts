@@ -63,12 +63,12 @@ function handleSessionListUpdate(plainGameRoomsObject: Record<string, RoomEntity
     }
 }
 
-function handleCreateRoomResponse(data: {roomId:string, playerName?: string}){
-    renderPage("multiplayer-lobby", true, data.roomId, data.playerName);
+function handleCreateRoomResponse(data: {roomId:string}){
+    renderPage("multiplayer-lobby", true, data.roomId);
 }
 
 function handleJoinRoomResponse(data: {roomId:string, playerName?: string}) {
-    renderPage("multiplayer-lobby", true, data.roomId, data.playerName);
+    renderPage("multiplayer-lobby", true, data.roomId);
 }
 
 export async function createSessionBrowser(): Promise<PageSetup> {
