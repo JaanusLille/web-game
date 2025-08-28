@@ -8,7 +8,7 @@ let controlledPlayer: Player | null = null
 
 
 export function initPlayerControls(player: Player ) {
-    
+    console.log("InitPlayerControls called for");
     controlsState = setupControls(player)
     controlledPlayer = player
 }

@@ -24,13 +24,14 @@ const io = new Server(httpServer, {
   cors: { origin: "*" },
 });
 
+io.on("connection", (socket) => {
 /////////////////////////////////////////////////////////////////////////////////////
 // LOBBY SOCKETS
-menuSockets(io, gameRooms, sessionCounter);
+menuSockets(io, gameRooms, sessionCounter, socket);
 
 /////////////////////////////////////////////////////////////////////////////////////
 // GAME SOCKETS
-io.on("connection", (socket) => {
+
   console.log("Connected:", socket.id);
 
   // Wait until "start-game-request" marks a room as active
@@ -49,8 +50,14 @@ io.on("connection", (socket) => {
     setCurrentState("running");
 
     // Add lobby players into game
-    room.players.forEach((p) => {
-      if (!players[p.id]) addPlayer(p.id);
+    room.players.forEach((player) => {
+      if (!players[player.id]) addPlayer(player.id);
+            console.log("Emitting to", player.id, "socket exists?", io.sockets.sockets.has(player.id));
+      
+      const p = players[player.id]
+      console.log("here", p)
+
+      io.to(player.id).emit("current-player", p);
     });
 
     io.to(roomId).emit("start-game", {

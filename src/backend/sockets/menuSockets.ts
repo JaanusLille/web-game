@@ -5,8 +5,8 @@ import type { GameState } from "../../frontend/client/game/state/gameState";
 import { isNameTaken } from "../../frontend/components/utils/isNameTaken";
 import { create } from "domain";
 
-export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntity>, sessionCounter: { value: number }) {
-    io.on("connection", (socket: Socket) => {
+export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntity>, sessionCounter: { value: number }, socket: Socket) {
+    
 
         socket.on("name-validation-request", (enteredName: string) => {
             enteredName = enteredName.trim();
@@ -128,7 +128,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
 
             console.log(`Game started in room ${roomId} with ${currentRoom.players.length} players`);
         });
-    })
+    
 
     function removePlayerFromRoom (roomId: string, playerId: string) {
         const currentRoom = gameRooms.get(roomId)
