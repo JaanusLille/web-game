@@ -11,11 +11,12 @@ export class Player extends PlayerEntity {
 
   constructor(
     id: string,
+    username: string,
     x: number,
     y: number,
     container: HTMLElement
   ) {
-    super(id, x, y);
+    super(id, username, x, y);
     if (!(container instanceof HTMLElement)) {
       throw new Error("Player container must be a valid HTMLElement");
     }
@@ -90,6 +91,12 @@ export class Player extends PlayerEntity {
 
   onResize() {
     if (this.initialized) this.updateRender();
+  }
+
+  destroy() {
+    if (this.element && this.element.parentNode) {
+      this.element.parentNode.removeChild(this.element);
+    }
   }
 
   syncFromServer(data: {

@@ -11,8 +11,10 @@ export class PlayerEntity {
   public size = 0.07;
   
   
-  public username: string = '';
+  public username: string = 'no string found';
+  public lastTouchedBy: string = 'no string found';
   public score: number = 0;
+  public scoredOut: boolean = false;
 
   public isOut = false;
 
@@ -25,11 +27,12 @@ export class PlayerEntity {
   public hasBurstApplied = false
   public burstTimer = 0
 
-  constructor(id: string, x = 0, y = 0,) {
+  constructor(id: string, username: string, x = 0, y = 0,) {
       this.id = id;
       this.x = x;
       this.y = y;
       this.speed = this.defaultSpeed;
+      this.username = username;
   }
 
   setVelocity(vx: number, vy: number) {
@@ -151,6 +154,9 @@ resolveCollisionWith(other: PlayerEntity) {
     this.vy *= friction;
     other.vx *= friction;
     other.vy *= friction;
+    /**Marks player with ID of collided player for scoring system */
+    this.lastTouchedBy = other.id;
+    other.lastTouchedBy = this.id;
   }
   }
 

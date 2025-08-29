@@ -8,6 +8,7 @@ import { loadArena } from "./arenaStorage.ts/arenaLoader";
 import { getCurrentState, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
 import type { RoomEntity } from "../utils/serverStatus";
+import type { LeaderboardEntry } from "./playerManager";
 
 /////////////////////////////////////////////////////////////////////////////////////
 // ONE ROOM ONLY
@@ -66,7 +67,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     // Add lobby players into game
     setTimeout(() => {
       room.players.forEach((player) => {
-        if (!players[player.id]) addPlayer(player.id);
+        if (!players[player.id]) addPlayer(player.id, player.name);
         const p = players[player.id];
         io.to(player.id).emit("current-player", p);
       });
@@ -87,13 +88,17 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
     switch (action) {
       case "pause":
+        if (getCurrentState() !== 'gameover') {
         setCurrentState(getCurrentState() === "running" ? "paused" : "running");
+        initializeClientPauseModal()
+        }
         break;
     }
   });
 
   socket.on("disconnect", () => {
     if (players[socket.id]) {
+      console.log("Player left:", socket.id)
       removePlayer(socket.id);
       socket.broadcast.emit("player-left", { id: socket.id });
     }
@@ -120,6 +125,17 @@ setInterval(() => {
 }, 15);
 
 /////////////////////////////////////////////////////////////////////////////////////
+
+export function initializeClientPauseModal() {
+  if (!activeRoomId) return;{
+    io.to(activeRoomId).emit('pause')
+  }
+}
+
+export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[]) {
+  if (!activeRoomId) return;
+  io.to(activeRoomId).emit('gameover', leaderboardData);
+}
 // START SERVER
 httpServer.listen(PORT, () => {
   console.log(`Socket.IO server running on http://localhost:${PORT}`);

@@ -1,7 +1,14 @@
+import { getLeaderboard } from "./playerManager";
+import { initializeClientGameoverModal } from "./server";
 
-export type GameState = /*starting? |*/"running" | "paused" | "quit" | "restarting";
+export type GameState = /*starting? |*/"running" | "paused" | "gameover" | "restarting";
 
 let currentState: GameState = "paused";
+
+
+let matchDuration = 60;      
+let matchTimeLeft = 60;      
+let lastUpdate = Date.now(); 
 
 export function getCurrentState(): GameState {
   return currentState;
@@ -9,4 +16,52 @@ export function getCurrentState(): GameState {
 
 export function setCurrentState(state: GameState): void {
   currentState = state;
+
+  if (state === "running") {
+    lastUpdate = Date.now();
+  }
+  if (state === "gameover") {
+
+  }
+
+  if (state === "paused") {
+    lastUpdate = Date.now();
+  }
+
+  if (state === "restarting") {
+    resetMatchTimer();
+  }
+}
+
+
+export function resetMatchTimer(duration: number = 60) {
+  matchDuration = duration;
+  matchTimeLeft = duration;
+  lastUpdate = Date.now();
+}
+
+
+export function updateMatchTimer() {
+  if (currentState !== "running") return;
+
+  const now = Date.now();
+  const deltaSec = (now - lastUpdate) / 1000;
+  lastUpdate = now;
+
+  matchTimeLeft = Math.max(0, matchTimeLeft - deltaSec);
+
+  if (matchTimeLeft <= 0) {
+    const Leaderboard = getLeaderboard();
+    initializeClientGameoverModal(Leaderboard)
+    currentState = "gameover"; 
+  }
+}
+
+export function getMatchTimeLeft() {
+  return matchTimeLeft;
+}
+
+
+export function getMatchDuration() {
+  return matchDuration;
 }
