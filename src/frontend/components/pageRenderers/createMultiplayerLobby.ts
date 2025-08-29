@@ -1,73 +1,52 @@
-import { renderPage } from "../utils/renderPage";
 import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
-import { getPlayerName } from "../utils/nameManager";
 import { goBack } from "../utils/pageHistory";
 import type { PageSetup } from "../utils/pageSetup";
-
-let currentRoom: RoomEntity | null = null;
-let currentName: string | null = null;
-
-function handleRoomUpdate(room: RoomEntity, tempDiv: HTMLDivElement) {
-    
-    console.log("Room data updated - rendering")
-    if (currentRoom && room.players.length < currentRoom.players.length) {
-        if (!room.players.some(player => player.id === socket.id)) {
-            console.log("Player not in room, navigating back.");
-            goBack();
-        }
-    }
-    renderPlayers(room, tempDiv);
-    currentRoom = room;
-}
-
-function handleRoomDataResponse(room:RoomEntity, tempDiv:HTMLDivElement) {
-    currentRoom = room;
-    renderPlayers(room, tempDiv);
-}
-function handleRoomDeleteResponse (roomId:string) {
-    if (roomId === currentRoom?.id) {
-        console.log("Room successfully deleted. Navigating back.");
-        goBack();
-    } else {
-        console.log("Room deletion failed.");
-    }
-}
-
-function handlePlayerRemoved() {
-    console.log("Player has been removed from the room.");
-    goBack()
-}
-
-function handleStartGame() {
-    console.log("Game start has been confirmed by server")
-    renderPage("game", false);
-}
+import { subscribe, appState  } from "../events/stateManager";
 
 export async function createMultiplayerLobby(roomId: string): Promise<PageSetup> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('lobby-container');
     
-    const storedName = getPlayerName();
-    if (storedName) {
-        currentName = storedName;
+
+    const unsubscribe = subscribe(state => {
+        if (state.currentPage === 'multiplayer-lobby') {
+            if (state.currentRoom) {
+                renderPlayers(state.currentRoom, tempDiv);
+            }
+        }
+
+        // function handleRoomUpdate(room: RoomEntity, tempDiv: HTMLDivElement) {
+            
+        //     console.log("Room data updated - rendering")
+        //     if (currentRoom && room.players.length < currentRoom.players.length) {
+        //         if (!room.players.some(player => player.id === socket.id)) {
+        //             console.log("Player not in room, navigating back.");
+        //             goBack();
+        //         }
+        //     }
+        //     renderPlayers(room, tempDiv);
+        //     currentRoom = room;
+        // }
+
+        // function handleRoomDataResponse(room:RoomEntity, tempDiv:HTMLDivElement) {
+        //     currentRoom = room;
+        //     renderPlayers(room, tempDiv);
+        // }
+
+    });
+
+    const onRemovePlayerClick = (event: MouseEvent) => {
+        const target = event.target as HTMLElement;
+        if (target.classList.contains('remove-player-btn') && appState.currentUsername) {
+            const playerId = target.parentElement?.id;
+            if (playerId) {
+                socket.emit("remove-player-request", appState.currentRoom?.id, playerId);
+            }
+        }
     }
-    
-    const onDataResponse = (room: RoomEntity) => handleRoomDataResponse(room, tempDiv);
-    const onRoomUpdate = (room: RoomEntity) => handleRoomUpdate(room, tempDiv);
-    const onRoomDeleteResponse = (roomId:string) => handleRoomDeleteResponse(roomId);
-    const onPlayerRemoved = () => handlePlayerRemoved();
-    const onStartGame = () => handleStartGame();
-
-    socket.on("current-room-data-response", onDataResponse);
-    socket.on("room-update", onRoomUpdate);
-    socket.on("room-delete-response", onRoomDeleteResponse);
-    socket.on("player-removed", onPlayerRemoved);
-    socket.on("start-game", onStartGame);
-
-    socket.emit("current-room-data-request", (roomId));
 
     const addButton = document.createElement('button')
     addButton.textContent = "Add test player"
@@ -79,12 +58,13 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const lobbyTopSection = tempDiv.querySelector(".top-section");
     lobbyTopSection?.appendChild(addButton);
 
+    const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
+
     const confirmModal = tempDiv.querySelector("#confirmation-modal") as HTMLDivElement;
     const yesButton = tempDiv.querySelector("#yes-button") as HTMLButtonElement;
     const onYesButtonClicked = () => {
         socket.emit("room-delete-request", roomId)
         confirmModal.classList.add('hidden');
-        goBack();
     }
 
 
@@ -99,7 +79,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const onBackButtonClicked = (event:MouseEvent) => {
         event.stopPropagation();
         console.log("back button clicked")
-        let isCurrentPlayerHost = currentRoom?.hostId === socket.id;
+        let isCurrentPlayerHost = appState.currentRoom?.hostId === socket.id;
 
         const confirmModal = tempDiv.querySelector("#confirmation-modal") as HTMLDivElement;
         if(isCurrentPlayerHost) {
@@ -107,7 +87,6 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
         } else {
             confirmModal.classList.add('hidden');
             socket.emit('remove-player-request', roomId, socket.id);
-            goBack()
         }
     };
 
@@ -122,20 +101,19 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     noButton.addEventListener('click', onNoButtonClicked);
     backButton.addEventListener('click', onBackButtonClicked);
     startButton?.addEventListener('click', onStartButtonClicked);
+    playerList.addEventListener('click', onRemovePlayerClick)
 
     const cleanup = () => {
-        socket.off("current-room-data-response", onDataResponse);
-        socket.off("room-update", onRoomUpdate);
-        socket.off("room-delete-response", onRoomDeleteResponse);
-        socket.off("player-removed", onPlayerRemoved);
-        socket.off("start-game", onStartGame)
+        unsubscribe();
 
         addButton.removeEventListener('click', onAddButtonCLicked);
         yesButton.removeEventListener('click', onYesButtonClicked);
         noButton.removeEventListener('click', onNoButtonClicked);
         backButton.removeEventListener('click', onBackButtonClicked);
         startButton?.removeEventListener('click', onStartButtonClicked);
+        playerList.removeEventListener('click', onRemovePlayerClick)
     };
+        socket.emit("current-room-data-request", (roomId));
     
     //Return div and its socket cleaners
     return { element: tempDiv, cleanup };
@@ -161,12 +139,7 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
                     if (player.id !== socket.id) {
                         const removePlayer = document.createElement("button")
                         removePlayer.innerHTML = "X";
-                        removePlayer.classList.add("remove-player");
-                        removePlayer.addEventListener('click', () => {
-                            console.log("Remove player called in RoomId: " + room.id + " for playerId: " + player.id)
-                            socket.emit('remove-player-request', room.id, player.id);
-                        })
-
+                        removePlayer.classList.add("remove-player-btn");
                         playerCard.appendChild(removePlayer);
                     }
                 }

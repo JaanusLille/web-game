@@ -341,7 +341,7 @@ h1 {
     filter:brightness(1.1)
 }
 
-.remove-player {
+.remove-player-btn {
     background-color: #e74c3c;
     color: white;
     border: none;
@@ -401,8 +401,8 @@ h1 {
 }
 
 .back-btn {
-    background-color: #95a5a6;
-    color: #34495e;
+    background-color: #448fff;
+    color: #000000;
 }
 
 .back-btn:hover {

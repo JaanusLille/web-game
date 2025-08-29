@@ -1,6 +1,11 @@
+import type { RoomEntity } from "../../../utils/serverStatus";
+import { socket } from "../../client/network/socket";
 import { goBack } from "../utils/pageHistory";
+import { renderPage } from "../utils/renderPage";
+import { appState, updateState } from "./stateManager";
 
 export function initGlobalListeners() {
+
     const app = document.getElementById('app');
 
     app?.addEventListener('click', (event) => {
@@ -11,5 +16,71 @@ export function initGlobalListeners() {
         }
         
     });
+
+    //////////////////////////////////// Frontpage
+    socket.on("name-validation-response", ({ success,  enteredName = '' }) => {
+        if (!success) {
+            console.log(`Name is invalid, must be [3 - 20] characters)`)
+        } else if (success && enteredName) {
+            updateState({ currentUsername: enteredName });
+        }
+    });
+    //////////////////////////////////// Browser
+
+    socket.on("sessions-list-update", (gameRoomsRecord: Record<string, RoomEntity>) => {
+        // Convert the received plain object back into a Map
+
+        //Since websockets do not have "Map" type data structure,
+        //it gets converted into a plain Java object (during JSON serialization).
+        //This means we have to rebuild the map to get all the nice features it has, or adapt to the plain object.
+
+        const gameRoomsMap = new Map(Object.entries(gameRoomsRecord));
+        
+        // Update the appState with the new Map
+        updateState({ gameRooms: gameRoomsMap });
+    });
+
+    socket.on("current-room-data-response",  (gameRoomsRecord: Record<string, RoomEntity>) => {
+        const gameRoomsMap = new Map(Object.entries(gameRoomsRecord));
+        updateState({ gameRooms: gameRoomsMap });
+    });
+
+    socket.on("create-room-response", ( createdRoom: RoomEntity) => {
+        renderPage('multiplayer-lobby', false, createdRoom.id);
+        updateState({ currentRoom: createdRoom  });
+    });
+
+    socket.on("join-room-response", (joinedRoom: RoomEntity) => {
+        renderPage('multiplayer-lobby', false, joinedRoom.id);
+        updateState({ currentRoom: joinedRoom  });
+    });
+
+    //////////////////////////////////// Lobby
+
+    socket.on('room-update', updatedRoom => {
+        console.log('Room data received, updating state.');
+        const currentRooms = appState.gameRooms;
+        const updatedGameRooms = new Map(currentRooms);
+        updatedGameRooms.set(updatedRoom.id, updatedRoom);
+        updateState({ gameRooms: updatedGameRooms, currentRoom: updatedRoom });
+    });
+
+    socket.on('player-removed', () => {
+        console.log('Player removed, updating state.');
+        // Example of updating multiple state properties at once.
+         updateState({ currentRoom: null });
+         renderPage('session-browser', true);
+    });
+
+
+    socket.on('room-delete-response', () => {
+        console.log('Room deleted, navigating back.');
+        updateState({ currentRoom: null  });
+        renderPage('session-browser', true);
+    });
+
+    socket.on('start-game', () => {
+        renderPage("game", false);
+    })
+    ////////////////////////////////////
 }
-// Start game comes here too I assume

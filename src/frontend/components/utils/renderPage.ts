@@ -1,4 +1,5 @@
 import { startGame } from "../../client/game/game";
+import { updateState } from "../events/stateManager";
 import { createFrontPage } from "../pageRenderers/createFrontPage";
 import { prepareGameHTML } from "../pageRenderers/createGameHTML";
 import { createMultiplayerLobby } from "../pageRenderers/createMultiplayerLobby";
@@ -24,6 +25,8 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     if (addToHistory && pageHistory[pageHistory.length - 1] !== pageName) {
         pageHistory.push(pageName);
     }
+
+    updateState({ currentPage: pageName });
 
     let newPageElement: HTMLDivElement;
     let newPageCleanup: (() => void) | null = null;

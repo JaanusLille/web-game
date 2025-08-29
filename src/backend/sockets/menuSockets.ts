@@ -43,7 +43,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             socket.join(createdRoom.id);
             const roomId = createdRoom.id;
             console.log(`Socket ${socket.id} (player: ${playerName}) joined room ${roomId}`);
-            socket.emit("create-room-response", {roomId, playerName});
+            socket.emit("create-room-response", createdRoom);
 
             const serializableGameRooms = Object.fromEntries(gameRooms);
             io.emit("sessions-list-update", serializableGameRooms)
@@ -72,7 +72,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
                 currentRoom?.players.push(newPlayer);
             }
 
-            socket.emit("join-room-response", { roomId, playerName });
+            socket.emit("join-room-response", currentRoom);
             socket.join(roomId);
             console.log(`Socket ${socket.id} (player: ${playerName}) joined room ${roomId}`);
 

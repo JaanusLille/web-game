@@ -1,116 +1,103 @@
-import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
 import { renderPage } from "../utils/renderPage";
 import { fetchHTML } from "../utils/fetchHTML";
-import { getPlayerName } from "../utils/nameManager";
 import type { PageSetup } from "../utils/pageSetup";
-
-let currentName: string | null = null;
-
-function handleSessionListUpdate(plainGameRoomsObject: Record<string, RoomEntity>, tempDiv:HTMLDivElement) {
-    const sessionList = tempDiv.querySelector("#session-list");
-
-    console.log("Received data:", plainGameRoomsObject);
-    if (sessionList) {
-        sessionList.innerHTML = '';
-    }
-    //Since websockets do not have "Map" type data structure,
-    //it gets converted into a plain Java object (during JSON serialization).
-    //This means we have to rebuild the map to get all the nice features it has, or adapt to the plain object.
-    const gameRooms = new Map(Object.entries(plainGameRoomsObject));
-
-    console.log("gameRooms inside list update after mapping: " + gameRooms.size)
-
-
-    //gameRooms.values() gives the values of each key inside  the map
-    for (const room of gameRooms.values()) {
-        const sessionCard = document.createElement('div')
-        sessionCard.id = room.id
-        sessionCard.classList.add("session");
-
-            const sessionName = document.createElement('div');
-            sessionName.textContent = room.roomName
-
-            const playerAmount = document.createElement('div');
-            playerAmount.classList.add("players-in-session");
-            playerAmount.textContent = room.players.length + "/4 players";
-
-            const roomStatus = document.createElement('div');
-            roomStatus.classList.add('session-status');
-            roomStatus.textContent = room.status;
-
-            const joinButton = document.createElement('button');
-            joinButton.classList.add('join-session-btn');
-            joinButton.textContent = "Join";
-            if (room.players.length === 4) {
-                joinButton.classList.add('disabled');
-                joinButton.disabled = true;
-            } else {
-                joinButton.classList.remove('disabled');
-                joinButton.disabled = false;
-            }
-
-            joinButton.addEventListener('click',  () => {
-                socket.emit("join-room-request", room.id, currentName);
-            })
-
-        sessionCard.appendChild(sessionName);
-        sessionCard.appendChild(playerAmount);
-        sessionCard.appendChild(roomStatus);
-        sessionCard.appendChild(joinButton);
-
-        sessionList?.appendChild(sessionCard);
-    }
-}
-
-function handleCreateRoomResponse(data: {roomId:string}){
-    renderPage("multiplayer-lobby", true, data.roomId);
-}
-
-function handleJoinRoomResponse(data: {roomId:string, playerName?: string}) {
-    renderPage("multiplayer-lobby", true, data.roomId);
-}
+import { subscribe, appState } from "../events/stateManager";
 
 export async function createSessionBrowser(): Promise<PageSetup> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('session-browser');
 
-    const storedName = getPlayerName();
-    if (storedName) {
-        currentName = storedName;
+    const sessionList = tempDiv.querySelector("#session-list") as HTMLDivElement;
+    const unsubscribe = subscribe(state => {
+        // This callback is triggered on every state update.
+        // The component checks if the update is relevant to it.
+        if (state.currentPage === 'session-browser' && state.gameRooms) {
+            if (sessionList) {
+                sessionList.innerHTML = '';
+            }
+
+        //gameRooms.values() gives the values of each key inside  the map
+        for (const room of state.gameRooms.values()) {
+            const sessionCard = document.createElement('div')
+            sessionCard.id = room.id
+            sessionCard.classList.add("session");
+
+                const sessionName = document.createElement('div');
+                sessionName.textContent = room.roomName
+
+                const playerAmount = document.createElement('div');
+                playerAmount.classList.add("players-in-session");
+                playerAmount.textContent = room.players.length + "/4 players";
+
+                const roomStatus = document.createElement('div');
+                roomStatus.classList.add('session-status');
+                roomStatus.textContent = room.status;
+
+                const joinButton = document.createElement('button');
+                joinButton.classList.add('join-session-btn');
+                joinButton.textContent = "Join";
+                if (room.players.length === 4) {
+                    joinButton.classList.add('disabled');
+                    joinButton.disabled = true;
+                } else {
+                    joinButton.classList.remove('disabled');
+                    joinButton.disabled = false;
+                }
+
+            sessionCard.appendChild(sessionName);
+            sessionCard.appendChild(playerAmount);
+            sessionCard.appendChild(roomStatus);
+            sessionCard.appendChild(joinButton);
+
+            sessionList?.appendChild(sessionCard);
+            }
+        }
+    
+        if (state.currentRoom && state.currentRoom.players.some(p => p.id === socket.id)) {
+            renderPage("multiplayer-lobby", true, state.currentRoom.id)
+        }
+    });
+
+    const onJoinButtonClick = (event: MouseEvent) => {
+            const target = event.target as HTMLElement;
+            if (target.classList.contains('join-session-btn')) {
+                const sessionId = target.parentElement?.id;
+                if (sessionId) {
+                    socket.emit("join-room-request", sessionId, appState.currentUsername);
+                }
+            }
     }
 
-    const onCreateRoomResponse = (data: {roomId:string, playerName?: string}) => handleCreateRoomResponse(data);
-    const onJoinRoomResponse = (data: {roomId:string, playerName?: string}) => handleJoinRoomResponse(data);
-    const onSessionListUpdate = (data: Record<string, RoomEntity>) => handleSessionListUpdate(data, tempDiv);
+    const createButton = tempDiv.querySelector('#create-session-btn') as HTMLButtonElement;
+    function onCreate() {
+        if (!socket.connected || !appState.currentUsername) {
+            return
+        }
+        console.log("Create clicked")
+        socket.emit('create-room-request', socket.id, appState.currentUsername)
+    };
 
-    socket.on("join-room-response", onJoinRoomResponse);
-    socket.on("sessions-list-update", onSessionListUpdate);
-    socket.on("create-room-response", onCreateRoomResponse);
+    const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
+    function onRefresh() {
+        socket.emit('sessions-list-request');
+        console.log("Refresh button clicked, data requested")
+    };
+
+    createButton.addEventListener('click', onCreate);
+    refreshButton.addEventListener('click',  onRefresh)
+       // Add the single event listener to the parent container
+    sessionList.addEventListener('click', onJoinButtonClick);
 
     const cleanup = () => {
-        socket.off("join-room-response", onJoinRoomResponse);
-        socket.off("sessions-list-update", onSessionListUpdate);
-        socket.off("create-room-response", onCreateRoomResponse);
+        unsubscribe();
+        createButton.removeEventListener('click', onCreate);
+        refreshButton.removeEventListener('click',  onRefresh)
+        sessionList.removeEventListener('click', onJoinButtonClick);
     };
 
     socket.emit("sessions-list-request");
 
-    const createButton = tempDiv.querySelector('#create-session-btn') as HTMLButtonElement;
-    createButton.addEventListener('click', () => {
-        if (!socket.connected) {
-            return
-        }
-        console.log("Create clicked")
-        socket.emit('create-room-request', socket.id, currentName)
-    });
-
-
-    const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
-    refreshButton.addEventListener('click',  () => {
-        socket.emit('sessions-list-request');
-        console.log("Refresh button clicked, data requested")
-    });
 
     return { element: tempDiv, cleanup };
 }
