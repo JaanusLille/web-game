@@ -8,6 +8,7 @@ import { loadArena } from "./arenaStorage.ts/arenaLoader";
 import { getCurrentState, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
 import type { RoomEntity } from "../utils/serverStatus";
+import type { LeaderboardEntry } from "./playerManager";
 
 /////////////////////////////////////////////////////////////////////////////////////
 // ONE ROOM ONLY
@@ -66,7 +67,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     // Add lobby players into game
     setTimeout(() => {
       room.players.forEach((player) => {
-        if (!players[player.id]) addPlayer(player.id);
+        if (!players[player.id]) addPlayer(player.id, player.name);
         const p = players[player.id];
         io.to(player.id).emit("current-player", p);
       });
@@ -128,10 +129,9 @@ export function initializeClientPauseModal() {
   }
 }
 
-export function initializeClientGameoverModal() {
-  if (!activeRoomId) return;{
-    io.to(activeRoomId).emit('gameover')
-  }
+export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[]) {
+  if (!activeRoomId) return;
+  io.to(activeRoomId).emit('gameover', leaderboardData);
 }
 // START SERVER
 httpServer.listen(PORT, () => {

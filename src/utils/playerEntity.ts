@@ -27,11 +27,12 @@ export class PlayerEntity {
   public hasBurstApplied = false
   public burstTimer = 0
 
-  constructor(id: string, x = 0, y = 0,) {
+  constructor(id: string, username: string, x = 0, y = 0,) {
       this.id = id;
       this.x = x;
       this.y = y;
       this.speed = this.defaultSpeed;
+      this.username = username;
   }
 
   setVelocity(vx: number, vy: number) {

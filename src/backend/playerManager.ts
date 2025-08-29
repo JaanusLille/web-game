@@ -13,7 +13,7 @@ const positions = [
   { x: 0.25, y: 0.50 },
 ];
 
-export function addPlayer(id: string) {
+export function addPlayer(id: string, username: string) {
     if (players[id]) {
         console.warn(`Player ${id} already exists`);
         return players[id];
@@ -31,7 +31,7 @@ export function addPlayer(id: string) {
     }
 
     // Create the new player
-    const player = new PlayerEntity(id, position.x, position.y);
+    const player = new PlayerEntity(id, username, position.x, position.y);
     players[id] = player;
 
     console.log(`Player ${id} added at position (${position.x}, ${position.y})`);
@@ -157,8 +157,37 @@ export function update(delta: number) {
       const alivePlayers = ids.filter(id => !players[id].isOut);
       lastManStanding = alivePlayers.length === 1; 
       if (lastManStanding) {
+        const leaderboard = getLeaderboard();
+        initializeClientGameoverModal(leaderboard);
         setCurrentState('gameover')
-        initializeClientGameoverModal()
+        
       }
+
+
   }  
+}
+/**Move it elsewhere */
+export function getLeaderboard(): LeaderboardEntry[] {
+  const ids = Object.keys(players);
+
+  const leaderboard: LeaderboardEntry[] = ids
+    .map(id => {
+      const p = players[id];
+      return {
+        id: p.id,
+        username: p.username,
+        score: p.score,
+        isOut: p.isOut,
+      };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  return leaderboard;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  username: string;
+  score: number;
+  isOut: boolean;
 }

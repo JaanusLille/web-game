@@ -45,8 +45,8 @@ export function initModalListeners () {
             }
 })
 
-        socket.on("gameover", () => {
-             
+        socket.on("gameover", (leaderboardData) => {
+             console.log("gameover ",leaderboardData)
             const winscreenModal = document.getElementById('winscreen-modal'); /**Why can't i move it out from here? */
             console.log("opening win screen modal: ", winscreenModal)
             if (winscreenModal){
