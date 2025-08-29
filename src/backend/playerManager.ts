@@ -1,10 +1,11 @@
 import { PlayerEntity } from "../utils/playerEntity";
-import { getCurrentState } from "./gameManager";
 import { getPlayerStructureCollision } from "./structureManager";
+import { getMatchTimeLeft, getMatchDuration, updateMatchTimer, getCurrentState, setCurrentState } from "./gameManager"; 
+import { initializeClientGameoverModal } from "./server";
 
 export const players: Record<string, PlayerEntity> = {};
 
-
+export let lastManStanding = false;
 const positions = [
   { x: 0.50, y: 0.25 }, // normalized positions
   { x: 0.75, y: 0.50 },
@@ -43,7 +44,7 @@ export function removePlayer(id: string) {
 export function handleInput(id: string, input: any) {
   const player = players[id];
   if (!player) return;
-
+  if(!player.isOut){
   // Always track mouse
   player.lastMouseX = input.mouseX;
   player.lastMouseY = input.mouseY;
@@ -83,12 +84,15 @@ if (input.isBursting) {
 } else {
   player.isCharging = false;
 }
+  }
+
 }
 
 
 
 export function update(delta: number) {
-  if(getCurrentState() === 'running'){
+  if(getCurrentState() === 'running' || 'gameover'){
+    updateMatchTimer();
     const ids = Object.keys(players);
 
     // 1. Update each player's position
@@ -124,6 +128,37 @@ export function update(delta: number) {
                 player.y += ny * penetration;
             }
         }
-    }
+      }
+      /**Elimination check and scoring based on match timer */
+      for (const id of ids) {
+        const player = players[id];
+        
+        if (player.isOut && !player.scoredOut) {
+          player.scoredOut = true; 
+
+          const attacker = players[player.lastTouchedBy];
+          if (attacker) {
+            const matchTimeLeft = getMatchTimeLeft(); 
+            const matchDuration = getMatchDuration(); 
+
+            const maxPoints = 100;
+            const minPoints = 20;
+
+            const ratio = matchTimeLeft / matchDuration;
+            const scoreAward = Math.floor(minPoints + ratio * (maxPoints - minPoints));
+
+            attacker.score += scoreAward;
+            console.log(attacker.score)
+            console.log(`${attacker.username} gains ${scoreAward} points for eliminating ${player.username}`);
+          }
+        }
+      }
+      
+      const alivePlayers = ids.filter(id => !players[id].isOut);
+      lastManStanding = alivePlayers.length === 1; 
+      if (lastManStanding) {
+        setCurrentState('gameover')
+        initializeClientGameoverModal()
+      }
   }  
 }

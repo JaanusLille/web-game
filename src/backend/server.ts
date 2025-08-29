@@ -88,6 +88,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     switch (action) {
       case "pause":
         setCurrentState(getCurrentState() === "running" ? "paused" : "running");
+        initializeClientPauseModal()
         break;
     }
   });
@@ -120,6 +121,18 @@ setInterval(() => {
 }, 15);
 
 /////////////////////////////////////////////////////////////////////////////////////
+
+export function initializeClientPauseModal() {
+  if (!activeRoomId) return;{
+    io.to(activeRoomId).emit('pause')
+  }
+}
+
+export function initializeClientGameoverModal() {
+  if (!activeRoomId) return;{
+    io.to(activeRoomId).emit('gameover')
+  }
+}
 // START SERVER
 httpServer.listen(PORT, () => {
   console.log(`Socket.IO server running on http://localhost:${PORT}`);
