@@ -38,58 +38,66 @@ export function addPlayer(id: string, username: string) {
     return player;
 }
 
-export function removePlayer(id: string) {      
+export function removePlayer(id: string) {
+  const player = players[id];
+  if (!player) {
+    console.warn(`Tried to remove non-existent player ${id}`);
+    return;
+  }
+
+  delete players[id];
+  console.log(`Player ${id} removed`);
 }
 
 export function handleInput(id: string, input: any) {
   const player = players[id];
   if (!player) return;
   if(!player.isOut){
-  // Always track mouse
-  player.lastMouseX = input.mouseX;
-  player.lastMouseY = input.mouseY;
+    // Track mouse
+    player.lastMouseX = input.mouseX;
+    player.lastMouseY = input.mouseY;
 
-  // Compute angle to mouse
-  const dx = input.mouseX - player.x;
-  const dy = input.mouseY - player.y;
-  const angle = Math.atan2(dy, dx);
+    // Compute angle to mouse
+    const dx = input.mouseX - player.x;
+    const dy = input.mouseY - player.y;
+    const angle = Math.atan2(dy, dx);
 
-  // Always update rotation
-  if(!player.hasBurstApplied) {
-     player.setRotation(angle);
+    // update rotation
+    if(!player.hasBurstApplied) {
+      player.setRotation(angle);
+    }
+  
+
+    // Handle movement (left click hold)
+    if (input.isMoving && !input.isCharging && !player.hasBurstApplied) {
+      player.vx = Math.cos(angle) * player.speed;
+      player.vy = Math.sin(angle) * player.speed;
+    }
+
+    if (input.isBursting) {
+      if (!player.hasBurstApplied) {
+        player.hasBurstApplied = true;
+        player.isCharging = false;
+
+        const chargeDuration = input.chargeDuration;
+        player.startBurst(angle, chargeDuration);
+        setTimeout(() => {
+          player.hasBurstApplied = false;
+        }, 700);
+      }
+    } else if (input.isCharging) {
+      if (!player.isCharging) {
+        player.isCharging = true;
+      }
+    } else {
+      player.isCharging = false;
+    }
   }
- 
 
-  // Handle movement (left click hold)
-  if (input.isMoving && !input.isCharging && !player.hasBurstApplied) {
-    player.vx = Math.cos(angle) * player.speed;
-    player.vy = Math.sin(angle) * player.speed;
-  }
-
-if (input.isBursting) {
-  if (!player.hasBurstApplied) {
-    player.hasBurstApplied = true;
-    player.isCharging = false;
-
-    const chargeDuration = input.chargeDuration;
-    player.startBurst(angle, chargeDuration);
-    setTimeout(() => {
-      player.hasBurstApplied = false;
-    }, 700);
-  }
-} else if (input.isCharging) {
-  if (!player.isCharging) {
-    player.isCharging = true;
-  }
-} else {
-  player.isCharging = false;
 }
-  }
-
-}
 
 
-
+/**TODO: SIMPLIFY, same for loop 4 times?  */
 export function update(delta: number) {
   if(getCurrentState() === 'running' || 'gameover'){
     updateMatchTimer();
@@ -166,7 +174,7 @@ export function update(delta: number) {
 
   }  
 }
-/**Move it elsewhere */
+/**TODO: Move it elsewhere */
 export function getLeaderboard(): LeaderboardEntry[] {
   const ids = Object.keys(players);
 
@@ -185,6 +193,7 @@ export function getLeaderboard(): LeaderboardEntry[] {
   return leaderboard;
 }
 
+/**TODO: Move it elsewhere */
 export interface LeaderboardEntry {
   id: string;
   username: string;

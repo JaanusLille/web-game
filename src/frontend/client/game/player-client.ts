@@ -93,6 +93,12 @@ export class Player extends PlayerEntity {
     if (this.initialized) this.updateRender();
   }
 
+  destroy() {
+    if (this.element && this.element.parentNode) {
+      this.element.parentNode.removeChild(this.element);
+    }
+  }
+
   syncFromServer(data: {
     x: number;
     y: number;

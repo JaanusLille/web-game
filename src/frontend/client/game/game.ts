@@ -76,7 +76,11 @@ export async function initMultiplayerListeners() {
 
   socket.on("player-left", ({ id }) => {
     console.log("Player left:", id);
-    delete frontendPlayers[id];
+    const player = frontendPlayers[id];
+    if (player) {
+      player.destroy();
+      delete frontendPlayers[id];
+    }
   });
 }
 

@@ -98,6 +98,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
   socket.on("disconnect", () => {
     if (players[socket.id]) {
+      console.log("Player left:", socket.id)
       removePlayer(socket.id);
       socket.broadcast.emit("player-left", { id: socket.id });
     }
