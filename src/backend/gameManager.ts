@@ -1,3 +1,5 @@
+import { getLeaderboard } from "./playerManager";
+import { initializeClientGameoverModal } from "./server";
 
 export type GameState = /*starting? |*/"running" | "paused" | "gameover" | "restarting";
 
@@ -49,6 +51,8 @@ export function updateMatchTimer() {
   matchTimeLeft = Math.max(0, matchTimeLeft - deltaSec);
 
   if (matchTimeLeft <= 0) {
+    const Leaderboard = getLeaderboard();
+    initializeClientGameoverModal(Leaderboard)
     currentState = "gameover"; 
   }
 }

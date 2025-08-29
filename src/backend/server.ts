@@ -88,8 +88,10 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
     switch (action) {
       case "pause":
+        if (getCurrentState() !== 'gameover') {
         setCurrentState(getCurrentState() === "running" ? "paused" : "running");
         initializeClientPauseModal()
+        }
         break;
     }
   });
