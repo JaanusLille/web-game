@@ -18,11 +18,16 @@ export function initGlobalListeners() {
     });
 
     //////////////////////////////////// Frontpage
-    socket.on("name-validation-response", ({ success,  enteredName = '' }) => {
+    socket.on("name-validation-and-join-response", ({ success,  enteredName = 'Player', roomId = null }) => {
         if (!success) {
-            console.log(`Name is invalid, must be [3 - 20] characters)`)
-        } else if (success && enteredName) {
-            updateState({ currentUsername: enteredName });
+            console.log(`Name is already taken.`)
+            if (appState.currentPage === "session-browser") {
+                const errorBox = document.getElementById("error-modal");
+                errorBox?.classList.remove("hidden");
+            }
+        } else if (success && enteredName && roomId) {
+            renderPage('multiplayer-lobby', false, roomId);
+            updateState({ currentRoom: roomId });
         }
     });
     //////////////////////////////////// Browser
@@ -48,11 +53,6 @@ export function initGlobalListeners() {
     socket.on("create-room-response", ( createdRoom: RoomEntity) => {
         renderPage('multiplayer-lobby', false, createdRoom.id);
         updateState({ currentRoom: createdRoom  });
-    });
-
-    socket.on("join-room-response", (joinedRoom: RoomEntity) => {
-        renderPage('multiplayer-lobby', false, joinedRoom.id);
-        updateState({ currentRoom: joinedRoom  });
     });
 
     //////////////////////////////////// Lobby

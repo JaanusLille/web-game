@@ -7,14 +7,48 @@ import { isNameTaken } from "../../frontend/components/utils/isNameTaken";
 export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntity>, sessionCounter: { value: number }, socket: Socket) {
     
 
-        socket.on("name-validation-request", (enteredName: string) => {
+        socket.on("name-validation-and-join-request", (roomId: string, enteredName: string) => {
             enteredName = enteredName.trim();
-            if (isNameTaken(gameRooms, enteredName) || enteredName.length < 3 || enteredName.length >= 20) {
-                let success:boolean = false;
-                socket.emit("name-validation-response", { success });
-            } else {
-                let success:boolean = true;
-                socket.emit("name-validation-response", { success, enteredName });
+            const currentRoom = gameRooms.get(roomId);
+            let success:boolean;
+            if (currentRoom) {
+                if (isNameTaken(currentRoom, enteredName) || enteredName.length < 3 || enteredName.length >= 20 || !roomId) {
+                    success = false;
+                    socket.emit("name-validation-and-join-response", { success });
+                } else {
+                    success = true;
+                    const currentRoom = gameRooms.get(roomId);
+                    if (currentRoom?.players.length == 4 || !currentRoom) {
+                        return;
+                    }
+                    const newPlayer: PlayerNetData = {
+                        id: socket.id,
+                        name: enteredName || "Player " + (currentRoom.players.length+1),
+                        x: 0,
+                        y: 0,
+                        vx: 0,
+                        vy: 0,
+                        speed: 0,
+                        defaultSpeed: 0,
+                        size: 0,
+                        score: 0,
+                        isOut: false,
+                        lastMouseX: 0,
+                        lastMouseY: 0,
+                    }
+                    currentRoom?.players.push(newPlayer);
+                    }
+
+            socket.emit("name-validation-and-join-response", ({ success, enteredName, roomId }));
+            if (success) {
+                socket.join(roomId);
+                console.log(`Socket ${socket.id} (player: ${enteredName}) joined room ${roomId}`);
+
+                io.to(roomId).emit('room-update', currentRoom);
+
+                const serializableGameRooms = Object.fromEntries(gameRooms);
+                io.emit("sessions-list-update",(serializableGameRooms))
+            }
             }
         })
 
@@ -48,39 +82,6 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const serializableGameRooms = Object.fromEntries(gameRooms);
             io.emit("sessions-list-update", serializableGameRooms)
         })
-        
-        socket.on("join-room-request", (roomId:string, playerName:string) => {
-            const currentRoom = gameRooms.get(roomId);
-            if (currentRoom?.players.length == 4) {
-                return;
-            } else if (currentRoom) {
-                const newPlayer: PlayerNetData = {
-                    id: socket.id,
-                    name: playerName || "Player " + (currentRoom.players.length+1),
-                    x: 0,
-                    y: 0,
-                    vx: 0,
-                    vy: 0,
-                    speed: 0,
-                    defaultSpeed: 0,
-                    size: 0,
-                    score: 0,
-                    isOut: false,
-                    lastMouseX: 0,
-                    lastMouseY: 0,
-                }
-                currentRoom?.players.push(newPlayer);
-            }
-
-            socket.emit("join-room-response", currentRoom);
-            socket.join(roomId);
-            console.log(`Socket ${socket.id} (player: ${playerName}) joined room ${roomId}`);
-
-            io.to(roomId).emit('room-update', currentRoom);
-
-            const serializableGameRooms = Object.fromEntries(gameRooms);
-            io.emit("sessions-list-update",(serializableGameRooms))
-        })
 
         socket.on("sessions-list-request", () => {
             const serializableGameRooms = Object.fromEntries(gameRooms);
@@ -106,6 +107,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
         })
 
         socket.on("remove-player-request", (currentRoomId: string, playerId: string) => {
+            console.log("Remove player request received")
             removePlayerFromRoom(currentRoomId, playerId);
         })
 

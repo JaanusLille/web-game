@@ -63,8 +63,8 @@ export async function createSessionBrowser(): Promise<PageSetup> {
             const target = event.target as HTMLElement;
             if (target.classList.contains('join-session-btn')) {
                 const sessionId = target.parentElement?.id;
-                if (sessionId) {
-                    socket.emit("join-room-request", sessionId, appState.currentUsername);
+                if (sessionId && appState.currentUsername) {
+                    socket.emit("name-validation-and-join-request", sessionId, appState.currentUsername)
                 }
             }
     }
@@ -84,6 +84,13 @@ export async function createSessionBrowser(): Promise<PageSetup> {
         console.log("Refresh button clicked, data requested")
     };
 
+    const errorBox = tempDiv.querySelector("#error-modal");
+    const closeButton = tempDiv.querySelector("#close-button");
+    closeButton?.addEventListener('click', onClose)
+    function onClose () {
+        errorBox?.classList.add("hidden");
+    }
+
     createButton.addEventListener('click', onCreate);
     refreshButton.addEventListener('click',  onRefresh)
        // Add the single event listener to the parent container
@@ -94,6 +101,7 @@ export async function createSessionBrowser(): Promise<PageSetup> {
         createButton.removeEventListener('click', onCreate);
         refreshButton.removeEventListener('click',  onRefresh)
         sessionList.removeEventListener('click', onJoinButtonClick);
+        closeButton?.removeEventListener('click', onClose);
     };
 
     socket.emit("sessions-list-request");

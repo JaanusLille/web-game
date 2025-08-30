@@ -1,6 +1,13 @@
 <div id="session-browser-container">
     <h1 id="session-counter"></h1>
     <div id="session-list"></div>
+    <div id="error-modal" class="modal hidden">
+        <div class="modal-content">
+            <p id="error-message">Name is already taken (in room)</p>
+            <!-- fancy way of writing an x -->
+            <button id="close-button">&times;</button>
+        </div>
+    </div>
     <div id="browser-controls-container">
         <div id="create-session-btn">Create</div>
         <div id="refresh-session-list-btn">Refresh</div>

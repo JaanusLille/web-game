@@ -1,8 +1,7 @@
 import { fetchHTML } from "../utils/fetchHTML";
 import { renderPage } from "../utils/renderPage";
-import { socket } from "../../client/network/socket";
 import type { PageSetup } from "../utils/pageSetup";
-import { subscribe, appState } from "../events/stateManager";
+import { subscribe, appState, updateState } from "../events/stateManager";
 
 export async function createFrontPage(): Promise<PageSetup> {
 
@@ -32,7 +31,7 @@ export async function createFrontPage(): Promise<PageSetup> {
         event.preventDefault();
         const enteredName = nameInput.value.trim();
         if (enteredName.length >= 3 || enteredName.length <= 20) {
-            socket.emit("name-validation-request", enteredName);
+            updateState({currentUsername: enteredName})
         }
     }
 
@@ -41,7 +40,7 @@ export async function createFrontPage(): Promise<PageSetup> {
         event.preventDefault();
         const enteredName = nameInput.value.trim();
         if (enteredName.length >= 3 || enteredName.length <= 20) {
-            socket.emit("name-validation-request", enteredName);
+            updateState({currentUsername: enteredName})
         }
     }
 

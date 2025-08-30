@@ -13,7 +13,7 @@ export function addFakePlayerToRoom(roomId: string, playerName: string) {
         
         setTimeout(() => {
             fakePlayerSocket.disconnect();
-        }, 5000);
+        }, 50000);
     });
     
     fakePlayerSocket.on('connect_error', (err) => {

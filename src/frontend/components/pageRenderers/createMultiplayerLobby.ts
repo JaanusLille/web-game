@@ -2,7 +2,6 @@ import type { RoomEntity } from "../../../utils/serverStatus";
 import { socket } from "../../client/network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
-import { goBack } from "../utils/pageHistory";
 import type { PageSetup } from "../utils/pageSetup";
 import { subscribe, appState  } from "../events/stateManager";
 
@@ -17,37 +16,9 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
                 renderPlayers(state.currentRoom, tempDiv);
             }
         }
-
-        // function handleRoomUpdate(room: RoomEntity, tempDiv: HTMLDivElement) {
-            
-        //     console.log("Room data updated - rendering")
-        //     if (currentRoom && room.players.length < currentRoom.players.length) {
-        //         if (!room.players.some(player => player.id === socket.id)) {
-        //             console.log("Player not in room, navigating back.");
-        //             goBack();
-        //         }
-        //     }
-        //     renderPlayers(room, tempDiv);
-        //     currentRoom = room;
-        // }
-
-        // function handleRoomDataResponse(room:RoomEntity, tempDiv:HTMLDivElement) {
-        //     currentRoom = room;
-        //     renderPlayers(room, tempDiv);
-        // }
-
     });
 
-    const onRemovePlayerClick = (event: MouseEvent) => {
-        const target = event.target as HTMLElement;
-        if (target.classList.contains('remove-player-btn') && appState.currentUsername) {
-            const playerId = target.parentElement?.id;
-            if (playerId) {
-                socket.emit("remove-player-request", appState.currentRoom?.id, playerId);
-            }
-        }
-    }
-
+    // This will be removed when the base game is done.
     const addButton = document.createElement('button')
     addButton.textContent = "Add test player"
     const onAddButtonCLicked = () => {
@@ -96,6 +67,21 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     }
 
     
+    const onRemovePlayerClick = (event: MouseEvent) => {
+        const target = event.target as HTMLElement;
+        if (target.classList.contains('remove-player-btn') && appState.currentUsername) {
+            console.log("Remove player clicked")
+            const playerId = target.parentElement?.id;
+            if (playerId) {
+                console.log("PlayerId to remove is found and valid")
+                socket.emit("remove-player-request", appState.currentRoom?.id, playerId);
+            } else {
+                console.log("No playerID found to remove")
+            }
+        }
+    }
+
+    
     addButton.addEventListener('click', onAddButtonCLicked);
     yesButton.addEventListener('click', onYesButtonClicked);
     noButton.addEventListener('click', onNoButtonClicked);
@@ -132,7 +118,7 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
 
             const playerCard = document.createElement("div")
             playerCard.classList.add("player")
-            
+            playerCard.id = player.id;
                 const playerName = document.createElement("div")
                 playerName.textContent = player.name;
                 if(isHost) {
