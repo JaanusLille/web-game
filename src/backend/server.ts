@@ -102,6 +102,22 @@ menuSockets(io, gameRooms, sessionCounter, socket);
       removePlayer(socket.id);
       socket.broadcast.emit("player-left", { id: socket.id });
     }
+        gameRooms.forEach((room, roomId) => {
+        const exists = room.players.find(player => player.id === socket.id);
+        if (exists) {
+
+            room.players = room.players.filter(player => player.id !== socket.id);
+
+            if (room.players.length === 0) {
+                gameRooms.delete(roomId);
+                console.log(`Room ${roomId} deleted (empty).`);
+            } else {
+                io.to(roomId).emit("room-update", room);
+            }
+
+            io.emit("sessions-list-update", Object.fromEntries(gameRooms));
+        }
+    });
   });
 });
 
