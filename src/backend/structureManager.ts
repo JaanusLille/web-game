@@ -23,7 +23,7 @@ export function destroyStructures(id: string) {
 
 /**Update structures accordingly to the updated values */
 export function updateStructures(delta: number){
-  if(getCurrentState() === 'running'){
+  if(getCurrentState() === 'playing'){
     for (const structure of Object.values(structures)) {
         structure.update(delta);
     }
