@@ -74,7 +74,7 @@ export function getPlayerStructureCollision(playerId: string): { nx: number; ny:
   return {
     nx: totalNx / length,
     ny: totalNy / length,
-    penetration: maxPenetration
+    penetration: maxPenetration //TODO: Consider epsilon here, need more info first
   };
 }
 

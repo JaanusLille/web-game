@@ -153,6 +153,7 @@ export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[
   io.to(activeRoomId).emit('gameover', leaderboardData);
 
   activeRoomId = null;
+  setCurrentState('menu')
 }
 // START SERVER
 httpServer.listen(PORT, () => {
