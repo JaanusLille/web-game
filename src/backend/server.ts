@@ -47,6 +47,11 @@ menuSockets(io, gameRooms, sessionCounter, socket);
         return;
     }
 
+    if (currentRoom.players.length < 2 || currentRoom.players.length > 4) {
+      console.log("Starting failed - invalid player count (less than 2 or more than 4")
+      return
+    }
+
     if (activeRoomId) {
       console.log("A game is already running.");
       return;

@@ -9,7 +9,7 @@ export function addFakePlayerToRoom(roomId: string, playerName: string) {
 
     fakePlayerSocket.on('connect', () => {
         console.log(`[Mock Client] Fake player "${playerName}" connected.`);
-        fakePlayerSocket.emit("join-room-request", roomId, playerName);
+        fakePlayerSocket.emit("name-validation-and-join-request", roomId, playerName);
         
         setTimeout(() => {
             fakePlayerSocket.disconnect();
