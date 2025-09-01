@@ -34,7 +34,7 @@
   height: 5vmin;
   position: absolute;
   border-radius: 50%;
-  border: 1px black solid;
+  border: 2px black solid;
   z-index: 3;
   transition: transform 0.1s ease;
 }

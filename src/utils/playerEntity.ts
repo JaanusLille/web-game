@@ -7,7 +7,7 @@ export class PlayerEntity {
   public vx = 0;
   public vy = 0;
   public speed = 0;
-  public defaultSpeed = 0.2
+  public defaultSpeed = 0.35
   public size = 0.07;
   
   

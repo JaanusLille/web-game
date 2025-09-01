@@ -62,7 +62,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     activeRoomId = roomId;
     
     // Load arena + set running
-    loadArena("arena1");
+    loadArena("arena2");
     console.log("Arena loaded");
     setCurrentState("playing");
 

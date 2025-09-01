@@ -6,7 +6,7 @@ export type GameState = "menu" | "playing" | "paused" | "gameover" | "restarting
 let currentState: GameState = "menu";
 
 
-let matchDuration = 60;      
+let matchDuration =60;      
 let matchTimeLeft = 60;      
 let lastUpdate = Date.now(); 
 
@@ -54,6 +54,7 @@ export function updateMatchTimer() {
     const Leaderboard = getLeaderboard();
     initializeClientGameoverModal(Leaderboard)
     currentState = "gameover"; 
+    resetMatchTimer()
   }
 }
 

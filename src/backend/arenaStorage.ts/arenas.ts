@@ -67,8 +67,139 @@ function arenaOne() {
     });
 }
 
+function arenaTwo() {
+    const rectCirclesR = 0.030;
+    const centerBodySpeed = -Math.PI / 4;
+    const innerCirclesRadiusFromCenter = 0.15;
+    const outerCirclesRadiusFromCenter = 0.35;
+
+    // Inner orbiting circles (top, bottom, left, right)
+    addStructure("orbiting-circle-top", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: innerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: -Math.PI / 2,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-bottom", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: innerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: Math.PI / 2,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-left", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: innerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: Math.PI,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-right", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: innerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: 0,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    // Outer orbiting circles (top, bottom, left, right)
+    addStructure("orbiting-circle-top-outer", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: outerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: -Math.PI / 2,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-bottom-outer", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: outerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: Math.PI / 2,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-left-outer", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: outerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: Math.PI,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-right-outer", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: outerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: 0,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    // Diagonal outer orbiting circles
+    addStructure("orbiting-circle-top-left", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: outerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: -3 * Math.PI / 4, // top-left
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-top-right", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: outerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: -Math.PI / 4, // top-right
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-bottom-left", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: outerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: 3 * Math.PI / 4, // bottom-left
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-bottom-right", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: outerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: Math.PI / 4, // bottom-right
+        rotationSpeed: centerBodySpeed,
+    });
+}
+
 
 export const Arenas: Record<string, () => void> = {
   arena1: arenaOne,
+  arena2: arenaTwo,
 //   arena2: arenaTwo,
 };
