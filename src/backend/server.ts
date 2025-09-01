@@ -24,9 +24,12 @@ const httpServer = createServer();
 const io = new Server(httpServer, {
   cors: { origin: "*" },
 });
-
+export let playerCounter: number = 0;
 io.on("connection", (socket) => {
-  
+
+  playerCounter++;
+  const playerDefault: string = "Player " + playerCounter;
+  socket.emit("player-connected", playerDefault )
 /////////////////////////////////////////////////////////////////////////////////////
 // LOBBY SOCKETS
 menuSockets(io, gameRooms, sessionCounter, socket);

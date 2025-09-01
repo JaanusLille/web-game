@@ -18,6 +18,10 @@ export function initGlobalListeners() {
     });
 
     //////////////////////////////////// Frontpage
+    socket.on("player-connected", (defaultName: string) => {
+        updateState({currentUsername: defaultName});
+    })
+
     socket.on("name-validation-and-join-response", ({ success,  enteredName = 'Player', roomId = null }) => {
         if (!success) {
             console.log(`Name is already taken.`)
