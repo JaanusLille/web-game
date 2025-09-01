@@ -45,8 +45,28 @@ label {
     color: white;
 }
 
+#close-btn {
+    background-color: #6e6e6e;
+    border: none;
+    color: #c7c7c7;
+    font-size: 16px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 4px;
+    margin: 0;
+    border-radius: 4px;
+}
+
+#close-btn:hover {
+    color: #000;
+}
+
+#close-btn:active {
+    color: #666;
+}
+
 /* eww, but it works for now so you saw nothing */
-#front-page-container button:not(#edit-name-btn, #confirm-btn, #cancel-btn) {
+#front-page-container button:not(#edit-name-btn, #confirm-btn, #cancel-btn, #close-btn) {
     width: 100%;
     padding: 15px 25px;
     font-size: 1.2em;
@@ -139,6 +159,11 @@ label {
     border: 1px solid #333;
     display: inline-block;
     margin-right: 8px;
+}
+
+.invalid-input {
+    border: 2px solid red;
+    box-shadow: 0 0 5px red;
 }
 
 #edit-name-btn, #confirm-btn, #cancel-btn {

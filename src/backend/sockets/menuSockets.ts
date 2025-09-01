@@ -12,7 +12,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const currentRoom = gameRooms.get(roomId);
             let success:boolean;
             if (currentRoom) {
-                if (isNameTaken(currentRoom, enteredName) || enteredName.length < 3 || enteredName.length >= 20 || !roomId) {
+                if (!roomId || enteredName.length < 3 || enteredName.length >= 20 || isNameTaken(currentRoom, enteredName) ) {
                     success = false;
                     socket.emit("name-validation-and-join-response", { success });
                 } else {
@@ -72,7 +72,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState}
             gameRooms.set(createdRoom.id, createdRoom);
             sessionCounter.value++;
-            console.log(`Room created, rooms available: ${gameRooms.size}[2 default lobbies]`);
+            console.log(`Room created, rooms available: ${gameRooms.size}`);
             console.log(`roomId is: ${createdRoom.id}`)
             socket.join(createdRoom.id);
             const roomId = createdRoom.id;

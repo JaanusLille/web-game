@@ -9,6 +9,11 @@ export async function createSessionBrowser(): Promise<PageSetup> {
     tempDiv.innerHTML = await fetchHTML('session-browser');
 
     const sessionList = tempDiv.querySelector("#session-list") as HTMLDivElement;
+    const createButton = tempDiv.querySelector('#create-session-btn') as HTMLButtonElement;
+    const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
+    const errorBox = tempDiv.querySelector("#error-modal") as HTMLDivElement;
+    const closeButton = tempDiv.querySelector("#close-btn") as HTMLButtonElement;
+    
     const unsubscribe = subscribe(state => {
         // This callback is triggered on every state update.
         // The component checks if the update is relevant to it.
@@ -69,7 +74,7 @@ export async function createSessionBrowser(): Promise<PageSetup> {
             }
     }
 
-    const createButton = tempDiv.querySelector('#create-session-btn') as HTMLButtonElement;
+    
     function onCreate() {
         if (!socket.connected || !appState.currentUsername) {
             return
@@ -78,14 +83,11 @@ export async function createSessionBrowser(): Promise<PageSetup> {
         socket.emit('create-room-request', socket.id, appState.currentUsername)
     };
 
-    const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
     function onRefresh() {
         socket.emit('sessions-list-request');
         console.log("Refresh button clicked, data requested")
     };
 
-    const errorBox = tempDiv.querySelector("#error-modal");
-    const closeButton = tempDiv.querySelector("#close-button");
     closeButton?.addEventListener('click', onClose)
     function onClose () {
         errorBox?.classList.add("hidden");

@@ -26,6 +26,7 @@ const io = new Server(httpServer, {
 });
 
 io.on("connection", (socket) => {
+  
 /////////////////////////////////////////////////////////////////////////////////////
 // LOBBY SOCKETS
 menuSockets(io, gameRooms, sessionCounter, socket);
