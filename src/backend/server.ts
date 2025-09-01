@@ -53,7 +53,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     }
 
     if (activeRoomId) {
-      console.log("A game is already running.");
+      console.log("A game is already running.", activeRoomId);
       return;
     }
     const room = gameRooms.get(roomId);
@@ -64,7 +64,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     // Load arena + set running
     loadArena("arena1");
     console.log("Arena loaded");
-    setCurrentState("running");
+    setCurrentState("playing");
 
     
     io.to(roomId).emit("start-game");
@@ -94,7 +94,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     switch (action) {
       case "pause":
         if (getCurrentState() !== 'gameover') {
-        setCurrentState(getCurrentState() === "running" ? "paused" : "running");
+        setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal()
         }
         break;
@@ -107,6 +107,22 @@ menuSockets(io, gameRooms, sessionCounter, socket);
       removePlayer(socket.id);
       socket.broadcast.emit("player-left", { id: socket.id });
     }
+        gameRooms.forEach((room, roomId) => {
+        const exists = room.players.find(player => player.id === socket.id);
+        if (exists) {
+
+            room.players = room.players.filter(player => player.id !== socket.id);
+
+            if (room.players.length === 0) {
+                gameRooms.delete(roomId);
+                console.log(`Room ${roomId} deleted (empty).`);
+            } else {
+                io.to(roomId).emit("room-update", room);
+            }
+
+            io.emit("sessions-list-update", Object.fromEntries(gameRooms));
+        }
+    });
   });
 });
 
@@ -114,7 +130,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 // GAME LOOP
 let lastTime = Date.now();
 setInterval(() => {
-  if (!activeRoomId || getCurrentState() !== "running") return;
+  if (!activeRoomId || getCurrentState() !== "playing") return;
 
   const now = Date.now();
   const delta = (now - lastTime) / 1000;
@@ -140,6 +156,9 @@ export function initializeClientPauseModal() {
 export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[]) {
   if (!activeRoomId) return;
   io.to(activeRoomId).emit('gameover', leaderboardData);
+
+  activeRoomId = null;
+  setCurrentState('menu')
 }
 // START SERVER
 httpServer.listen(PORT, () => {

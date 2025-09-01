@@ -1,5 +1,13 @@
+import type { players } from "../../../backend/playerManager";
 import { PlayerEntity } from "../../../utils/playerEntity";
 import { playBounceSound, playPlayerOutSound } from "./utils/sound";
+
+const playerImages = [
+  '/src/assets/images/redSumo.png',
+  '/src/assets/images/blueSumo.png',
+  '/src/assets/images/greenSumo.png',
+  '/src/assets/images/yellowSumo.png',
+];
 
 export class Player extends PlayerEntity {
   public element: HTMLDivElement;
@@ -14,7 +22,8 @@ export class Player extends PlayerEntity {
     username: string,
     x: number,
     y: number,
-    container: HTMLElement
+    container: HTMLElement,
+    playerIndex: number
   ) {
     super(id, username, x, y);
     if (!(container instanceof HTMLElement)) {
@@ -26,7 +35,7 @@ export class Player extends PlayerEntity {
     this.element.className = "player-character";
     this.element.style.position = "absolute";
     this.element.style.transformOrigin = "50% 50%";
-    this.element.style.backgroundImage = 'url("/src/assets/images/SumoCharRed.png")';
+    this.element.style.backgroundImage = `url("${playerImages[playerIndex % playerImages.length]}")`;
     this.element.style.backgroundSize = "cover";
     this.element.style.backgroundRepeat = "no-repeat";
     this.element.style.backgroundPosition = "center";

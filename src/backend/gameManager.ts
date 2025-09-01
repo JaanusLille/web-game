@@ -1,9 +1,9 @@
 import { getLeaderboard } from "./playerManager";
 import { initializeClientGameoverModal } from "./server";
 
-export type GameState = /*starting? |*/"running" | "paused" | "gameover" | "restarting";
+export type GameState = "menu" | "playing" | "paused" | "gameover" | "restarting";
 
-let currentState: GameState = "paused";
+let currentState: GameState = "menu";
 
 
 let matchDuration = 60;      
@@ -17,7 +17,7 @@ export function getCurrentState(): GameState {
 export function setCurrentState(state: GameState): void {
   currentState = state;
 
-  if (state === "running") {
+  if (state === "playing") {
     lastUpdate = Date.now();
   }
   if (state === "gameover") {
@@ -42,7 +42,7 @@ export function resetMatchTimer(duration: number = 60) {
 
 
 export function updateMatchTimer() {
-  if (currentState !== "running") return;
+  if (currentState !== "playing") return;
 
   const now = Date.now();
   const deltaSec = (now - lastUpdate) / 1000;

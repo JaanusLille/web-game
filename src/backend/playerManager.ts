@@ -99,7 +99,7 @@ export function handleInput(id: string, input: any) {
 
 /**TODO: SIMPLIFY, same for loop 4 times?  */
 export function update(delta: number) {
-  if(getCurrentState() === 'running' || 'gameover'){
+  if(getCurrentState() === 'playing' || 'gameover'){
     updateMatchTimer();
     const ids = Object.keys(players);
 

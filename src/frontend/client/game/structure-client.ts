@@ -41,8 +41,11 @@ export class Structure {
     this.element.style.border = "solid black 1px"
 
     if (type === "circle") {
-      this.element.style.borderRadius = "50%";
-      this.element.style.backgroundColor = "#3498db";
+  this.element.style.borderRadius = "50%";
+  this.element.style.backgroundImage = 'url("/src/assets/images/circleObstruction.png")';
+  this.element.style.backgroundRepeat = "no-repeat";
+  this.element.style.backgroundSize = "contain";  // keeps image aspect ratio
+  this.element.style.backgroundPosition = "center";
     } else { //rect
       this.element.style.backgroundColor = "#e74c3c";
     }

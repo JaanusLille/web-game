@@ -19,6 +19,8 @@ const startingPositions = [
     { x: 0.75, y: 0.75 }, // Bottom-right
 ];
 
+let nextPlayerIndex = 0;
+
 export async function startGame() {
   arena = document.getElementById("game-container")! as HTMLDivElement;
   if (!arena) throw new Error("Arena not found in DOM");
@@ -51,7 +53,8 @@ export async function initMultiplayerListeners() {
   // Register listeners immediately (before start-game)
   socket.on("current-player", (data) => {
     console.log(">>> current-player", data);
-    const player = new Player(data.id, data.username, data.x, data.y, arena);
+    const index = nextPlayerIndex++ % startingPositions.length;
+    const player = new Player(data.id, data.username, data.x, data.y, arena, index);
     player.setPosition(data.x, data.y);
     frontendPlayers[player.id] = player;
     initPlayerControls(player);
@@ -60,7 +63,8 @@ export async function initMultiplayerListeners() {
   socket.on("existing-players", (players) => {
     players.forEach((player: any) => {
       if (frontendPlayers[player.id]) return;
-      const other = new Player(player.id, player.username, player.x, player.y, arena);
+      const index = nextPlayerIndex++ % startingPositions.length;
+      const other = new Player(player.id, player.username, player.x, player.y, arena, index);
       other.setPosition(player.x, player.y);
       frontendPlayers[other.id] = other;
     });
@@ -69,7 +73,8 @@ export async function initMultiplayerListeners() {
   socket.on("player-joined", (player) => {
     if (frontendPlayers[player.id]) return;
     console.log("Player joined:", player.id);
-    const other = new Player(player.id, player.username, player.x, player.y, arena);
+    const index = nextPlayerIndex++ % startingPositions.length;
+    const other = new Player(player.id, player.username, player.x, player.y, arena, index);
     other.setPosition(player.x, player.y);
     frontendPlayers[other.id] = other;
   });
@@ -98,7 +103,8 @@ socket.on("state-update", (state) => {
     let player = frontendPlayers[serverPlayer.id];
 
     if (!player) {
-      player = new Player(serverPlayer.id, serverPlayer.username, serverPlayer.x, serverPlayer.y, arena);
+      const index = nextPlayerIndex++ % startingPositions.length;
+      player = new Player(serverPlayer.id, serverPlayer.username, serverPlayer.x, serverPlayer.y, arena, index);
       frontendPlayers[serverPlayer.id] = player;
     //   if (serverPlayer.id !== socket.id) {
     //     //initialize controls only for local player

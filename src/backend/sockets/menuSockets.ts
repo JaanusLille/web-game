@@ -125,6 +125,15 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
 
             currentRoom.players = currentRoom.players.filter(player => player.id !== playerId);
             console.log(`Socket ${playerId} (player: ${removedPlayer?.name}) has left the room ${roomId}`);
+            
+            if (currentRoom.players.length === 0) {
+                gameRooms.delete(roomId);
+                console.log(`Room ${roomId} deleted (empty).`);
+
+                io.emit("sessions-list-update", Object.fromEntries(gameRooms));
+                return;
+            }
+            /**If room is not empty, update room*/
             io.to(roomId).emit('room-update', currentRoom);
 
             const serializableGameRooms = Object.fromEntries(gameRooms);

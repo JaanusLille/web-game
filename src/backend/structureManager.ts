@@ -23,33 +23,59 @@ export function destroyStructures(id: string) {
 
 /**Update structures accordingly to the updated values */
 export function updateStructures(delta: number){
-  if(getCurrentState() === 'running'){
+  if(getCurrentState() === 'playing'){
     for (const structure of Object.values(structures)) {
         structure.update(delta);
     }
   }
 }
-/**Check if player is colliding with any structure, if it does, returns a collision normal nx and ny and penetration depth
- * if there is no collision, it returns null.
- * 
- * Function loops through all active structures, calls getCollisionNormal from StructureEntity.ts
- * 
- * If collision is found, it exits early
+/**Check if player is colliding with one or even multiple structures
+ * If collision is found, it keeps checking if there are any other collisions.
  */
 export function getPlayerStructureCollision(playerId: string): { nx: number; ny: number; penetration: number } | null {
   const player = players[playerId];
   if (!player) return null;
-
+  /**Accumulators for combined collision normal vector, max penetration among all collisions
+   * and collision check flag.
+  */
+  let totalNx = 0;
+  let totalNy = 0;
+  let maxPenetration = 0;
+  let collisionFound = false;
+  /**Loop through all structures, checking collisions between structures and player */
   for (const structure of Object.values(structures)) {
     const normalData = structure.getCollisionNormal({
       x: player.x,
       y: player.y,
       size: player.size
     });
-    if (normalData) return normalData; // early exit on first collision
+    /**If a collision occurs, collision normal is added to the total accumulators
+     * Max pen is found, and a check if at least one collison is found.
+      */
+    if (normalData) {
+      totalNx += normalData.nx;
+      totalNy += normalData.ny;
+
+      if (normalData.penetration > maxPenetration) {
+        maxPenetration = normalData.penetration;
+      }
+      collisionFound = true;
+    }
   }
 
-  return null;
+  if (!collisionFound) return null;
+
+  /**Normalize the combined normal vector so it has a unit length, and 
+   * return it, along with maximum penetration.
+   */
+  const length = Math.sqrt(totalNx * totalNx + totalNy * totalNy);
+  if (length === 0) return null;
+
+  return {
+    nx: totalNx / length,
+    ny: totalNy / length,
+    penetration: maxPenetration //TODO: Consider epsilon here, need more info first
+  };
 }
 
 export function getStructuresNetData() {
