@@ -132,6 +132,15 @@ label {
     font-weight: bold;
 }
 
+.player-colour-box {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1px solid #333;
+    display: inline-block;
+    margin-right: 8px;
+}
+
 #edit-name-btn, #confirm-btn, #cancel-btn {
     padding: 5px 10px;
     width: fit-content;

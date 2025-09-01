@@ -13,7 +13,7 @@ export interface GlobalState {
 
 export const appState: GlobalState = {
     currentUsername: "Player",
-    currentPage: "home",
+    currentPage: "front-page",
     currentRoom: null,
     gameRooms: new Map(),
     players: [],

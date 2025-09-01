@@ -60,12 +60,6 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
             socket.emit('remove-player-request', roomId, socket.id);
         }
     };
-
-    const startButton = tempDiv.querySelector(".start-btn");
-    const onStartButtonClicked = () => {
-        socket.emit('start-game-request', (roomId));
-    }
-
     
     const onRemovePlayerClick = (event: MouseEvent) => {
         const target = event.target as HTMLElement;
@@ -81,6 +75,10 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
         }
     }
 
+     const startButton = tempDiv.querySelector(".start-btn");
+    const onStartButtonClicked = () => {
+        socket.emit('start-game-request', (roomId));
+    }
     
     addButton.addEventListener('click', onAddButtonCLicked);
     yesButton.addEventListener('click', onYesButtonClicked);
@@ -109,11 +107,20 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
 
     let isHost = room?.hostId === socket.id;
 
+    const startButton = tempDiv.querySelector(".start-btn");
+    if (isHost) {
+        startButton?.classList.remove("hidden");
+    } else {
+        startButton?.classList.add("hidden");
+    }
+
     const playerCountDiv = tempDiv.querySelector('#player-count') as HTMLButtonElement;
         console.log(room?.players);
         playerCountDiv.textContent = room?.players.length + "/4 players";
         const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
         playerList.innerHTML = '';
+        let playerCount: number = 0;
+        const playerColours: string[] = ["red", "blue", "green", "yellow"];
         room?.players.forEach(player => {
 
             const playerCard = document.createElement("div")
@@ -123,14 +130,22 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
                 playerName.textContent = player.name;
                 if(isHost) {
                     if (player.id !== socket.id) {
-                        const removePlayer = document.createElement("button")
+                        const removePlayer = document.createElement("button");
                         removePlayer.innerHTML = "X";
                         removePlayer.classList.add("remove-player-btn");
                         playerCard.appendChild(removePlayer);
                     }
                 }
-                playerCard.appendChild(playerName);
+                if (player.id === room.hostId) {
+                    playerName.textContent = playerName.textContent + " - Host"
+                }
+                const playerColourBox = document.createElement("span");
+                playerColourBox.classList.add("player-colour-box");
+                playerColourBox.style.background = playerColours[playerCount];
+                playerCount++;
 
+                playerCard.appendChild(playerName);
+                playerCard.appendChild(playerColourBox);
             playerList.appendChild(playerCard);
         })
 }
