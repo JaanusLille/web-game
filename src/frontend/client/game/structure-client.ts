@@ -105,4 +105,10 @@ export class Structure {
   onResize() {
     this.updateRender();
   }
+
+    destroy() {
+      if (this.element && this.element.parentNode) {
+        this.element.parentNode.removeChild(this.element);
+      }
+    }
 }

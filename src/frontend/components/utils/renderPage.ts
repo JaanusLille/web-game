@@ -81,7 +81,7 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     
     if (pageName === 'game') {
         console.log("Page game called")
-        requestAnimationFrame(() => startGame());
+        await startGame();
     }
     console.log("Page history: " + pageHistory)
 }

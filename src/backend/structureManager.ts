@@ -78,6 +78,10 @@ export function getPlayerStructureCollision(playerId: string): { nx: number; ny:
   };
 }
 
+export function resetStructures() {
+  Object.keys(structures).forEach((id) => delete structures[id]);
+}
+
 export function getStructuresNetData() {
     return Object.values(structures).map((structure) => ({
             id: structure.id,

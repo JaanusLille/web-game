@@ -1,7 +1,7 @@
 import { initPlayerControls } from "./controls";
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
-import { playSong } from "./utils/sound";
+import { playSong, stopSong } from "./utils/sound";
 import { connectSocket, socket } from "../network/socket";
 import { Player } from "./player-client";
 import { Structure } from "./structure-client";
@@ -47,12 +47,13 @@ export async function startGame() {
 let multiplayerInitialized = false;
 
 export async function initMultiplayerListeners() {
+  console.log("initializing Multiplayer")
   if (multiplayerInitialized) return;
   multiplayerInitialized = true;
 
   // Register listeners immediately (before start-game)
   socket.on("current-player", (data) => {
-    console.log(">>> current-player", data.index);
+    console.log(">>> current-player", data);
     
     const player = new Player(data.id, data.username, data.x, data.y, arena, data.index);
     player.setPosition(data.x, data.y);
@@ -139,24 +140,23 @@ socket.on("state-update", (state) => {
 
 
 export function cleanupGame() {
-  // Clear players & structures
+  // Destroy players & structures
   Object.values(frontendPlayers).forEach((p) => p.destroy?.());
+  Object.values(frontendStructures).forEach((s) => s.destroy?.());
   frontendPlayers = {};
   frontendStructures = {};
 
-  // Remove all socket listeners that were added
+  // Remove all socket listeners
   socket.off("current-player");
   socket.off("existing-players");
   socket.off("player-joined");
   socket.off("player-left");
   socket.off("state-update");
+  socket.off()
 
-  // Reset multiplayer flag
-  multiplayerInitialized = false;
-
-  // Stop music if needed
-  // stopSong(); // if you have such a util
-
-  // Reset arena
+  // Reset arena + flag + song
+  stopSong()
   arena = undefined as any;
+  multiplayerInitialized = false;
+  console.log("Clean up!")
 }

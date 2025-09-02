@@ -2,10 +2,10 @@
 
 import { Server } from "socket.io";
 import { createServer } from "http";
-import { players, addPlayer, handleInput, removePlayer, update } from "./playerManager";
-import { getStructuresNetData, updateStructures } from "./structureManager";
+import { players, addPlayer, handleInput, removePlayer, update, resetPlayers } from "./playerManager";
+import { getStructuresNetData, resetStructures, updateStructures } from "./structureManager";
 import { loadArena } from "./arenaStorage.ts/arenaLoader";
-import { getCurrentState, setCurrentState } from "./gameManager";
+import { getCurrentState, resetMatchTimer, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
 import type { RoomEntity } from "../utils/roomEntity";
 import type { LeaderboardEntry } from "./playerManager";
@@ -41,10 +41,10 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
   // Wait until "start-game-request" marks a room as active
   socket.on("start-game-request", ( roomId ) => {
-    console.log("start request")
+    
     const currentRoom = gameRooms.get(roomId);
     if (!currentRoom) return;
-    console.log(currentRoom)
+    // console.log("Current-room", currentRoom)
 
     if (socket.id !== currentRoom.hostId) {
         socket.emit("error", "Only host can start the game");
@@ -64,10 +64,15 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     if (!room) return;
 
     activeRoomId = roomId;
+
+      resetPlayers();
+    resetStructures();
+    resetMatchTimer(60)     // <<< important
+    lastTime = Date.now();    // <<< avoid a giant delta on the first tick
+    
     
     // Load arena + set running
     loadArena("arena2");
-    console.log("Arena loaded");
     setCurrentState("playing");
 
     
@@ -97,12 +102,12 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     if (!activeRoomId) return;
 
     switch (action) {
-      case "pause":
-        if (getCurrentState() !== 'gameover') {
+    case "pause":
+      if (getCurrentState() !== "gameover" && getCurrentState() !== "menu") {
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
-        initializeClientPauseModal()
-        }
-        break;
+        initializeClientPauseModal();
+      }
+      break;
     }
   });
 
@@ -160,10 +165,26 @@ export function initializeClientPauseModal() {
 
 export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[]) {
   if (!activeRoomId) return;
-  io.to(activeRoomId).emit('gameover', leaderboardData);
+
+  const finishedRoomId = activeRoomId;
+
+  io.to(finishedRoomId).emit("gameover", leaderboardData);
 
   activeRoomId = null;
-  setCurrentState('menu')
+  resetPlayers()
+  resetStructures()
+  resetMatchTimer(60);
+  setCurrentState("menu");
+
+
+  const room = gameRooms.get(finishedRoomId);
+  if (room) {
+    gameRooms.delete(finishedRoomId);
+    console.log(`Room ${finishedRoomId} deleted after game over.`);
+    
+
+    io.emit("sessions-list-update", Object.fromEntries(gameRooms));
+  }
 }
 // START SERVER
 httpServer.listen(PORT, () => {

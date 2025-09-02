@@ -54,7 +54,7 @@ export function updateMatchTimer() {
     const Leaderboard = getLeaderboard();
     initializeClientGameoverModal(Leaderboard)
     currentState = "gameover"; 
-    resetMatchTimer()
+    resetMatchTimer(60)
   }
 }
 

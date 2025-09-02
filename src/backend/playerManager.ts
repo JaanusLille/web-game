@@ -97,10 +97,13 @@ export function handleInput(id: string, input: any) {
 
 }
 
+export function resetPlayers() {
+  Object.keys(players).forEach((id) => delete players[id]);
+}
 
 /**TODO: SIMPLIFY, same for loop 4 times?  */
 export function update(delta: number) {
-  if(getCurrentState() === 'playing' || 'gameover'){
+  if(getCurrentState() === 'playing' || getCurrentState() === 'gameover'){
     updateMatchTimer();
     const ids = Object.keys(players);
 
