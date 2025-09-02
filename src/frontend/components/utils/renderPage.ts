@@ -57,8 +57,9 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
             newPageCleanup = pageSetup.cleanup;
             break;
         case 'game':
-            newPageElement = await prepareGameHTML();
-            newPageCleanup = null;
+            pageSetup = await prepareGameHTML();
+            newPageElement = pageSetup.element
+            newPageCleanup = pageSetup.cleanup
             break;
         case 'tutorial':
             newPageElement = await createTutorial();
@@ -80,7 +81,7 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     
     if (pageName === 'game') {
         console.log("Page game called")
-        await startGame();
+        requestAnimationFrame(() => startGame());
     }
     console.log("Page history: " + pageHistory)
 }

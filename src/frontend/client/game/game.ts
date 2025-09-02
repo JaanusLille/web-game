@@ -136,3 +136,27 @@ socket.on("state-update", (state) => {
     structure.syncFromServer(serverStructure);
   }
 });
+
+
+export function cleanupGame() {
+  // Clear players & structures
+  Object.values(frontendPlayers).forEach((p) => p.destroy?.());
+  frontendPlayers = {};
+  frontendStructures = {};
+
+  // Remove all socket listeners that were added
+  socket.off("current-player");
+  socket.off("existing-players");
+  socket.off("player-joined");
+  socket.off("player-left");
+  socket.off("state-update");
+
+  // Reset multiplayer flag
+  multiplayerInitialized = false;
+
+  // Stop music if needed
+  // stopSong(); // if you have such a util
+
+  // Reset arena
+  arena = undefined as any;
+}
