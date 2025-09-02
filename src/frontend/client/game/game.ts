@@ -5,6 +5,7 @@ import { playSong, stopSong } from "./utils/sound";
 import { connectSocket, socket } from "../network/socket";
 import { Player } from "./player-client";
 import { Structure } from "./structure-client";
+import { appState } from "../../../utils/appState";
 
 
 export let frontendPlayers: Record<string, Player> = {};
@@ -28,7 +29,9 @@ export async function startGame() {
   await initMultiplayerListeners();   // 🔑 make sure listeners are in place
   setCurrentState("playing");
   startGameLoop();
-  playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
+  const appVolume = appState.soundVolume;
+  console.log(`Current Sound value: ${appVolume}`)
+  playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: appVolume });
 }
 
 // function createLocalPlayer() {

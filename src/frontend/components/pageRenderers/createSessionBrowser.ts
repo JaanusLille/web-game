@@ -2,7 +2,7 @@ import { socket } from "../../client/network/socket";
 import { renderPage } from "../utils/renderPage";
 import { fetchHTML } from "../utils/fetchHTML";
 import type { PageSetup } from "../utils/pageSetup";
-import { subscribe, appState } from "../events/stateManager";
+import { subscribe, appState } from "../listeners/stateManager";
 
 export async function createSessionBrowser(): Promise<PageSetup> {
     const tempDiv = document.createElement('div');

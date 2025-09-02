@@ -1,7 +1,7 @@
 import { fetchHTML } from "../utils/fetchHTML";
 import { renderPage } from "../utils/renderPage";
 import type { PageSetup } from "../utils/pageSetup";
-import { subscribe, appState, updateState } from "../events/stateManager";
+import { subscribe, appState, updateState } from "../listeners/stateManager";
 
 export async function createFrontPage(): Promise<PageSetup> {
 
