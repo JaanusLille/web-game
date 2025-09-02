@@ -4,10 +4,10 @@ import { getMatchTimeLeft, getMatchDuration, updateMatchTimer, getCurrentState, 
 import { initializeClientGameoverModal } from "./server";
 
 export const players: Record<string, PlayerEntity> = {};
-
 export let lastManStanding = false;
+
 const positions = [
-  { x: 0.50, y: 0.25 }, // normalized positions
+  { x: 0.50, y: 0.25 }, 
   { x: 0.75, y: 0.50 },
   { x: 0.50, y: 0.75 },
   { x: 0.25, y: 0.50 },
@@ -19,22 +19,23 @@ export function addPlayer(id: string, username: string) {
         return players[id];
     }
 
-    const usedPositions = Object.values(players).map(p => ({ x: p.x, y: p.y }));
-        let position = positions.find(pos => 
-            !usedPositions.some(up => up.x === pos.x && up.y === pos.y)
+    const usedPositions = Object.values(players).map(player => ({ x: player.x, y: player.y }));
+    let position = positions.find(pos =>
+        !usedPositions.some(up => up.x === pos.x && up.y === pos.y)
     );
-
-    //if full
+    /**TODO: remove? */
     if (!position) {
         position = positions[0];
         console.warn("All starting positions are taken, assigning default position.");
     }
+    /**Index is used to assign proper image to character(reuses positions for indexing) */
+    const index = positions.findIndex(pos => pos.x === position.x && pos.y === position.y);
 
-    // Create the new player
     const player = new PlayerEntity(id, username, position.x, position.y);
+    (player as any).index = index; 
     players[id] = player;
 
-    console.log(`Player ${id} added at position (${position.x}, ${position.y})`);
+    console.log(`Player ${id} added at position (${position.x}, ${position.y}) with index ${index}`);
     return player;
 }
 

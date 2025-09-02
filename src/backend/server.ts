@@ -75,10 +75,11 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
     // Add lobby players into game
     setTimeout(() => {
-      room.players.forEach((player) => {
+      room.players.forEach((player, idx) => {
         if (!players[player.id]) addPlayer(player.id, player.name);
         const p = players[player.id];
-        io.to(player.id).emit("current-player", p);
+        io.to(player.id).emit("current-player", {...p, index: idx,}
+        );
       });
     }, 100);
 
