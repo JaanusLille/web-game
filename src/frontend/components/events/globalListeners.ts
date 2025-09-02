@@ -1,3 +1,4 @@
+import type { LeaderboardEntry } from "../../../backend/playerManager";
 import type { RoomEntity } from "../../../utils/roomEntity";
 import { socket } from "../../client/network/socket";
 import { goBack } from "../utils/pageHistory";
@@ -16,6 +17,14 @@ export function initGlobalListeners() {
         }
         
     });
+
+    app?.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        if (target.classList.contains('exit-btn')) {
+            updateState({ currentRoom: null})
+            renderPage('front-page');
+        }
+    })
 
     //////////////////////////////////// Frontpage
     socket.on("player-connected", (defaultName: string) => {
@@ -101,12 +110,51 @@ export function initGlobalListeners() {
 
     socket.on("gameover", (leaderboardData) => {
         console.log("gameover ",leaderboardData)
-        const winscreenModal = document.getElementById('winscreen-modal');
+        const winscreenModal = document.getElementById('winscreen-modal') as HTMLDivElement;
+        const finishList = document.getElementById('finish-list');
         if (winscreenModal){
             winscreenModal.classList.toggle('hidden');
+            const currentPlayer = leaderboardData.find((player: LeaderboardEntry ) => player.id === socket.id);
             if (!winscreenModal.classList.contains('hidden')) {
-                const finishList = document.getElementById('finish-list');
+                
+                const finishText = document.createElement('h2') as HTMLDivElement;
+                finishText.textContent = "Game over!"
 
+                const resultText = document.createElement('h2') as HTMLDivElement;
+                if(leaderboardData[0].id === currentPlayer.id) {
+                    resultText.textContent = "You are the winner!"
+                } else {
+                    const position = leaderboardData.indexOf(currentPlayer);
+                    switch (position) {
+                        case 0: 
+                            resultText.textContent = `You finished 1-st`
+                            break;
+                        case 1:
+                            resultText.textContent = `You finished 2-nd`
+                            break;
+                        case 2:
+                            resultText.textContent = `You finished 3-rd`
+                            break;
+                        case 3:
+                            resultText.textContent = `You finished 4-th`
+                            break;
+                    }
+                }
+
+                const pointsText = document.createElement('h3') as HTMLDivElement;
+                pointsText.textContent = `You got ${currentPlayer.score} points`;
+                
+
+                const otherPlayers = document.createElement('ul');
+                leaderboardData.forEach((player: LeaderboardEntry) => {
+                    const aPlayer = document.createElement('li');
+                    aPlayer.textContent = `${player.username}: ${player.score} points.`
+                    otherPlayers.appendChild(aPlayer);
+                });
+                
+                finishList?.appendChild(resultText);
+                finishList?.appendChild(pointsText);
+                finishList?.appendChild(otherPlayers);
             }
         }
     })

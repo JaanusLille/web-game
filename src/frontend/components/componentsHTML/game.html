@@ -5,31 +5,22 @@
     <div class="quadrant bottom-right"></div>
 
     <div id="arena-circle"></div>
-</div>
 
-<div id="scoreboard" ></div>
-<div id="timer"></div>
-
-<div id="pause-modal" class="modal hidden">
-    <div class="modal-content">
+    <div id="scoreboard"></div>
+    <div id="timer"></div>
+    
+    <div id="pause-modal" class="modal hidden">
         <h2>Game Paused</h2>
         <ul id="pause-options">
             <li><button id="resume-btn">Resume Game</button></li>
             <li><button id="restart-btn">Restart Game</button></li>
-            <li><button id="quit-btn">Quit Game</button></li>
+            <li><button class="exit-btn">Quit Game</button></li>
         </ul>
+    </div>
+    
+    <div id="winscreen-modal" class="modal hidden">
+        <ul id="finish-list"></ul>
+        <button class="exit-btn">Exit</button>
     </div>
 </div>
 
-<div id="winscreen-modal" class="modal hidden">
-    <div class="modal-content">
-        <h2>Game over!</h2>
-        <ul id="finish-list">
-            <li>You are Winrar!</li>
-            <li>Player 1: 10 points</li>
-            <li>Player 2: 5 points</li>
-            <li>Player 3: 2 points</li>
-        </ul>
-        <button id="exit-btn">Exit</button>
-    </div>
-</div>
