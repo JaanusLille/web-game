@@ -70,7 +70,7 @@ export function initGlobalListeners() {
     });
 
     socket.on('player-removed', () => {
-        console.log('Player removed, updating state.');
+        console.log('Player removed from room, updating state.');
         // Example of updating multiple state properties at once.
          updateState({ currentRoom: null });
          renderPage('session-browser', true);
@@ -85,6 +85,31 @@ export function initGlobalListeners() {
 
     socket.on('start-game', () => {
         renderPage("game", false);
+    })
+
+    socket.on("pause", () => {
+        const pauseModal = document.getElementById('pause-modal');
+        if (pauseModal){
+            pauseModal.classList.toggle('hidden');
+            if (pauseModal.classList.contains('hidden')) {
+                console.log("Resume game")
+            } else {
+                console.log("Pause game")
+            }
+        }
+    })
+
+    socket.on("gameover", (leaderboardData) => {
+        console.log("gameover ",leaderboardData)
+        const winscreenModal = document.getElementById('winscreen-modal');
+        if (winscreenModal){
+            winscreenModal.classList.toggle('hidden');
+            if (winscreenModal.classList.contains('hidden')) {
+                console.log("Resume game")
+            } else {
+                console.log("Pause game")
+            }
+        }
     })
     ////////////////////////////////////
 }

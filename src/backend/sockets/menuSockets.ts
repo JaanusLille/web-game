@@ -107,7 +107,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
         })
 
         socket.on("remove-player-request", (currentRoomId: string, playerId: string) => {
-            console.log("Remove player request received")
+            console.log(`Remove player request received in room ${currentRoomId}`)
             removePlayerFromRoom(currentRoomId, playerId);
         })
 
