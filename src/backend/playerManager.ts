@@ -47,7 +47,7 @@ export function removePlayer(id: string) {
   }
 
   delete players[id];
-  console.log(`Player ${id} removed`);
+  console.log(`Player: ${player.username}  (${id}) removed from game`);
 }
 
 export function handleInput(id: string, input: any) {

@@ -58,6 +58,11 @@ export async function createSessionBrowser(): Promise<PageSetup> {
             sessionList?.appendChild(sessionCard);
             }
         }
+        if (state.gameRooms.size === 0) {
+            const notification = document.createElement("h1");
+            notification.textContent = `No sessions available yet`
+            sessionList.appendChild(notification);
+        }
     
         if (state.currentRoom && state.currentRoom.players.some(p => p.id === socket.id)) {
             renderPage("multiplayer-lobby", true, state.currentRoom.id)

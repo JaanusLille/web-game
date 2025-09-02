@@ -36,7 +36,9 @@ export function initGlobalListeners() {
 
     //////////////////////////////////// Frontpage
     socket.on("player-connected", (defaultName: string) => {
-        updateState({currentUsername: defaultName});
+        if (appState.currentUsername === '') {
+            updateState({currentUsername: defaultName});
+        }
     })
 
     socket.on("name-validation-and-join-response", ({ success,  enteredName = 'Player', roomId = null }) => {
@@ -156,7 +158,11 @@ export function initGlobalListeners() {
                 const otherPlayers = document.createElement('ul');
                 leaderboardData.forEach((player: LeaderboardEntry) => {
                     const aPlayer = document.createElement('li');
-                    aPlayer.textContent = `${player.username}: ${player.score} points.`
+                    if (player.id === socket.id) {
+                        aPlayer.textContent = `You : ${player.score} points.`
+                    } else {
+                        aPlayer.textContent = `${player.username}: ${player.score} points.`
+                    }
                     otherPlayers.appendChild(aPlayer);
                 });
                 
