@@ -7,7 +7,7 @@ import { getStructuresNetData, updateStructures } from "./structureManager";
 import { loadArena } from "./arenaStorage.ts/arenaLoader";
 import { getCurrentState, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
-import type { RoomEntity } from "../utils/serverStatus";
+import type { RoomEntity } from "../utils/roomEntity";
 import type { LeaderboardEntry } from "./playerManager";
 
 /////////////////////////////////////////////////////////////////////////////////////
@@ -24,8 +24,12 @@ const httpServer = createServer();
 const io = new Server(httpServer, {
   cors: { origin: "*" },
 });
-
+export let playerCounter: number = 0;
 io.on("connection", (socket) => {
+
+  playerCounter++;
+  const playerDefault: string = "Player " + playerCounter;
+  socket.emit("player-connected", playerDefault )
 /////////////////////////////////////////////////////////////////////////////////////
 // LOBBY SOCKETS
 menuSockets(io, gameRooms, sessionCounter, socket);
@@ -104,7 +108,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
   socket.on("disconnect", () => {
     if (players[socket.id]) {
-      console.log("Player left:", socket.id)
+      console.log(`Player: ${players[socket.id].username} (id: ${socket.id}) has been disconnected`)
       removePlayer(socket.id);
       socket.broadcast.emit("player-left", { id: socket.id });
     }

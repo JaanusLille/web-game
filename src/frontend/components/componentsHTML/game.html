@@ -13,9 +13,9 @@
 <div id="pause-modal" class="modal hidden">
     <div class="modal-content">
         <h2>Game Paused</h2>
-        <ul>
+        <ul id="pause-options">
             <li><button id="resume-btn">Resume Game</button></li>
-            <li><button id="settings-btn">Settings</button></li>
+            <li><button id="restart-btn">Restart Game</button></li>
             <li><button id="quit-btn">Quit Game</button></li>
         </ul>
     </div>
@@ -23,12 +23,13 @@
 
 <div id="winscreen-modal" class="modal hidden">
     <div class="modal-content">
-        <h2>Round over!</h2>
-        <ul>
+        <h2>Game over!</h2>
+        <ul id="finish-list">
             <li>You are Winrar!</li>
             <li>Player 1: 10 points</li>
             <li>Player 2: 5 points</li>
             <li>Player 3: 2 points</li>
         </ul>
+        <button id="exit-btn">Exit</button>
     </div>
 </div>

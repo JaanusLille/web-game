@@ -1,4 +1,4 @@
-import type { RoomEntity } from "../../../utils/serverStatus";
+import type { RoomEntity } from "../../../utils/roomEntity";
 
 export function isNameTaken(currentRoom: RoomEntity, newName: string): boolean {
   const existingNames = new Set<string>();

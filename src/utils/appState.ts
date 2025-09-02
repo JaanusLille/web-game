@@ -1,6 +1,6 @@
 import type { GameState } from "../frontend/client/game/state/gameState";
 import type { PlayerNetData } from "./playerEntity";
-import type { RoomEntity } from "./serverStatus";
+import type { RoomEntity } from "./roomEntity";
 
 export interface GlobalState {
     currentUsername: string,
@@ -12,7 +12,7 @@ export interface GlobalState {
 };
 
 export const appState: GlobalState = {
-    currentUsername: "Player",
+    currentUsername: '',
     currentPage: "front-page",
     currentRoom: null,
     gameRooms: new Map(),

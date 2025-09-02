@@ -1,4 +1,4 @@
-import type { RoomEntity } from "../../../utils/serverStatus";
+import type { RoomEntity } from "../../../utils/roomEntity";
 import { socket } from "../../client/network/socket";
 import { goBack } from "../utils/pageHistory";
 import { renderPage } from "../utils/renderPage";
@@ -18,6 +18,10 @@ export function initGlobalListeners() {
     });
 
     //////////////////////////////////// Frontpage
+    socket.on("player-connected", (defaultName: string) => {
+        updateState({currentUsername: defaultName});
+    })
+
     socket.on("name-validation-and-join-response", ({ success,  enteredName = 'Player', roomId = null }) => {
         if (!success) {
             console.log(`Name is already taken.`)
@@ -66,7 +70,7 @@ export function initGlobalListeners() {
     });
 
     socket.on('player-removed', () => {
-        console.log('Player removed, updating state.');
+        console.log('Player removed from room, updating state.');
         // Example of updating multiple state properties at once.
          updateState({ currentRoom: null });
          renderPage('session-browser', true);
@@ -81,6 +85,30 @@ export function initGlobalListeners() {
 
     socket.on('start-game', () => {
         renderPage("game", false);
+    })
+
+    socket.on("pause", () => {
+        const pauseModal = document.getElementById('pause-modal');
+        if (pauseModal){
+            pauseModal.classList.toggle('hidden');
+            if (pauseModal.classList.contains('hidden')) {
+                console.log("Resume game")
+            } else {
+                console.log("Pause game")
+            }
+        }
+    })
+
+    socket.on("gameover", (leaderboardData) => {
+        console.log("gameover ",leaderboardData)
+        const winscreenModal = document.getElementById('winscreen-modal');
+        if (winscreenModal){
+            winscreenModal.classList.toggle('hidden');
+            if (!winscreenModal.classList.contains('hidden')) {
+                const finishList = document.getElementById('finish-list');
+
+            }
+        }
     })
     ////////////////////////////////////
 }

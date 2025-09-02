@@ -1,4 +1,4 @@
-import type { RoomEntity } from "../../../utils/serverStatus";
+import type { RoomEntity } from "../../../utils/roomEntity";
 import { socket } from "../../client/network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
@@ -19,15 +19,11 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     });
 
     // This will be removed when the base game is done.
-    const addButton = document.createElement('button')
-    addButton.textContent = "Add test player"
+    const addButton = tempDiv.querySelector("#add-btn");
     const onAddButtonCLicked = () => {
         const fakePlayerName = `TestPlayer${Math.floor(Math.random() * 10)}`;
         addFakePlayerToRoom(roomId, fakePlayerName);
     }
-    
-    const lobbyTopSection = tempDiv.querySelector(".top-section");
-    lobbyTopSection?.appendChild(addButton);
 
     const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
 
@@ -80,7 +76,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
         socket.emit('start-game-request', (roomId));
     }
     
-    addButton.addEventListener('click', onAddButtonCLicked);
+    addButton?.addEventListener('click', onAddButtonCLicked);
     yesButton.addEventListener('click', onYesButtonClicked);
     noButton.addEventListener('click', onNoButtonClicked);
     backButton.addEventListener('click', onBackButtonClicked);
@@ -90,7 +86,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const cleanup = () => {
         unsubscribe();
 
-        addButton.removeEventListener('click', onAddButtonCLicked);
+        addButton?.removeEventListener('click', onAddButtonCLicked);
         yesButton.removeEventListener('click', onYesButtonClicked);
         noButton.removeEventListener('click', onNoButtonClicked);
         backButton.removeEventListener('click', onBackButtonClicked);
@@ -107,11 +103,14 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
 
     let isHost = room?.hostId === socket.id;
 
-    const startButton = tempDiv.querySelector(".start-btn");
+    const startButton = tempDiv.querySelector(".start-btn") as HTMLButtonElement;
+    const addButton = tempDiv.querySelector("#add-btn") as HTMLButtonElement;
     if (isHost) {
         startButton?.classList.remove("hidden");
+        addButton?.classList.remove("hidden");
     } else {
         startButton?.classList.add("hidden");
+        addButton?.classList.add("hidden");
     }
 
     const playerCountDiv = tempDiv.querySelector('#player-count') as HTMLButtonElement;

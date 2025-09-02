@@ -1,5 +1,5 @@
 import { Server, Socket } from "socket.io"
-import type { RoomEntity } from "../../utils/serverStatus";
+import type { RoomEntity } from "../../utils/roomEntity";
 import { type PlayerNetData } from "../../utils/playerEntity";
 import type { GameState } from "../../frontend/client/game/state/gameState";
 import { isNameTaken } from "../../frontend/components/utils/isNameTaken";
@@ -12,7 +12,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const currentRoom = gameRooms.get(roomId);
             let success:boolean;
             if (currentRoom) {
-                if (isNameTaken(currentRoom, enteredName) || enteredName.length < 3 || enteredName.length >= 20 || !roomId) {
+                if (!roomId || enteredName.length < 3 || enteredName.length >= 20 || isNameTaken(currentRoom, enteredName) ) {
                     success = false;
                     socket.emit("name-validation-and-join-response", { success });
                 } else {
@@ -72,7 +72,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState}
             gameRooms.set(createdRoom.id, createdRoom);
             sessionCounter.value++;
-            console.log(`Room created, rooms available: ${gameRooms.size}[2 default lobbies]`);
+            console.log(`Room created, rooms available: ${gameRooms.size}`);
             console.log(`roomId is: ${createdRoom.id}`)
             socket.join(createdRoom.id);
             const roomId = createdRoom.id;
@@ -107,7 +107,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
         })
 
         socket.on("remove-player-request", (currentRoomId: string, playerId: string) => {
-            console.log("Remove player request received")
+            console.log(`Remove player request received in room ${currentRoomId}`)
             removePlayerFromRoom(currentRoomId, playerId);
         })
 
