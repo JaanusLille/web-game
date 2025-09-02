@@ -1,5 +1,5 @@
 import { Server, Socket } from "socket.io"
-import type { RoomEntity } from "../../utils/serverStatus";
+import type { RoomEntity } from "../../utils/roomEntity";
 import { type PlayerNetData } from "../../utils/playerEntity";
 import type { GameState } from "../../frontend/client/game/state/gameState";
 import { isNameTaken } from "../../frontend/components/utils/isNameTaken";

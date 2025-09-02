@@ -1,6 +1,6 @@
 import type { GameState } from "../frontend/client/game/state/gameState";
 import type { PlayerNetData } from "./playerEntity";
-import type { RoomEntity } from "./serverStatus";
+import type { RoomEntity } from "./roomEntity";
 
 export interface GlobalState {
     currentUsername: string,

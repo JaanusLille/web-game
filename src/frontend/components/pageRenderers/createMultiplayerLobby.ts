@@ -1,4 +1,4 @@
-import type { RoomEntity } from "../../../utils/serverStatus";
+import type { RoomEntity } from "../../../utils/roomEntity";
 import { socket } from "../../client/network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";

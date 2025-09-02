@@ -1,4 +1,4 @@
-import type { RoomEntity } from "../../../utils/serverStatus";
+import type { RoomEntity } from "../../../utils/roomEntity";
 import { socket } from "../../client/network/socket";
 import { goBack } from "../utils/pageHistory";
 import { renderPage } from "../utils/renderPage";
@@ -104,10 +104,9 @@ export function initGlobalListeners() {
         const winscreenModal = document.getElementById('winscreen-modal');
         if (winscreenModal){
             winscreenModal.classList.toggle('hidden');
-            if (winscreenModal.classList.contains('hidden')) {
-                console.log("Resume game")
-            } else {
-                console.log("Pause game")
+            if (!winscreenModal.classList.contains('hidden')) {
+                const finishList = document.getElementById('finish-list');
+
             }
         }
     })

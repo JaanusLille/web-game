@@ -7,7 +7,7 @@ import { getStructuresNetData, updateStructures } from "./structureManager";
 import { loadArena } from "./arenaStorage.ts/arenaLoader";
 import { getCurrentState, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
-import type { RoomEntity } from "../utils/serverStatus";
+import type { RoomEntity } from "../utils/roomEntity";
 import type { LeaderboardEntry } from "./playerManager";
 
 /////////////////////////////////////////////////////////////////////////////////////
