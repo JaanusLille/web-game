@@ -91,9 +91,9 @@ export async function initMultiplayerListeners() {
       delete frontendPlayers[id];
     }
   });
-}
 
-socket.on("state-update", (state) => {
+
+  socket.on("state-update", (state) => {
   if (!arena) {
     return
   }
@@ -140,6 +140,9 @@ socket.on("state-update", (state) => {
     structure.syncFromServer(serverStructure);
   }
 });
+}
+
+
 
 
 export function cleanupGame() {
@@ -155,7 +158,6 @@ export function cleanupGame() {
   socket.off("player-joined");
   socket.off("player-left");
   socket.off("state-update");
-  socket.off()
 
   // Reset arena + flag + song
   stopSong()
