@@ -7,9 +7,9 @@ import { renderPage } from "./components/utils/renderPage";
 
 //This will be inside a separate function to determine whether the player wants to play singleplayer or multiplayer,
 // and then attach the required systems to facilitate either option(local backend with mock sockets or real backend with real sockets)
-connectSocket()
-
 initGlobalListeners();
 initModalListeners();
+
+connectSocket()
 
 renderPage('front-page', true);

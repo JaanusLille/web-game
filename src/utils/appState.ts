@@ -1,4 +1,3 @@
-import type { GameState } from "../frontend/client/game/state/gameState";
 import type { PlayerNetData } from "./playerEntity";
 import type { RoomEntity } from "./roomEntity";
 
@@ -8,7 +7,6 @@ export interface GlobalState {
     currentRoom: RoomEntity | null,
     gameRooms:  Map<string, RoomEntity>;
     players: PlayerNetData[],
-    gameState: GameState | null,
 };
 
 export const appState: GlobalState = {
@@ -17,5 +15,4 @@ export const appState: GlobalState = {
     currentRoom: null,
     gameRooms: new Map(),
     players: [],
-    gameState: null,
 };
