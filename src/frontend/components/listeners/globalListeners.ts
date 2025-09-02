@@ -1,6 +1,7 @@
 import type { LeaderboardEntry } from "../../../backend/playerManager";
 import type { RoomEntity } from "../../../utils/roomEntity";
 import { socket } from "../../client/network/socket";
+import { updateVolume } from "../pageRenderers/createSettings";
 import { goBack } from "../utils/pageHistory";
 import { renderPage } from "../utils/renderPage";
 import { appState, updateState } from "./stateManager";
@@ -25,6 +26,13 @@ export function initGlobalListeners() {
             renderPage('front-page');
         }
     })
+
+    app?.addEventListener('input', (event) => {
+        if (event.target instanceof HTMLInputElement && event.target.id === 'volume-slider') {
+            const percentage = parseFloat(event.target.value);
+            updateVolume(percentage);
+        }
+    });
 
     //////////////////////////////////// Frontpage
     socket.on("player-connected", (defaultName: string) => {

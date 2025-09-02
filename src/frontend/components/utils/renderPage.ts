@@ -1,5 +1,5 @@
 import { startGame } from "../../client/game/game";
-import { updateState } from "../events/stateManager";
+import { updateState } from "../listeners/stateManager";
 import { createFrontPage } from "../pageRenderers/createFrontPage";
 import { prepareGameHTML } from "../pageRenderers/createGameHTML";
 import { createMultiplayerLobby } from "../pageRenderers/createMultiplayerLobby";
@@ -64,7 +64,9 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
             newPageElement = await createTutorial();
             break;
         case 'settings':
-            newPageElement = await createSettings();
+            pageSetup = await createSettings();
+            newPageElement = pageSetup.element;
+            newPageCleanup = pageSetup.cleanup;
             break;
         default:
             pageSetup = await createFrontPage();

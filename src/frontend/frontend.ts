@@ -1,6 +1,6 @@
 import { connectSocket } from "./client/network/socket";
-import { initModalListeners } from "./components/utils/screenModals";
-import { initGlobalListeners } from "./components/events/globalListeners";
+import { initModalListeners } from "./components/listeners/screenModals";
+import { initGlobalListeners } from "./components/listeners/globalListeners";
 import { renderPage } from "./components/utils/renderPage";
 
 //Application entrypoint
