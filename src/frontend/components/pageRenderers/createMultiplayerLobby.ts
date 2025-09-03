@@ -135,9 +135,13 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
                         playerCard.appendChild(removePlayer);
                     }
                 }
-                if (player.id === room.hostId) {
+                if (player.id === socket.id) {
+                    playerName.textContent = playerName.textContent + " - You"
+                } else if (player.id === room.hostId) {
                     playerName.textContent = playerName.textContent + " - Host"
                 }
+                
+                
                 const playerColourBox = document.createElement("span");
                 playerColourBox.classList.add("player-colour-box");
                 playerColourBox.style.background = playerColours[playerCount];

@@ -3,7 +3,9 @@ html, body {
   width: 100%;
   margin: 0;
   padding: 0;
-  background-color: #acacac;
+  background-color: #1e1e24;
+  font-family: 'Arial', sans-serif;
+  color: #e0e0e0;
   overflow: hidden;
 }
 
@@ -24,7 +26,24 @@ html, body {
   font-size: 4rem;
   font-weight: bold;
   color: rgb(255, 255, 255, 0.3);
-  /* text-shadow: 2px 2px 4px black; */
   pointer-events: none; /* so it doesn't block clicks */
   z-index: 1337;
+}
+
+body {
+  background-color: #1e1e24;
+  font-family: 'Arial', sans-serif;
+  color: #e0e0e0;
+}
+
+.box-style {
+  background-color: #2a2c33;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.hidden {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }

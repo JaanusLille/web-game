@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    networks:
+      - app-network
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "3000:3000"
+    networks:
+      - app-network
+
+  ngrok:
+    image: ngrok/ngrok
+    restart: unless-stopped
+    command: "start --all --config /etc/ngrok.yml"
+    volumes:
+      - ./ngrok.yml:/etc/ngrok.yml
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTH_TOKEN} # Store your token in a .env file
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

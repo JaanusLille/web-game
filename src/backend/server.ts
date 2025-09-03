@@ -86,7 +86,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
         io.to(player.id).emit("current-player", {...p, index: idx,}
         );
       });
-    }, 100);
+    }, 300);
 
     console.log(`Game started in room ${roomId}`);
   });

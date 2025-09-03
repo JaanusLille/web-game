@@ -155,7 +155,7 @@ export function initGlobalListeners() {
                 pointsText.textContent = `You got ${currentPlayer.score} points`;
                 
 
-                const otherPlayers = document.createElement('ul');
+                const allPlayers = document.createElement('ul');
                 leaderboardData.forEach((player: LeaderboardEntry) => {
                     const aPlayer = document.createElement('li');
                     if (player.id === socket.id) {
@@ -163,12 +163,14 @@ export function initGlobalListeners() {
                     } else {
                         aPlayer.textContent = `${player.username}: ${player.score} points.`
                     }
-                    otherPlayers.appendChild(aPlayer);
+                    const playerColour = document.createElement('span');
+                    aPlayer.appendChild(playerColour);
+                    allPlayers.appendChild(aPlayer);
                 });
                 
                 finishList?.appendChild(resultText);
                 finishList?.appendChild(pointsText);
-                finishList?.appendChild(otherPlayers);
+                finishList?.appendChild(allPlayers);
             }
         }
     })

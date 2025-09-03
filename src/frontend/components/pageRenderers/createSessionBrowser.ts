@@ -10,7 +10,7 @@ export async function createSessionBrowser(): Promise<PageSetup> {
 
     const sessionList = tempDiv.querySelector("#session-list") as HTMLDivElement;
     const createButton = tempDiv.querySelector('#create-session-btn') as HTMLButtonElement;
-    const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
+    // const refreshButton = tempDiv.querySelector('#refresh-session-list-btn') as HTMLButtonElement;
     const errorBox = tempDiv.querySelector("#error-modal") as HTMLDivElement;
     const closeButton = tempDiv.querySelector("#close-btn") as HTMLButtonElement;
     
@@ -88,10 +88,10 @@ export async function createSessionBrowser(): Promise<PageSetup> {
         socket.emit('create-room-request', socket.id, appState.currentUsername)
     };
 
-    function onRefresh() {
-        socket.emit('sessions-list-request');
-        console.log("Refresh button clicked, data requested")
-    };
+    // function onRefresh() {
+    //     socket.emit('sessions-list-request');
+    //     console.log("Refresh button clicked, data requested")
+    // };
 
     closeButton?.addEventListener('click', onClose)
     function onClose () {
@@ -99,14 +99,14 @@ export async function createSessionBrowser(): Promise<PageSetup> {
     }
 
     createButton.addEventListener('click', onCreate);
-    refreshButton.addEventListener('click',  onRefresh)
+    // refreshButton.addEventListener('click',  onRefresh)
        // Add the single event listener to the parent container
     sessionList.addEventListener('click', onJoinButtonClick);
 
     const cleanup = () => {
         unsubscribe();
         createButton.removeEventListener('click', onCreate);
-        refreshButton.removeEventListener('click',  onRefresh)
+        // refreshButton.removeEventListener('click',  onRefresh)
         sessionList.removeEventListener('click', onJoinButtonClick);
         closeButton?.removeEventListener('click', onClose);
     };
