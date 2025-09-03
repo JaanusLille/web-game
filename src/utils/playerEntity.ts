@@ -6,6 +6,11 @@ export class PlayerEntity {
   public y: number;
   public vx = 0;
   public vy = 0;
+
+  /**Input based desired velocity */
+  public inputVX = 0;
+  public inputVY = 0;
+
   public speed = 0;
   public defaultSpeed = 0.35
   public size = 0.07;
@@ -172,17 +177,20 @@ resolveCollisionWith(other: PlayerEntity) {
             this.stopMovement();
         }
     } else {
+        this.vx += this.inputVX * delta;
+        this.vy += this.inputVY * delta;
+
         // Apply small damping outside burst
-        const dampingPerSecond = 0.1;
+        const dampingPerSecond = 0.5;
+
         this.vx *= Math.pow(dampingPerSecond, delta);
         this.vy *= Math.pow(dampingPerSecond, delta);
+
         if (Math.abs(this.vx) < 0.001) this.vx = 0;
         if (Math.abs(this.vy) < 0.001) this.vy = 0;
     }
 
     // Integrate position
-    const oldX = this.x;
-    const oldY = this.y;
     this.move(this.vx * delta, this.vy * delta);
 
     // Clamp to arena
