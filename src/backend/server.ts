@@ -65,14 +65,14 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
     activeRoomId = roomId;
 
-      resetPlayers();
+    resetPlayers();
     resetStructures();
     resetMatchTimer(60)     // <<< important
     lastTime = Date.now();    // <<< avoid a giant delta on the first tick
     
     
     // Load arena + set running
-    // loadArena("arena2");
+    loadArena("arena2");
     setCurrentState("playing");
 
     
@@ -99,6 +99,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
   });
 
   socket.on("game-master-control", ({ action }) => {
+    activeRoomId = null
     if (!activeRoomId) return;
 
     switch (action) {
@@ -110,6 +111,24 @@ menuSockets(io, gameRooms, sessionCounter, socket);
       break;
     }
   });
+
+socket.on("restart-game-request", (roomId) => {
+  console.log('restarting game')
+  const room = gameRooms.get(roomId);
+  if (!room) return;
+  
+  if (socket.id !== room.hostId) {
+    socket.emit("error", "Only host can restart the game");
+    return;
+  }
+
+  if (getCurrentState() !== "gameover") {
+    socket.emit("error", "Game is not in a restartable state");
+    return;
+  }
+
+  io.to(roomId).emit("restart-game", roomId);
+});
 
   socket.on("disconnect", () => {
     if (players[socket.id]) {
@@ -170,21 +189,23 @@ export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[
 
   io.to(finishedRoomId).emit("gameover", leaderboardData);
 
+  
+
   activeRoomId = null;
   resetPlayers()
   resetStructures()
   resetMatchTimer(60);
   setCurrentState("menu");
+  
 
-
-  const room = gameRooms.get(finishedRoomId);
-  if (room) {
-    gameRooms.delete(finishedRoomId);
-    console.log(`Room ${finishedRoomId} deleted after game over.`);
+  // const room = gameRooms.get(finishedRoomId);
+  // if (room) {
+  //   gameRooms.delete(finishedRoomId);
+  //   console.log(`Room ${finishedRoomId} deleted after game over.`);
     
 
-    io.emit("sessions-list-update", Object.fromEntries(gameRooms));
-  }
+  //   io.emit("sessions-list-update", Object.fromEntries(gameRooms));
+  // }
 }
 // START SERVER
 httpServer.listen(PORT, () => {
