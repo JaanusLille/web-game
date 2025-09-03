@@ -184,12 +184,13 @@ export function getLeaderboard(): LeaderboardEntry[] {
 
   const leaderboard: LeaderboardEntry[] = ids
     .map(id => {
-      const p = players[id];
+      const player = players[id];
       return {
-        id: p.id,
-        username: p.username,
-        score: p.score,
-        isOut: p.isOut,
+        id: player.id,
+        username: player.username,
+        score: player.score,
+        isOut: player.isOut,
+        index: (player as any).index 
       };
     })
     .sort((a, b) => b.score - a.score);
@@ -203,4 +204,5 @@ export interface LeaderboardEntry {
   username: string;
   score: number;
   isOut: boolean;
+  index: number;
 }
