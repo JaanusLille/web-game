@@ -69,10 +69,15 @@ export function handleInput(id: string, input: any) {
     }
   
 
-    // Handle movement (left click hold)
+    /**Mouse movement sets desired velocity, since it's desired, player will be affected buy burst hits directed
+     * towards them.
+     */
     if (input.isMoving && !input.isCharging && !player.hasBurstApplied) {
-      player.vx = Math.cos(angle) * player.speed;
-      player.vy = Math.sin(angle) * player.speed;
+      player.inputVX = Math.cos(angle) * player.speed;
+      player.inputVY = Math.sin(angle) * player.speed;
+    } else {
+      player.inputVX = 0;
+      player.inputVY = 0;
     }
 
     if (input.isBursting) {
