@@ -125,7 +125,8 @@ label {
     border-radius: 50%;
     border: 1px solid #333;
     display: inline-block;
-    margin-right: 8px;
+    margin-left: 10px;
+    margin-right: 10px;
 }
 
 .invalid-input {

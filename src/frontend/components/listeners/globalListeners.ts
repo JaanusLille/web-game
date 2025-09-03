@@ -118,6 +118,7 @@ export function initGlobalListeners() {
         }
     })
 
+    const coloursArray: string[] = ['red', 'blue', 'green', 'yellow'];
     socket.on("gameover", (leaderboardData) => {
         console.log("gameover ",leaderboardData)
         const winscreenModal = document.getElementById('winscreen-modal') as HTMLDivElement;
@@ -159,12 +160,14 @@ export function initGlobalListeners() {
                 leaderboardData.forEach((player: LeaderboardEntry) => {
                     const aPlayer = document.createElement('li');
                     if (player.id === socket.id) {
-                        aPlayer.textContent = `You : ${player.score} points.`
+                        aPlayer.textContent = `You : ${player.score} points`
                     } else {
-                        aPlayer.textContent = `${player.username}: ${player.score} points.`
+                        aPlayer.textContent = `${player.username}: ${player.score} points`
                     }
-                    const playerColour = document.createElement('span');
-                    aPlayer.appendChild(playerColour);
+                    const playerColourBox = document.createElement("span");
+                    playerColourBox.classList.add("player-colour-box");
+                    playerColourBox.style.background = coloursArray[player.index];
+                    aPlayer.appendChild(playerColourBox);
                     allPlayers.appendChild(aPlayer);
                 });
                 
