@@ -1,3 +1,4 @@
+import { playSong } from "../../client/game/utils/sound";
 import { appState, subscribe, updateState } from "../listeners/stateManager";
 import { fetchHTML } from "../utils/fetchHTML";
 import type { PageSetup } from "../utils/pageSetup";
@@ -17,6 +18,13 @@ export async function createSettings(): Promise<PageSetup> {
         const percentage = convertLogToPercentage(appState.soundVolume);
         volumeSlider.value = percentage.toString();
     }
+
+     const onTestClicked = () => {
+        playSong("/src/assets/sounds/punch-kick-1.mp3", { loop: false, volume: 1 });
+    }
+
+    const testButton = tempDiv.querySelector("#test-sound-btn");
+    testButton?.addEventListener('click', onTestClicked);
 
     const unsubscribe = subscribe(state => {
         if (state.currentPage === 'settings' && state.soundVolume !== undefined) {

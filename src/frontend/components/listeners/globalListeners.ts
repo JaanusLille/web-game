@@ -2,6 +2,7 @@ import type { LeaderboardEntry } from "../../../backend/playerManager";
 import type { RoomEntity } from "../../../utils/roomEntity";
 import { socket } from "../../client/network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";
+import { playSound, SOUND_PATHS } from "../utils/menuSounds";
 import { goBack } from "../utils/pageHistory";
 import { renderPage } from "../utils/renderPage";
 import { appState, updateState } from "./stateManager";
@@ -33,6 +34,20 @@ export function initGlobalListeners() {
             updateVolume(percentage);
         }
     });
+
+    function handleButtonClick(event: MouseEvent) {
+        const target = event.target as HTMLElement;
+
+        // Check if the clicked element or its parent is a button
+        const button = target.closest('button');
+
+        if (button) {
+            playSound(SOUND_PATHS.menuClick);
+        }
+    }
+
+    app?.addEventListener('click', handleButtonClick);
+
 
     //////////////////////////////////// Frontpage
     socket.on("player-connected", (defaultName: string) => {
@@ -103,6 +118,7 @@ export function initGlobalListeners() {
     });
 
     socket.on('start-game', () => {
+        playSound(SOUND_PATHS.startGame);
         renderPage("game", false);
     })
 

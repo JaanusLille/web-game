@@ -1,6 +1,7 @@
 import { initModalListeners } from "./components/listeners/screenModals";
 import { initGlobalListeners } from "./components/listeners/globalListeners";
 import { renderPage } from "./components/utils/renderPage";
+import { playSong } from "./client/game/utils/sound";
 
 //Application entrypoint
 
@@ -9,4 +10,5 @@ import { renderPage } from "./components/utils/renderPage";
 initGlobalListeners();
 initModalListeners();
 
-renderPage('front-page', true);
+renderPage('landing-page', false);
+playSong("src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });

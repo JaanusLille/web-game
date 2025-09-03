@@ -29,9 +29,7 @@ export async function startGame() {
   await initMultiplayerListeners();   // 🔑 make sure listeners are in place
   setCurrentState("playing");
   startGameLoop();
-  const appVolume = appState.soundVolume;
-  console.log(`Current Sound value: ${appVolume}`)
-  playSong("/src/assets/sounds/Asian Drums.mp3", { loop: true, volume: appVolume });
+  playSong("/src/assets/sounds/taiko-percussion-loop-preparation-for-action-355034.mp3", { loop: true, volume: 1 });
 }
 
 // function createLocalPlayer() {

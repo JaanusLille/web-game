@@ -2,6 +2,7 @@ import { startGame } from "../../client/game/game";
 import { updateState } from "../listeners/stateManager";
 import { createFrontPage } from "../pageRenderers/createFrontPage";
 import { prepareGameHTML } from "../pageRenderers/createGameHTML";
+import { createLandingPage } from "../pageRenderers/createLandingPage";
 import { createMultiplayerLobby } from "../pageRenderers/createMultiplayerLobby";
 import { createSessionBrowser } from "../pageRenderers/createSessionBrowser";
 import { createSettings } from "../pageRenderers/createSettings";
@@ -35,6 +36,11 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     app.innerHTML = '<h1>Loading...</h1>';
 
     switch (pageName) {
+        case 'landing-page':
+            pageSetup = await createLandingPage();
+            newPageElement = pageSetup.element;
+            newPageCleanup = pageSetup.cleanup;
+            break;
         case 'front-page':
             pageSetup = await createFrontPage();
             newPageElement = pageSetup.element;
