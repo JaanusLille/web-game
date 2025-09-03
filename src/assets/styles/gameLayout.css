@@ -2,8 +2,8 @@
 
 #game-container {
   position: relative;
-  width: min(90vmin, 90vw);
-  height: min(90vmin, 90vh);
+  width: min(100vmin, 100vw);
+  height: min(100vmin, 100vw);
   
   /*need theese stop block icon from appearing */
   user-select: none;      /* prevent text selection */
@@ -14,8 +14,8 @@
 
 #arena-circle {
   position: absolute;
-  width: 70vmin;
-  height: 70vmin;
+  width: 80vmin;
+  height: 80vmin;
   background-image: url("../images/arena.png");
   background-repeat: no-repeat;       /* don’t tile */
   background-size: contain;           /* fit whole image inside circle */

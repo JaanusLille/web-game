@@ -72,7 +72,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     
     
     // Load arena + set running
-    loadArena("arena2");
+    // loadArena("arena2");
     setCurrentState("playing");
 
     

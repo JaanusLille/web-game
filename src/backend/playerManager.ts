@@ -174,10 +174,13 @@ export function update(delta: number) {
       const alivePlayers = ids.filter(id => !players[id].isOut);
       lastManStanding = alivePlayers.length === 1; 
       if (lastManStanding) {
+        /** Added timeout to make sure that when player isOut happens, sound is played
+         *  (needs some testing still) */
+        setTimeout(() => {
         const leaderboard = getLeaderboard();
         initializeClientGameoverModal(leaderboard);
         setCurrentState('gameover')
-        
+        }, 300);
       }
 
 
