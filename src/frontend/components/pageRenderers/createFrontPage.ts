@@ -17,7 +17,6 @@ export async function createFrontPage(): Promise<PageSetup> {
     const confirmButton = tempDiv.querySelector("#confirm-btn") as HTMLButtonElement;
     const cancelButton = tempDiv.querySelector("#cancel-btn") as HTMLButtonElement;
     const editButton = tempDiv?.querySelector("#edit-name-btn") as HTMLButtonElement;
-    const testButton = tempDiv.querySelector('.test-game-btn') as HTMLButtonElement;
     const singleplayerButton = tempDiv.querySelector('.singleplayer-lobby-btn') as HTMLButtonElement;
     const errorBox = tempDiv.querySelector("#error-modal") as HTMLDivElement;
     const closeButton = tempDiv.querySelector("#close-btn") as HTMLButtonElement;
@@ -72,11 +71,6 @@ export async function createFrontPage(): Promise<PageSetup> {
         nameInput.classList.remove("invalid-input");
         errorBox?.classList.add("hidden");
     }
-    
-    async function onTest() {
-        await renderPage('game', true);
-        console.log("Test button pressed, disabled for the time being")
-    }
 
     function onSinglePlayer() {
         renderPage('singleplayer-lobby', true);
@@ -127,7 +121,6 @@ export async function createFrontPage(): Promise<PageSetup> {
     confirmButton.addEventListener('click', onConfirm);
     cancelButton.addEventListener('click', onCancel)
     editButton.addEventListener('click', onEdit);
-    testButton.addEventListener('click', onTest )
     singleplayerButton.addEventListener('click', onSinglePlayer)
     multiplayerButton.addEventListener('click', onMultiPlayer);
     settingsButton.addEventListener('click', onSettings);
@@ -141,7 +134,6 @@ export async function createFrontPage(): Promise<PageSetup> {
         confirmButton.removeEventListener('click', onConfirm);
         cancelButton.removeEventListener('click', onCancel)
         editButton.removeEventListener('click', onEdit);
-        testButton.removeEventListener('click', onTest )
         singleplayerButton.removeEventListener('click', onSinglePlayer)
         multiplayerButton.removeEventListener('click', onMultiPlayer);
         settingsButton.removeEventListener('click', onSettings);

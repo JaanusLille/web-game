@@ -1,3 +1,35 @@
+
+#play-btn {
+    width: 150px;
+    height: 100px;
+    border-radius: 10%;
+
+    background: linear-gradient(145deg, #8a5716, #b17b2b, #5a3d08);
+    color: white;
+    font-size: 3rem;
+    border: none;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#play-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.3);
+}
+
+#play-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2),
+        inset 0 2px 4px rgba(255, 255, 255, 0.1);
+}
+
 /* 
 ///////////////////////////// FRONT-PAGE ///////////////////////////////////////////////////////////////////////////////////////
 */

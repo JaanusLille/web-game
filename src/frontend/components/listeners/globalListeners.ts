@@ -1,5 +1,6 @@
 import type { LeaderboardEntry } from "../../../backend/playerManager";
 import type { RoomEntity } from "../../../utils/roomEntity";
+import { playSong } from "../../client/game/utils/sound";
 import { socket } from "../../client/network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";
 import { playSound, SOUND_PATHS } from "../utils/menuSounds";
@@ -25,6 +26,7 @@ export function initGlobalListeners() {
         if (target.classList.contains('exit-btn')) {
             updateState({ currentRoom: null})
             renderPage('front-page');
+            playSong("src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
         }
     })
 
@@ -41,7 +43,7 @@ export function initGlobalListeners() {
         // Check if the clicked element or its parent is a button
         const button = target.closest('button');
 
-        if (button) {
+        if (button && button.id !== "test-sound-btn" && button.id !== "exit-btn" && button.id !== "start-btn") {
             playSound(SOUND_PATHS.menuClick);
         }
     }
