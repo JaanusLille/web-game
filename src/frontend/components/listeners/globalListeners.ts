@@ -30,6 +30,18 @@ export function initGlobalListeners() {
         }
     })
 
+
+    
+    app?.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        console.log("rematch!")
+        if (target.classList.contains('rematch-btn')) {
+            console.log(appState.currentRoom?.id)
+            socket.emit('restart-game-request', (appState.currentRoom?.id))
+        }
+    })
+    
+
     app?.addEventListener('input', (event) => {
         if (event.target instanceof HTMLInputElement && event.target.id === 'volume-slider') {
             const percentage = parseFloat(event.target.value);
@@ -134,6 +146,10 @@ export function initGlobalListeners() {
                 console.log("Pause game")
             }
         }
+    })
+
+    socket.on('restart-game', (roomId) => {
+        renderPage("multiplayer-lobby", true, roomId)
     })
 
     const coloursArray: string[] = ['red', 'blue', 'green', 'yellow'];
