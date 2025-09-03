@@ -24,6 +24,13 @@ export async function createFrontPage(): Promise<PageSetup> {
     const settingsButton = tempDiv.querySelector('.settings-btn') as HTMLButtonElement;
     const tutorialButton = tempDiv.querySelector('.tutorial-btn') as HTMLButtonElement;
 
+    if (appState.currentUsername !== '') {
+    // If a username exists, show the name and hide the input field
+        nameForm.style.display = 'none';
+        playerNameContainer.style.display = 'block';
+        playerNameElement.textContent = `You are playing as: ${appState.currentUsername}`;
+    }
+
     const unsubscribe = subscribe(state => {
             if (state.currentPage === 'front-page') {
             if (state.currentUsername) {
@@ -102,7 +109,9 @@ export async function createFrontPage(): Promise<PageSetup> {
 
     function validateAndSetUsername(name: string) {
         const trimmedName = name.trim();
-        if (trimmedName.length >= 3 && trimmedName.length <= 20) {
+        const usernameRegex = /^[a-zA-Z0-9_-]{3,20}$/;
+        const valid = usernameRegex.test(trimmedName);
+        if (valid) {
             updateState({currentUsername: trimmedName});
             nameInput.classList.remove("invalid-input");
             errorBox?.classList.add("hidden");
@@ -142,5 +151,4 @@ export async function createFrontPage(): Promise<PageSetup> {
 
     return { element: tempDiv, cleanup }
 }
-
 
