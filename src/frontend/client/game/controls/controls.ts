@@ -8,7 +8,7 @@ export function emitControlState(playerId: string, state: ControlState) {
   if (!socket.connected) return;
 
   const now = Date.now();
-const chargeDuration = state.isBursting
+  const chargeDuration = state.isBursting
   ? state.chargeDuration
   : state.isCharging
     ? Math.min(now - state.chargeStart, MAX_CHARGE)
@@ -46,7 +46,8 @@ export function setupControls(player: Player) {
 
   controlStates[player.id] = state;
   const emitter = startControlEmitter(player.id, state);
-  document.addEventListener("mousemove", (e) => {
+
+  const onMouseMove = (e: MouseEvent) => {
     const arena = document.getElementById("game-container");
     if (!arena) return;
     const rect = arena.getBoundingClientRect();
@@ -55,34 +56,31 @@ export function setupControls(player: Player) {
 
     state.mouseX = Math.max(0, Math.min(1, state.mouseX));
     state.mouseY = Math.max(0, Math.min(1, state.mouseY));
-  });
+  };
 
-  document.addEventListener("mousedown", (e) => {
+  const onMouseDown = (e: MouseEvent) => {
     if (e.button === 0) state.isMoving = true;
-  });
+  };
 
-  document.addEventListener("mouseup", (e) => {
+  const onMouseUp = (e: MouseEvent) => {
     if (e.button === 0) state.isMoving = false;
-  });
+  };
 
-  document.addEventListener("keydown", (e) => {
+  const onKeyDown = (e: KeyboardEvent) => {
     if (e.code === "Space" && !state.isCharging) {
       state.isCharging = true;
       state.chargeStart = Date.now();
       state.chargeDuration = 0;
     }
-  });
+  };
 
-  document.addEventListener("keyup", (e) =>{
+  const onKeyUp = (e: KeyboardEvent) => {
     if (e.code === "KeyP") {
       console.log("sending pause from", socket.id);
       /**TODO: and is game master check also */
       socket.emit("game-master-control", { action: "pause", by: socket.id })
     }
-  })
-
-
-  document.addEventListener("keyup", (e) => {
+  
     if (e.code === "Space" && state.isCharging) {
       // Capture duration, but clamp to MAX_CHARGE
       const duration = Math.min(Date.now() - state.chargeStart, MAX_CHARGE);
@@ -97,9 +95,25 @@ export function setupControls(player: Player) {
         state.chargeDuration = 0;
       }, 600);
     }
-  });
+    };
 
-  return state;
+        document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("mouseup", onMouseUp);
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keyup", onKeyUp);
+
+    // --- Return cleanup ---
+    return () => {
+      clearInterval(emitter);
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("mouseup", onMouseUp);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keyup", onKeyUp);
+      delete controlStates[player.id];
+  };
+
 }
 
 

@@ -69,7 +69,6 @@ export function getMatchDuration() {
   return matchDuration;
 }
 
-/**TODO: Move it elsewhere */
 export function getLeaderboard(): LeaderboardEntry[] {
   const ids = Object.keys(players);
 

@@ -35,7 +35,7 @@ export function initGlobalListeners() {
     app?.addEventListener('click', (event) => {
         const target = event.target as HTMLElement;
        
-        if (target.classList.contains('rematch-btn')) {
+        if (target.classList.contains('rematch-btn') || target.classList.contains('restart-btn')) {
             console.log(appState.currentRoom?.id)
             socket.emit('restart-game-request', (appState.currentRoom?.id))
         }

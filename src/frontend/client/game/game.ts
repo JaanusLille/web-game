@@ -5,6 +5,7 @@ import { playSong, stopSong } from "./utils/sound";
 import { socket } from "../network/socket";
 import { Player } from "./player-client";
 import { Structure } from "./structure-client";
+import { setupControls } from "./controls/controls";
 
 
 
@@ -46,6 +47,7 @@ export async function startGame() {
 
 // }
 let multiplayerInitialized = false;
+let controlCleanups: (() => void)[] = [];
 
 export async function initMultiplayerListeners() {
   console.log("initializing Multiplayer")
@@ -59,7 +61,10 @@ export async function initMultiplayerListeners() {
     const player = new Player(data.id, data.username, data.x, data.y, arena, data.index);
     player.setPosition(data.x, data.y);
     frontendPlayers[player.id] = player;
-    initPlayerControls(player);
+
+    const cleanupControls = setupControls(player);
+    controlCleanups.push(cleanupControls);
+
   });
 
   socket.on("existing-players", (players) => {
@@ -149,6 +154,9 @@ export function cleanupGame() {
   frontendPlayers = {};
   frontendStructures = {};
 
+  controlCleanups.forEach((fn) => fn());
+  controlCleanups = [];
+
   // Remove all socket listeners
   socket.off("current-player");
   socket.off("existing-players");
@@ -156,6 +164,7 @@ export function cleanupGame() {
   socket.off("player-left");
   socket.off("state-update");
 
+  
   // Reset arena + flag + song
   stopSong()
   arena = undefined as any;

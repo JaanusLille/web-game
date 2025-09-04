@@ -100,7 +100,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
   socket.on("game-master-control", ({ action }) => {
     if (!activeRoomId) return;
-
+    console.log(gameRooms.get(activeRoomId)?.status)
     switch (action) {
     case "pause":
       console.log("Host has paused the game")
@@ -130,10 +130,10 @@ socket.on("restart-game-request", (roomId) => {
     return;
   }
 
-  if (getCurrentState() !== "gameover") {
-    socket.emit("error", "Game is not in a restartable state");
-    return;
-  }
+  // if (getCurrentState() !== "gameover") {
+  //   socket.emit("error", "Game is not in a restartable state");
+  //   return;
+  // }
   room.status = "menu";
   io.to(roomId).emit("restart-game", roomId);
 });
