@@ -87,10 +87,8 @@ menuSockets(io, gameRooms, sessionCounter, socket);
         io.to(player.id).emit("current-player", {...p, index: idx,}
         );
       });
-      const initialLeaderboard = getLeaderboard();
-      const initialTime = getMatchTimeLeft();
-      io.to(roomId).emit("leaderboard-from-server", initialLeaderboard);
-      io.to(roomId).emit("timer-from-server", initialTime);
+      startServerTimer()
+
     }, 300);
 
     console.log(`Game started in room ${roomId}`);
@@ -116,8 +114,9 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     break;
 
     case "unpause":
-      console.log("Host has paused the game")
+      console.log("Host has resumed the game")
       if (getCurrentState() !== "gameover" || getCurrentState() !== "menu") {
+        // Server timer continuation here somewhere
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal();
       }
@@ -187,7 +186,7 @@ setInterval(() => {
   });
 }, 15);
 
-/////////////////////////////////////////// Scoreboard updates
+/////////////////////////////////////////// Scoreboard updates with a very wasteful loop
 setInterval(() => {
   if (!activeRoomId || getCurrentState() !== "playing") return;
 
@@ -195,8 +194,17 @@ setInterval(() => {
   io.to(activeRoomId).emit("leaderboard-from-server", currentLeaderboard);
 }, 1000);
 
-/////////////////////////////////////////////////////////////////////////////////////
 
+function startServerTimer() {
+  const initialLeaderboard = getLeaderboard();
+  const gameDurationInSeconds = 60;
+  const gameEndTime = Date.now() + gameDurationInSeconds * 1000;
+  if (activeRoomId) {
+    io.to(activeRoomId).emit("leaderboard-from-server", initialLeaderboard);
+    io.to(activeRoomId).emit("timer-from-server", gameEndTime);
+  }
+}
+/////////////////////////////////////////////////////////////////////////////////////
 export function initializeClientPauseModal() {
   if (!activeRoomId) return;{
     io.to(activeRoomId).emit('pause')

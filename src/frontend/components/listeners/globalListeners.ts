@@ -8,7 +8,11 @@ import { goBack } from "../utils/pageHistory";
 import { renderPage } from "../utils/renderPage";
 import { appState, updateState } from "./stateManager";
 
+let gameIntervalId: ReturnType<typeof setTimeout>;
+let timeRemaining: number = 0;
 export function initGlobalListeners() {
+
+
 
     const app = document.getElementById('app');
 
@@ -151,9 +155,9 @@ export function initGlobalListeners() {
         if (pauseModal){
             pauseModal.classList.toggle('hidden');
             if (pauseModal.classList.contains('hidden')) {
-                console.log("Resume game")
+                startTimer();
             } else {
-                console.log("Pause game")
+                pauseTimer();
             }
         }
     })
@@ -194,36 +198,20 @@ export function initGlobalListeners() {
         }
     })
 
-    let countdownInterval: ReturnType<typeof setTimeout>;
-    socket.on('timer-from-server', (totalSeconds: number) => {
-        if (countdownInterval) {
-            clearInterval(countdownInterval);
+    socket.on('timer-from-server', (gameEndTime: number) => {
+        if (gameIntervalId) {
+            clearInterval(gameIntervalId);
         }
-        const timerText = document.getElementById('timer-text');
-        countdownInterval = setInterval(() => {
-            if (totalSeconds >= 0) {
-                totalSeconds = Math.floor(totalSeconds);
-                const seconds = totalSeconds % 60;
-                const formattedTime = `${String(seconds).padStart(2, '0')}`;
-
-                if (timerText) {
-                    timerText.textContent = formattedTime;
-                }
-
-                totalSeconds--;
-            } else {
-                clearInterval(countdownInterval);
-            }
-        }, 1000);
+        timeRemaining = gameEndTime;
+        startTimer(); 
     })
-
 
     const coloursArray: string[] = ['red', 'blue', 'green', 'yellow'];
     let hostPlayerId: string = '';
 
     socket.on("gameover", (leaderboardData) => {
-        if (countdownInterval) {
-            clearInterval(countdownInterval);
+        if (gameIntervalId) {
+            clearInterval(gameIntervalId);
         }
         const timerText = document.getElementById('timer-text');
         if (timerText) {
@@ -323,5 +311,30 @@ function setRematchButtonVisibility(button:boolean) {
             rematchButton.style.display = "none";
         }
     }
+}
+
+function startTimer() {
+    gameIntervalId = setInterval(() => {
+        const now = Date.now();
+        const timeLeftMs = Math.max(0, timeRemaining - now);
+        const totalSeconds = Math.floor(timeLeftMs / 1000);
+
+        const seconds = totalSeconds % 60;
+        const formattedTime = `${String(seconds).padStart(2, '0')}`;
+
+        const timerText = document.getElementById('timer-text');
+        if (timerText) {
+            timerText.textContent = formattedTime;
+        }
+
+        if (totalSeconds <= 0) {
+            clearInterval(gameIntervalId);
+            // Handle game over logic here
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(gameIntervalId);
 }
 

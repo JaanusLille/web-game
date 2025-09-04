@@ -541,7 +541,6 @@ h1 {
     background-color: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(5px);
     z-index: 1000;
-    color: white;
 }
 
 .modal.hidden {
@@ -589,6 +588,7 @@ h1 {
 .exit-btn {
     display:flex;
     width: 100px;
+    justify-content: center;
     padding: 10px 15px;
     font-weight: bold;
     border: none;
@@ -610,12 +610,10 @@ h1 {
 
 .exit-btn {
     background-color: #f11111c5;
-    justify-content: center;
 }
 
 .exit-btn:hover {
-    background-color: #c43c3c;
-    transform: translateY(-2px);
+    background-color: #ec3434;
 }
 
 /* Pause modal */
@@ -626,32 +624,31 @@ h1 {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    align-items: center;
 }
 
 #pause-options button {
-    width: 150px;
+    width: 8vw;
+    height: 4vw;
     padding: 8px 12px;
     font-size: 14px;
+    font-weight: bold;
+    color: white;
     border: none;
     border-radius: 4px;
     cursor: pointer;
-    color: #fff;
-    transition: background-color 0.2s ease;
+    align-items:center;
 }
 
-#resume-btn {
-    background-color: #4caf4faf;
-    /* Green */
+.resume-btn {
+    background-color: #36ac3aaf;
 }
 
-#resume-btn:hover {
-    background-color: #45a049;
+.resume-btn:hover {
+    background-color: #2ae030af;
 }
 
 .restart-btn {
     background-color: #c09d3b;
-    /* Yellow */
 }
 
 .restart-btn:hover {
