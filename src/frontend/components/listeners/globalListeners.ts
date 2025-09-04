@@ -1,4 +1,5 @@
-import type { LeaderboardEntry, RoomEntity } from "../../../backend/types";
+import type { LeaderboardEntry } from "../../../backend/types";
+import type { RoomEntity } from "../../../backend/types";
 import { playSong } from "../../client/game/utils/sound";
 import { socket } from "../../client/network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";
@@ -160,65 +161,102 @@ export function initGlobalListeners() {
     socket.on('restart-game', (roomId) => {
         renderPage("multiplayer-lobby", true, roomId)
     })
-
+    
     const coloursArray: string[] = ['red', 'blue', 'green', 'yellow'];
+    let hostPlayerId: string = '';
     socket.on("gameover", (leaderboardData) => {
         console.log("gameover ",leaderboardData)
-        const winscreenModal = document.getElementById('winscreen-modal') as HTMLDivElement;
-        const finishList = document.getElementById('finish-list');
-        if (winscreenModal){
-            winscreenModal.classList.toggle('hidden');
-            const currentPlayer = leaderboardData.find((player: LeaderboardEntry ) => player.id === socket.id);
-            if (!winscreenModal.classList.contains('hidden')) {
-                
-                const finishText = document.createElement('h2') as HTMLDivElement;
-                finishText.textContent = "Game over!"
-
-                const resultText = document.createElement('h2') as HTMLDivElement;
-                if(leaderboardData[0].id === currentPlayer.id) {
-                    resultText.textContent = "You are the winner!"
-                } else {
-                    const position = leaderboardData.indexOf(currentPlayer);
-                    switch (position) {
-                        case 0: 
-                            resultText.textContent = `You finished 1-st`
-                            break;
-                        case 1:
-                            resultText.textContent = `You finished 2-nd`
-                            break;
-                        case 2:
-                            resultText.textContent = `You finished 3-rd`
-                            break;
-                        case 3:
-                            resultText.textContent = `You finished 4-th`
-                            break;
-                    }
-                }
-
-                const pointsText = document.createElement('h3') as HTMLDivElement;
-                pointsText.textContent = `You got ${currentPlayer.score} points`;
-                
-
-                const allPlayers = document.createElement('ul');
-                leaderboardData.forEach((player: LeaderboardEntry) => {
-                    const aPlayer = document.createElement('li');
-                    if (player.id === socket.id) {
-                        aPlayer.textContent = `You : ${player.score} points`
-                    } else {
-                        aPlayer.textContent = `${player.username}: ${player.score} points`
-                    }
-                    const playerColourBox = document.createElement("span");
-                    playerColourBox.classList.add("player-colour-box");
-                    playerColourBox.style.background = coloursArray[player.index];
-                    aPlayer.appendChild(playerColourBox);
-                    allPlayers.appendChild(aPlayer);
-                });
-                
-                finishList?.appendChild(resultText);
-                finishList?.appendChild(pointsText);
-                finishList?.appendChild(allPlayers);
-            }
-        }
-    })
-    ////////////////////////////////////
+        renderWinScreen(leaderboardData, coloursArray, hostPlayerId)
+    });
 }
+
+function renderWinScreen(leaderboardData: LeaderboardEntry[], coloursArray: string[], hostPlayerId: string) {
+    const winscreenModal = document.getElementById('winscreen-modal') as HTMLDivElement;
+    const finishList = document.getElementById('finish-list');
+    if (winscreenModal){
+
+        if (finishList) {
+            finishList.innerHTML = '';
+        }
+
+        winscreenModal.classList.remove('hidden');
+
+        const currentPlayer = leaderboardData.find((player: LeaderboardEntry ) => player.id === socket.id);
+
+        if (!winscreenModal.classList.contains('hidden') && currentPlayer && finishList) {
+
+            const finishText = document.createElement('h2') as HTMLDivElement;
+            finishText.textContent = "Game over!"
+
+            const resultText = document.createElement('h2') as HTMLDivElement;
+            if(leaderboardData[0].id === currentPlayer.id ) {
+                resultText.textContent = "You are the winner!"
+            } else {
+                const position = leaderboardData.indexOf(currentPlayer);
+                switch (position) {
+                    case 0:
+                        resultText.textContent = `You finished 1-st`
+                        break;
+                    case 1:
+                        resultText.textContent = `You finished 2-nd`
+                        break;
+                    case 2:
+                        resultText.textContent = `You finished 3-rd`
+                        break;
+                    case 3:
+                        resultText.textContent = `You finished 4-th`
+                        break;
+                }
+            }
+            const pointsText = document.createElement('h3') as HTMLDivElement;
+            pointsText.textContent = `You got ${currentPlayer.score} points`;
+            
+            const allPlayers = document.createElement('ul');
+            leaderboardData.forEach((player: LeaderboardEntry) => {
+                const aPlayer = document.createElement('li');
+                if (player.id === socket.id) {
+                    aPlayer.textContent = `You : ${player.score} points`
+                } else {
+                    aPlayer.textContent = `${player.username}: ${player.score} points`
+                }
+                const playerColourBox = document.createElement("span");
+                playerColourBox.classList.add("player-colour-box");
+                playerColourBox.style.background = coloursArray[player.index];
+                aPlayer.appendChild(playerColourBox);
+                allPlayers.appendChild(aPlayer);
+
+                if (player.index === 0) {
+                    hostPlayerId = player.id;
+                }
+            });
+            
+            finishList.appendChild(resultText);
+            finishList.appendChild(pointsText);
+            finishList.appendChild(allPlayers);
+            setTimeout(() => {
+                console.log("Host ID before checking rematch button " + hostPlayerId)
+                if (hostPlayerId === socket.id) {
+                    setRematchButtonVisibility(true);
+                    console.log("Added visible to rematchButton")
+                } else {
+                    setRematchButtonVisibility(false);
+                    console.log("Removed visibility from rematchButton")
+                }
+            }, 100)
+        }
+    }
+}
+
+function setRematchButtonVisibility(button:boolean) {
+    const winscreenModal = document.getElementById('winscreen-modal');
+    const rematchButton = winscreenModal?.querySelector(".rematch-btn") as HTMLDivElement;
+
+    if (rematchButton) {
+        if (button == true) {
+            rematchButton.style.display = "block";
+        } else {
+            rematchButton.style.display = "none";
+        }
+    }
+}
+

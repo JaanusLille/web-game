@@ -16,16 +16,25 @@ export async function createSessionBrowser(): Promise<PageSetup> {
     const unsubscribe = subscribe(state => {
         // This callback is triggered on every state update.
         // The component checks if the update is relevant to it.
+    
+        if (state.currentRoom && state.currentRoom.players.some((p: { id: string | undefined; }) => p.id === socket.id)) {
+            renderPage("multiplayer-lobby", true, state.currentRoom.id)
+        }
+
         if (state.currentPage === 'session-browser' && state.gameRooms) {
             if (sessionList) {
                 sessionList.innerHTML = '';
             }
+        }
 
+        let validSessions: number = 0;
         //gameRooms.values() gives the values of each key inside  the map
         for (const room of state.gameRooms.values()) {
-            const sessionCard = document.createElement('div')
-            sessionCard.id = room.id
-            sessionCard.classList.add("session");
+            if (room.status === "menu") {
+                validSessions++;
+                const sessionCard = document.createElement('div')
+                sessionCard.id = room.id
+                sessionCard.classList.add("session");
 
                 const sessionName = document.createElement('div');
                 sessionName.textContent = room.roomName
@@ -49,24 +58,22 @@ export async function createSessionBrowser(): Promise<PageSetup> {
                     joinButton.disabled = false;
                 }
 
-            sessionCard.appendChild(sessionName);
-            sessionCard.appendChild(playerAmount);
-            sessionCard.appendChild(roomStatus);
-            sessionCard.appendChild(joinButton);
+                sessionCard.appendChild(sessionName);
+                sessionCard.appendChild(playerAmount);
+                sessionCard.appendChild(roomStatus);
+                sessionCard.appendChild(joinButton);
 
-            sessionList?.appendChild(sessionCard);
-            }
+                sessionList?.appendChild(sessionCard);
+                }
         }
-        if (state.gameRooms.size === 0) {
+        if (validSessions === 0) {
             const notification = document.createElement("h1");
             notification.textContent = `No sessions available yet`
             sessionList.appendChild(notification);
         }
-    
-        if (state.currentRoom && state.currentRoom.players.some(p => p.id === socket.id)) {
-            renderPage("multiplayer-lobby", true, state.currentRoom.id)
-        }
     });
+    
+    
 
     const onJoinButtonClick = (event: MouseEvent) => {
             const target = event.target as HTMLElement;

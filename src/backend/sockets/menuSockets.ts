@@ -12,7 +12,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const currentRoom = gameRooms.get(roomId);
             let success:boolean;
             if (currentRoom) {
-                if (!roomId || enteredName.length < 3 || enteredName.length >= 20 || isNameTaken(currentRoom, enteredName) ) {
+                if (!roomId || enteredName.length < 3 || enteredName.length > 20 || isNameTaken(currentRoom, enteredName) ) {
                     success = false;
                     socket.emit("name-validation-and-join-response", { success });
                 } else {

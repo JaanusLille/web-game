@@ -67,14 +67,14 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
     resetPlayers();
     resetStructures();
-    resetMatchTimer(60)     
+    resetMatchTimer(60)
     lastTime = Date.now();
     
     
     // TODO: arena name will come from room
     loadArena("arena2");
     setCurrentState("playing");
-
+    room.status = "playing";
     
     io.to(roomId).emit("start-game");
 
@@ -122,6 +122,14 @@ socket.on("restart-game-request", (roomId) => {
     return;
   }
 
+<<<<<<< HEAD
+=======
+  if (getCurrentState() !== "gameover") {
+    socket.emit("error", "Game is not in a restartable state");
+    return;
+  }
+  room.status = "menu";
+>>>>>>> 9b79b4ea519e6c593678e60794864a0220b15bb7
   io.to(roomId).emit("restart-game", roomId);
 });
 

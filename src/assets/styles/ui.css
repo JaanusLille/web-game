@@ -66,18 +66,26 @@ label {
     font-size: 1.5em;
 }
 
-#yes-button {
+#leave-yes-button, #leave-no-button {
+    height: 35px;
+    width: 50px;
+    border-radius: 5px;
+}
+
+#leave-yes-button {
     background-color: #e74c3c;
     color: white;
 }
 
-#no-button {
+#leave-no-button {
     background-color: #6e6e6e;
     color: white;
 }
 
 #close-btn {
     background-color: #6e6e6e;
+    height: 25px;
+    width: 25px;
     border: none;
     color: #c7c7c7;
     font-size: 16px;
@@ -85,7 +93,7 @@ label {
     line-height: 1;
     padding: 4px 4px;
     margin: 0;
-    border-radius: 4px;
+    border-radius: 6px;
 }
 
 #close-btn:hover {
@@ -515,6 +523,7 @@ h1 {
 
 .rematch-btn,
 .exit-btn {
+    display:flex;
     width: 100px;
     padding: 10px 15px;
     font-weight: bold;
@@ -526,6 +535,7 @@ h1 {
 }
 
 .rematch-btn {
+    display: none;
     background-color: #4957f5b4;
 }
 
