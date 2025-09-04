@@ -1,6 +1,6 @@
 import { io, Socket } from "socket.io-client";
 
-const URL = "https://ca007e6198cb.ngrok-free.app";
+const URL = "http://localhost:3000";
 // BACKEND SERVER URL
 export const socket: Socket = io(URL, {
   autoConnect: false, 

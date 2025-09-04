@@ -145,8 +145,8 @@ export async function initMultiplayerListeners() {
 
 export function cleanupGame() {
   // Destroy players & structures
-  Object.values(frontendPlayers).forEach((p) => p.destroy?.());
-  Object.values(frontendStructures).forEach((s) => s.destroy?.());
+  Object.values(frontendPlayers).forEach((player) => player.destroy?.());
+  Object.values(frontendStructures).forEach((structure) => structure.destroy?.());
   frontendPlayers = {};
   frontendStructures = {};
 
