@@ -108,7 +108,15 @@ menuSockets(io, gameRooms, sessionCounter, socket);
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal();
       }
-      break;
+    break;
+
+    case "unpause":
+      console.log("Host has paused the game")
+      if (getCurrentState() !== "gameover" || getCurrentState() !== "menu") {
+        setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
+        initializeClientPauseModal();
+      }
+    break
     }
   });
 
@@ -122,14 +130,11 @@ socket.on("restart-game-request", (roomId) => {
     return;
   }
 
-<<<<<<< HEAD
-=======
   if (getCurrentState() !== "gameover") {
     socket.emit("error", "Game is not in a restartable state");
     return;
   }
   room.status = "menu";
->>>>>>> 9b79b4ea519e6c593678e60794864a0220b15bb7
   io.to(roomId).emit("restart-game", roomId);
 });
 
