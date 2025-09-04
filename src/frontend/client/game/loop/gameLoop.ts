@@ -2,7 +2,7 @@ import { getCurrentState } from "../state/gameState";
 import { frontendPlayers } from "../game";
 
 
-import { updatePlayerControls } from "../controls";
+
 
 let lastTimeStamp = performance.now();
 
@@ -10,16 +10,13 @@ function gameLoop(timestamp: number) {
     const delta = (timestamp - lastTimeStamp) / 1000;
     lastTimeStamp = timestamp;
 
-    updatePlayerControls();
+
     updateCollisions();
 
     if (getCurrentState() === "playing") {
         requestAnimationFrame(gameLoop);
     }
     
-    window.addEventListener("resize", () => {
-        Object.values(frontendPlayers).forEach(p => p.onResize());
-    });
 }
 
 function updateCollisions() {
@@ -35,6 +32,10 @@ function updateCollisions() {
         }
     }
 }
+
+    window.addEventListener("resize", () => {
+        Object.values(frontendPlayers).forEach(p => p.onResize());
+    });
 
 
 

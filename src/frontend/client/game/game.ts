@@ -1,4 +1,4 @@
-import { initPlayerControls } from "./controls";
+
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
 import { playSong, stopSong } from "./utils/sound";
