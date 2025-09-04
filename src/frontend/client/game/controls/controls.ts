@@ -1,7 +1,8 @@
 import type { Player } from "../player-client";
 import { socket } from "../../network/socket";
 
-const MAX_CHARGE = 2000; // ms
+const MAX_CHARGE = 500; /**Should remove this constant from client */ 
+
 export const controlStates: Record<string, ControlState> = {};
 //------------------------------------------------------------------------------
 export function emitControlState(playerId: string, state: ControlState) {
