@@ -55,7 +55,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
       console.log("Starting failed - invalid player count (less than 2 or more than 4")
       return
     }
-
+    activeRoomId = null /**Temp fix,  */
     if (activeRoomId) {
       console.log("A game is already running.", activeRoomId);
       return;
@@ -99,11 +99,11 @@ menuSockets(io, gameRooms, sessionCounter, socket);
   });
 
   socket.on("game-master-control", ({ action }) => {
-    activeRoomId = null
     if (!activeRoomId) return;
 
     switch (action) {
     case "pause":
+      console.log("Host has paused the game")
       if (getCurrentState() !== "gameover" || getCurrentState() !== "menu") {
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal();
@@ -119,11 +119,6 @@ socket.on("restart-game-request", (roomId) => {
   
   if (socket.id !== room.hostId) {
     socket.emit("error", "Only host can restart the game");
-    return;
-  }
-
-  if (getCurrentState() !== "gameover") {
-    socket.emit("error", "Game is not in a restartable state");
     return;
   }
 
