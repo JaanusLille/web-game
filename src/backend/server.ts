@@ -7,8 +7,8 @@ import { getStructuresNetData, resetStructures, updateStructures } from "./struc
 import { loadArena } from "./arenaStorage.ts/arenaLoader";
 import { getCurrentState, resetMatchTimer, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
-import type { RoomEntity } from "../utils/roomEntity";
-import type { LeaderboardEntry } from "./playerManager";
+import type { LeaderboardEntry, RoomEntity } from "./types";
+
 
 /////////////////////////////////////////////////////////////////////////////////////
 // ONE ROOM ONLY
@@ -67,18 +67,18 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
     resetPlayers();
     resetStructures();
-    resetMatchTimer(60)     // <<< important
-    lastTime = Date.now();    // <<< avoid a giant delta on the first tick
+    resetMatchTimer(60)     
+    lastTime = Date.now();
     
     
-    // Load arena + set running
+    // TODO: arena name will come from room
     loadArena("arena2");
     setCurrentState("playing");
 
     
     io.to(roomId).emit("start-game");
 
-    // Add lobby players into game
+    /**TODO : Find better solution for making sure that playes don't miss that emit */
     setTimeout(() => {
       room.players.forEach((player, idx) => {
         if (!players[player.id]) addPlayer(player.id, player.name);
@@ -104,7 +104,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
     switch (action) {
     case "pause":
-      if (getCurrentState() !== "gameover" && getCurrentState() !== "menu") {
+      if (getCurrentState() !== "gameover" || getCurrentState() !== "menu") {
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal();
       }

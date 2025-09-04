@@ -1,5 +1,4 @@
-import type { LeaderboardEntry } from "../../../backend/playerManager";
-import type { RoomEntity } from "../../../utils/roomEntity";
+import type { LeaderboardEntry, RoomEntity } from "../../../backend/types";
 import { playSong } from "../../client/game/utils/sound";
 import { socket } from "../../client/network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";

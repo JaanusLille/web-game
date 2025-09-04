@@ -1,6 +1,6 @@
 import { PlayerEntity } from "../utils/playerEntity";
 import { getPlayerStructureCollision } from "./structureManager";
-import { getMatchTimeLeft, getMatchDuration, updateMatchTimer, getCurrentState, setCurrentState } from "./gameManager"; 
+import { getMatchTimeLeft, getMatchDuration, updateMatchTimer, getCurrentState, setCurrentState, getLeaderboard } from "./gameManager"; 
 import { initializeClientGameoverModal } from "./server";
 
 export const players: Record<string, PlayerEntity> = {};
@@ -185,32 +185,4 @@ export function update(delta: number) {
 
 
   }  
-}
-/**TODO: Move it elsewhere */
-export function getLeaderboard(): LeaderboardEntry[] {
-  const ids = Object.keys(players);
-
-  const leaderboard: LeaderboardEntry[] = ids
-    .map(id => {
-      const player = players[id];
-      return {
-        id: player.id,
-        username: player.username,
-        score: player.score,
-        isOut: player.isOut,
-        index: (player as any).index 
-      };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  return leaderboard;
-}
-
-/**TODO: Move it elsewhere */
-export interface LeaderboardEntry {
-  id: string;
-  username: string;
-  score: number;
-  isOut: boolean;
-  index: number;
 }

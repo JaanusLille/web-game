@@ -1,5 +1,7 @@
-import { getLeaderboard } from "./playerManager";
+
 import { initializeClientGameoverModal } from "./server";
+import { players } from "./playerManager";
+import type { LeaderboardEntry } from "./types";
 
 export type GameState = "menu" | "playing" | "paused" | "gameover" | "restarting";
 
@@ -66,3 +68,24 @@ export function getMatchTimeLeft() {
 export function getMatchDuration() {
   return matchDuration;
 }
+
+/**TODO: Move it elsewhere */
+export function getLeaderboard(): LeaderboardEntry[] {
+  const ids = Object.keys(players);
+
+  const leaderboard: LeaderboardEntry[] = ids
+    .map(id => {
+      const player = players[id];
+      return {
+        id: player.id,
+        username: player.username,
+        score: player.score,
+        isOut: player.isOut,
+        index: (player as any).index 
+      };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  return leaderboard;
+}
+
