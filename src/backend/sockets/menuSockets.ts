@@ -1,5 +1,5 @@
 import { Server, Socket } from "socket.io"
-import type { RoomEntity } from "../../utils/roomEntity";
+import type { RoomEntity } from "../types";
 import { type PlayerNetData } from "../../utils/playerEntity";
 import type { GameState } from "../../frontend/client/game/state/gameState";
 import { isNameTaken } from "../../frontend/components/utils/isNameTaken";
@@ -12,7 +12,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const currentRoom = gameRooms.get(roomId);
             let success:boolean;
             if (currentRoom) {
-                if (!roomId || enteredName.length < 3 || enteredName.length >= 20 || isNameTaken(currentRoom, enteredName) ) {
+                if (!roomId || enteredName.length < 3 || enteredName.length > 20 || isNameTaken(currentRoom, enteredName) ) {
                     success = false;
                     socket.emit("name-validation-and-join-response", { success });
                 } else {

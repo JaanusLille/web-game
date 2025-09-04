@@ -28,14 +28,14 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
 
     const confirmModal = tempDiv.querySelector("#confirmation-modal") as HTMLDivElement;
-    const yesButton = tempDiv.querySelector("#yes-button") as HTMLButtonElement;
+    const yesButton = tempDiv.querySelector("#leave-yes-button") as HTMLButtonElement;
     const onYesButtonClicked = () => {
         socket.emit("room-delete-request", roomId)
         confirmModal.classList.add('hidden');
     }
 
 
-    const noButton = tempDiv.querySelector("#no-button") as HTMLButtonElement;
+    const noButton = tempDiv.querySelector("#leave-no-button") as HTMLButtonElement;
     const onNoButtonClicked = () => {
        confirmModal.classList.add('hidden');
     }
@@ -127,6 +127,19 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
             playerCard.id = player.id;
                 const playerName = document.createElement("div")
                 playerName.textContent = player.name;
+                if (player.id === socket.id) {
+                    playerName.textContent = playerName.textContent + " - You"
+                } else if (player.id === room.hostId) {
+                    playerName.textContent = playerName.textContent + " - Host"
+                }
+                playerCard.appendChild(playerName);
+                
+                const playerColourBox = document.createElement("span");
+                playerColourBox.classList.add("player-colour-box");
+                playerColourBox.style.background = playerColours[playerCount];
+                playerCount++;
+                playerCard.appendChild(playerColourBox);
+
                 if(isHost) {
                     if (player.id !== socket.id) {
                         const removePlayer = document.createElement("button");
@@ -135,20 +148,9 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
                         playerCard.appendChild(removePlayer);
                     }
                 }
-                if (player.id === socket.id) {
-                    playerName.textContent = playerName.textContent + " - You"
-                } else if (player.id === room.hostId) {
-                    playerName.textContent = playerName.textContent + " - Host"
-                }
-                
-                
-                const playerColourBox = document.createElement("span");
-                playerColourBox.classList.add("player-colour-box");
-                playerColourBox.style.background = playerColours[playerCount];
-                playerCount++;
 
-                playerCard.appendChild(playerName);
-                playerCard.appendChild(playerColourBox);
+
+
             playerList.appendChild(playerCard);
         })
 }

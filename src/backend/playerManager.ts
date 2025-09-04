@@ -184,5 +184,5 @@ export function update(delta: number) {
       }
 
 
-  }  
+  }
 }
