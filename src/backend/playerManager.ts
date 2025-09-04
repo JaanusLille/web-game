@@ -146,7 +146,7 @@ export function update(delta: number) {
             }
         }
       }
-      /**Elimination check and scoring based on match timer */
+      /**4. Elimination check and scoring based on match timer */
       for (const id of ids) {
         const player = players[id];
         
@@ -170,17 +170,22 @@ export function update(delta: number) {
           }
         }
       }
-      
+      /**Endgame conditions and checks */
       const alivePlayers = ids.filter(id => !players[id].isOut);
       lastManStanding = alivePlayers.length === 1; 
       if (lastManStanding) {
+
+        alivePlayers.forEach(id => {
+          players[id].score += 100;
+          console.log(`${players[id].username} survives and earns 100 points!`);
+        });
         /** Added timeout to make sure that when player isOut happens, sound is played
          *  (needs some testing still) */
         setTimeout(() => {
         const leaderboard = getLeaderboard();
         initializeClientGameoverModal(leaderboard);
         setCurrentState('gameover')
-        }, 300);
+        }, 1);
       }
 
 

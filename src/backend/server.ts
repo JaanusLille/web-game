@@ -55,7 +55,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
       console.log("Starting failed - invalid player count (less than 2 or more than 4")
       return
     }
-
+    activeRoomId = null /**Temp fix,  */
     if (activeRoomId) {
       console.log("A game is already running.", activeRoomId);
       return;
@@ -104,16 +104,24 @@ menuSockets(io, gameRooms, sessionCounter, socket);
   });
 
   socket.on("game-master-control", ({ action }) => {
-    activeRoomId = null
     if (!activeRoomId) return;
-
+    console.log(gameRooms.get(activeRoomId)?.status)
     switch (action) {
     case "pause":
+      console.log("Host has paused the game")
       if (getCurrentState() !== "gameover" || getCurrentState() !== "menu") {
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal();
       }
-      break;
+    break;
+
+    case "unpause":
+      console.log("Host has paused the game")
+      if (getCurrentState() !== "gameover" || getCurrentState() !== "menu") {
+        setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
+        initializeClientPauseModal();
+      }
+    break
     }
   });
 
@@ -127,10 +135,10 @@ socket.on("restart-game-request", (roomId) => {
     return;
   }
 
-  if (getCurrentState() !== "gameover") {
-    socket.emit("error", "Game is not in a restartable state");
-    return;
-  }
+  // if (getCurrentState() !== "gameover") {
+  //   socket.emit("error", "Game is not in a restartable state");
+  //   return;
+  // }
   room.status = "menu";
   io.to(roomId).emit("restart-game", roomId);
 });

@@ -1,11 +1,12 @@
-import { initPlayerControls } from "./controls";
+
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
 import { playSong, stopSong } from "./utils/sound";
-import { connectSocket, socket } from "../network/socket";
+import { socket } from "../network/socket";
 import { Player } from "./player-client";
 import { Structure } from "./structure-client";
-import { appState } from "../../../utils/appState";
+import { setupControls } from "./controls/controls";
+
 
 
 export let frontendPlayers: Record<string, Player> = {};
@@ -13,7 +14,7 @@ export let frontendStructures: Record<string, Structure> = {};
 
 let arena: HTMLDivElement;
 
-const startingPositions = [
+const startingPositions = [ // Unused atm
     { x: 0.25, y: 0.25 }, // Top-left
     { x: 0.25, y: 0.75 }, // Bottom-left
     { x: 0.75, y: 0.25 }, // Top-right
@@ -46,6 +47,7 @@ export async function startGame() {
 
 // }
 let multiplayerInitialized = false;
+let controlCleanups: (() => void)[] = [];
 
 export async function initMultiplayerListeners() {
   console.log("initializing Multiplayer")
@@ -59,7 +61,10 @@ export async function initMultiplayerListeners() {
     const player = new Player(data.id, data.username, data.x, data.y, arena, data.index);
     player.setPosition(data.x, data.y);
     frontendPlayers[player.id] = player;
-    initPlayerControls(player);
+
+    const cleanupControls = setupControls(player);
+    controlCleanups.push(cleanupControls);
+
   });
 
   socket.on("existing-players", (players) => {
@@ -144,11 +149,13 @@ export async function initMultiplayerListeners() {
 
 
 export function cleanupGame() {
-  // Destroy players & structures
   Object.values(frontendPlayers).forEach((player) => player.destroy?.());
   Object.values(frontendStructures).forEach((structure) => structure.destroy?.());
   frontendPlayers = {};
   frontendStructures = {};
+
+  controlCleanups.forEach((fn) => fn());
+  controlCleanups = [];
 
   // Remove all socket listeners
   socket.off("current-player");
@@ -157,6 +164,7 @@ export function cleanupGame() {
   socket.off("player-left");
   socket.off("state-update");
 
+  
   // Reset arena + flag + song
   stopSong()
   arena = undefined as any;

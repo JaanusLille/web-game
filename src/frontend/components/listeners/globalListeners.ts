@@ -34,9 +34,20 @@ export function initGlobalListeners() {
     
     app?.addEventListener('click', (event) => {
         const target = event.target as HTMLElement;
+       
         if (target.classList.contains('rematch-btn') || target.classList.contains('restart-btn')) {
             console.log(appState.currentRoom?.id)
             socket.emit('restart-game-request', (appState.currentRoom?.id))
+        }
+    })
+
+    app?.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        
+        if (target.classList.contains('resume-btn')) {
+            console.log("resume here!")
+            console.log(appState.currentRoom?.id)
+            socket.emit("game-master-control", { action: "unpause", by: socket.id })
         }
     })
     

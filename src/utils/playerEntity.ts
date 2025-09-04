@@ -66,10 +66,10 @@ applyImpulse(angleRad: number, strength: number) {
 }
 
   startBurst(angleRad: number, chargeDurationMs: number) {
-    const maxChargeTime = 2000;  
+    const maxChargeTime = 500;  
     const chargeRatio = Math.min(chargeDurationMs / maxChargeTime, 1);
-    const minStrength = 0.2;
-    const maxStrength = 1;
+    const minStrength = 0.1;
+    const maxStrength = 0.7;
     const curve = 2; 
     const chargeScaled = Math.pow(chargeRatio, curve);
     const strength = minStrength + chargeScaled * (maxStrength - minStrength);
