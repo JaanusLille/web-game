@@ -150,14 +150,22 @@ export function initGlobalListeners() {
         renderPage("game", false);
     })
 
-    socket.on("pause", () => {
+    socket.on("pause", (data?: { timeLeft: number }) => {
         const pauseModal = document.getElementById('pause-modal');
         if (pauseModal){
             pauseModal.classList.toggle('hidden');
+  
             if (pauseModal.classList.contains('hidden')) {
+                /**resume timer */
+                if (data?.timeLeft !== undefined) {
+                    timeRemaining = Date.now() + data.timeLeft * 1000;
+                }
                 startTimer();
             } else {
                 pauseTimer();
+                if (data?.timeLeft !== undefined) {
+                    timeRemaining = Date.now() + data.timeLeft * 1000;
+                }
             }
         }
     })
@@ -314,24 +322,24 @@ function setRematchButtonVisibility(button:boolean) {
 }
 
 function startTimer() {
-    gameIntervalId = setInterval(() => {
-        const now = Date.now();
-        const timeLeftMs = Math.max(0, timeRemaining - now);
-        const totalSeconds = Math.floor(timeLeftMs / 1000);
-
-        const seconds = totalSeconds % 60;
-        const formattedTime = `${String(seconds).padStart(2, '0')}`;
-
-        const timerText = document.getElementById('timer-text');
-        if (timerText) {
-            timerText.textContent = formattedTime;
-        }
-
-        if (totalSeconds <= 0) {
-            clearInterval(gameIntervalId);
-            // Handle game over logic here
-        }
-    }, 1000);
+    updateTimerDisplay(); 
+    gameIntervalId = setInterval(updateTimerDisplay, 1000);
+}
+/**Separtaded from startTimer to update timer instantly, without being late 1 sec because of waiting */
+function updateTimerDisplay() {
+    const now = Date.now();
+    const timeLeftMs = Math.max(0, timeRemaining - now);
+    const totalSeconds = Math.floor(timeLeftMs / 1000);
+    const seconds = totalSeconds % 60;
+    const formattedTime = `${String(seconds).padStart(2, '0')}`;
+    const timerText = document.getElementById('timer-text');
+    
+    if (timerText) {
+        timerText.textContent = formattedTime;
+    }
+    if (totalSeconds <= 0) {
+        clearInterval(gameIntervalId);
+    }
 }
 
 function pauseTimer() {

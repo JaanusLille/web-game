@@ -17,22 +17,27 @@ export function getCurrentState(): GameState {
 }
 
 export function setCurrentState(state: GameState): void {
-  currentState = state;
+  if (state === currentState) return;
 
-  if (state === "playing") {
+  if (state === "playing" && currentState === "paused") {
+    // Resume: reset lastUpdate so time doesn't "jump"
     lastUpdate = Date.now();
   }
-  if (state === "gameover") {
 
-  }
-
-  if (state === "paused") {
+  if (state === "paused" && currentState === "playing") {
+    // Pausing: freeze time, nothing special needed here
     lastUpdate = Date.now();
   }
 
   if (state === "restarting") {
     resetMatchTimer();
   }
+
+  if (state === "playing") {
+    lastUpdate = Date.now();
+  }
+
+  currentState = state;
 }
 
 
