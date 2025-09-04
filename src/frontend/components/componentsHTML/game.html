@@ -1,4 +1,13 @@
 <div id="game-container">
+
+    <div id="scoreboard">
+        <div id="scoreboard-header"> Scoreboard:</div>
+        <div id="scoreboard-players"></div>
+    </div>
+    <div id="timer">
+        <div id="timer-header"> Timer: </div>
+        <h1 id="timer-text"></h1>
+    </div>
     <div class="quadrant top-left"></div>
     <div class="quadrant top-right"></div>
     <div class="quadrant bottom-left"></div>
@@ -6,14 +15,11 @@
 
     <div id="arena-circle"></div>
 
-    <div id="scoreboard"></div>
-    <div id="timer"></div>
-
     <div id="pause-modal" class="modal hidden">
         <h2>Game Paused</h2>
         <ul id="pause-options">
             <li><button id="resume-btn">Resume Game</button></li>
-            <li><button class="rematch-btn" id="restart-btn">Restart Game</button></li>
+            <li><button class="restart-btn" id="restart-btn">Restart Game</button></li>
             <li><button class="exit-btn">Quit Game</button></li>
         </ul>
     </div>

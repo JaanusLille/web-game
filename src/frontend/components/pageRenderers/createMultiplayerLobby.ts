@@ -61,10 +61,10 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
         const target = event.target as HTMLElement;
         if (target.classList.contains('remove-player-btn') && appState.currentUsername) {
             console.log("Remove player clicked")
-            const playerId = target.parentElement?.id;
-            if (playerId) {
+            const playerListing = target.closest('.lobby-player')
+            if (playerListing) {
                 console.log("PlayerId to remove is found and valid")
-                socket.emit("remove-player-request", appState.currentRoom?.id, playerId);
+                socket.emit("remove-player-request", appState.currentRoom?.id, playerListing.id);
             } else {
                 console.log("No playerID found to remove")
             }
@@ -123,34 +123,41 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
         room?.players.forEach(player => {
 
             const playerCard = document.createElement("div")
-            playerCard.classList.add("player")
+            playerCard.classList.add("lobby-player")
             playerCard.id = player.id;
+
                 const playerName = document.createElement("div")
+                playerName.classList.add("lobby-player-name")
                 playerName.textContent = player.name;
                 if (player.id === socket.id) {
                     playerName.textContent = playerName.textContent + " - You"
                 } else if (player.id === room.hostId) {
                     playerName.textContent = playerName.textContent + " - Host"
                 }
-                playerCard.appendChild(playerName);
-                
-                const playerColourBox = document.createElement("span");
-                playerColourBox.classList.add("player-colour-box");
-                playerColourBox.style.background = playerColours[playerCount];
-                playerCount++;
-                playerCard.appendChild(playerColourBox);
+
+                const playerControls = document.createElement("div");
+                playerControls.classList.add("lobby-player-controls");
+
+                    const playerColourBox = document.createElement("span");
+                    playerColourBox.classList.add("lobby-player-colour-box");
+                    playerColourBox.style.background = playerColours[playerCount];
+                    playerCount++;
+
+                    const removePlayer = document.createElement("button");
+                    removePlayer.innerHTML = "X";
+                    removePlayer.classList.add("remove-player-btn");
+                    removePlayer.classList.add("hidden");
+
+                playerControls.appendChild(playerColourBox);
+                playerControls.appendChild(removePlayer);
 
                 if(isHost) {
                     if (player.id !== socket.id) {
-                        const removePlayer = document.createElement("button");
-                        removePlayer.innerHTML = "X";
-                        removePlayer.classList.add("remove-player-btn");
-                        playerCard.appendChild(removePlayer);
+                        removePlayer.classList.remove("hidden");
                     }
                 }
-
-
-
+                playerCard.appendChild(playerName);
+                playerCard.appendChild(playerControls);
             playerList.appendChild(playerCard);
         })
 }

@@ -64,7 +64,6 @@ export function getMatchTimeLeft() {
   return matchTimeLeft;
 }
 
-
 export function getMatchDuration() {
   return matchDuration;
 }

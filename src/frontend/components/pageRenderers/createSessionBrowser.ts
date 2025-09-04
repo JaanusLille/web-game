@@ -18,7 +18,7 @@ export async function createSessionBrowser(): Promise<PageSetup> {
         // The component checks if the update is relevant to it.
     
         if (state.currentRoom && state.currentRoom.players.some((p: { id: string | undefined; }) => p.id === socket.id)) {
-            renderPage("multiplayer-lobby", true, state.currentRoom.id)
+            renderPage("multiplayer-lobby", false, state.currentRoom.id)
         }
 
         if (state.currentPage === 'session-browser' && state.gameRooms) {

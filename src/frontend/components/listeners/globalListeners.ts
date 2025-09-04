@@ -34,8 +34,7 @@ export function initGlobalListeners() {
     
     app?.addEventListener('click', (event) => {
         const target = event.target as HTMLElement;
-        console.log("rematch!")
-        if (target.classList.contains('rematch-btn')) {
+        if (target.classList.contains('rematch-btn') || target.classList.contains('restart-btn')) {
             console.log(appState.currentRoom?.id)
             socket.emit('restart-game-request', (appState.currentRoom?.id))
         }
@@ -149,12 +148,77 @@ export function initGlobalListeners() {
     })
 
     socket.on('restart-game', (roomId) => {
-        renderPage("multiplayer-lobby", true, roomId)
+        renderPage("multiplayer-lobby", false, roomId)
     })
     
+    socket.on('leaderboard-from-server', (leaderboard: LeaderboardEntry[]) => {
+        const scoreboardPlayers = document.getElementById('scoreboard-players');
+        if (scoreboardPlayers) {
+            scoreboardPlayers.innerHTML = "";
+            let counter: number = 1;
+            leaderboard.forEach(player => {
+                const playerListing = document.createElement("div")
+                playerListing.classList.add("scoreboard-player-listing");
+                    const playerPosition = document.createElement("div");
+                    playerPosition.classList.add("position");
+                    playerPosition.textContent = counter + "."
+                    const playerName = document.createElement("div");
+                    playerName.classList.add("name");
+                    const playerScore = document.createElement("div");
+                    playerScore.classList.add("score");
+                    if (player.username.length > 10) {
+                        playerName.textContent = player.username.slice(0, 10) + "..."
+                    } else {
+                        playerName.textContent = player.username
+                    }
+                    playerScore.textContent = player.score.toString();
+
+                    playerListing.appendChild(playerPosition);
+                    playerListing.appendChild(playerName);
+                    playerListing.appendChild(playerScore);
+
+                scoreboardPlayers?.appendChild(playerListing);
+                counter++;
+            })
+        }
+    })
+
+    let countdownInterval: ReturnType<typeof setTimeout>;
+    socket.on('timer-from-server', (totalSeconds: number) => {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
+        const timerText = document.getElementById('timer-text');
+        countdownInterval = setInterval(() => {
+            if (totalSeconds >= 0) {
+                totalSeconds = Math.floor(totalSeconds);
+                const seconds = totalSeconds % 60;
+                const formattedTime = `${String(seconds).padStart(2, '0')}`;
+
+                if (timerText) {
+                    timerText.textContent = formattedTime;
+                }
+
+                totalSeconds--;
+            } else {
+                clearInterval(countdownInterval);
+            }
+        }, 1000);
+    })
+
+
     const coloursArray: string[] = ['red', 'blue', 'green', 'yellow'];
     let hostPlayerId: string = '';
+
     socket.on("gameover", (leaderboardData) => {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
+        const timerText = document.getElementById('timer-text');
+        if (timerText) {
+            timerText.textContent = "00:00";
+        }
+
         console.log("gameover ",leaderboardData)
         renderWinScreen(leaderboardData, coloursArray, hostPlayerId)
     });

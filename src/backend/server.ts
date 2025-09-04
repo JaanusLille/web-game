@@ -5,7 +5,7 @@ import { createServer } from "http";
 import { players, addPlayer, handleInput, removePlayer, update, resetPlayers } from "./playerManager";
 import { getStructuresNetData, resetStructures, updateStructures } from "./structureManager";
 import { loadArena } from "./arenaStorage.ts/arenaLoader";
-import { getCurrentState, resetMatchTimer, setCurrentState } from "./gameManager";
+import { getCurrentState, getLeaderboard, getMatchTimeLeft, resetMatchTimer, setCurrentState } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
 import type { LeaderboardEntry, RoomEntity } from "./types";
 
@@ -76,6 +76,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     setCurrentState("playing");
     room.status = "playing";
     
+
     io.to(roomId).emit("start-game");
 
     /**TODO : Find better solution for making sure that playes don't miss that emit */
@@ -86,6 +87,10 @@ menuSockets(io, gameRooms, sessionCounter, socket);
         io.to(player.id).emit("current-player", {...p, index: idx,}
         );
       });
+      const initialLeaderboard = getLeaderboard();
+      const initialTime = getMatchTimeLeft();
+      io.to(roomId).emit("leaderboard-from-server", initialLeaderboard);
+      io.to(roomId).emit("timer-from-server", initialTime);
     }, 300);
 
     console.log(`Game started in room ${roomId}`);
@@ -173,6 +178,14 @@ setInterval(() => {
     structures: getStructuresNetData(),
   });
 }, 15);
+
+/////////////////////////////////////////// Scoreboard updates
+setInterval(() => {
+  if (!activeRoomId || getCurrentState() !== "playing") return;
+
+  const currentLeaderboard = getLeaderboard();
+  io.to(activeRoomId).emit("leaderboard-from-server", currentLeaderboard);
+}, 1000);
 
 /////////////////////////////////////////////////////////////////////////////////////
 
