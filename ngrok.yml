@@ -1,9 +1,9 @@
 version: "3"
-authtoken: your_ngrok_auth_token
+agent:
+  authtoken: 2snWKN0XE6huPJl9SNlm7jxb7oG_2FznLcVgmFUTd5W4v2y9E
 tunnels:
   frontend:
-    addr: frontend:3000
+    addr: 5173
     proto: http
   backend:
-    addr: backend:5000
-    proto: http
+    addr: 3000
