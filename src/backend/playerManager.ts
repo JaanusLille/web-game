@@ -51,6 +51,7 @@ export function removePlayer(id: string) {
 }
 
 export function handleInput(id: string, input: any) {
+  if (getCurrentState() !== "playing") return;
   const player = players[id];
   if (!player) return;
   if(!player.isOut){
