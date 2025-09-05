@@ -72,7 +72,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     
     
     // TODO: arena name will come from room
-    loadArena("arena2");
+    loadArena("arena3");
     setCurrentState("playing");
     room.status = "playing";
     
