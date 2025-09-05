@@ -1,9 +1,8 @@
 import type { LeaderboardEntry } from "../../../backend/types";
 import type { RoomEntity } from "../../../backend/types";
-import { playSong } from "../../client/game/utils/sound";
 import { socket } from "../../client/network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";
-import { playSound, SOUND_PATHS } from "../utils/menuSounds";
+import { playDefaultMusic, playMenuClickSound, playStartGameAudio } from "../utils/menuSounds";
 import { goBack } from "../utils/pageHistory";
 import { renderPage } from "../utils/renderPage";
 import { appState, updateState } from "./stateManager";
@@ -24,8 +23,8 @@ export function initGlobalListeners() {
             } else if (target.classList.contains('exit-btn')) {
                 updateState({ currentRoom: null });
                 renderPage('front-page');
-                playSong("src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
-            } else if ((target.id === 'rematch-btn') || (target.id === 'restart-btn')) {
+                playDefaultMusic(true);
+            } else if (target.classList.contains('rematch-btn') || (target.id === 'restart-btn')) {
                 console.log(appState.currentRoom?.id);
                 socket.emit('restart-game-request', (appState.currentRoom?.id));
             } else if (target.id === 'resume-btn') {
@@ -35,7 +34,7 @@ export function initGlobalListeners() {
             }
 
             if (button && button.id !== "test-sound-btn" && button.id !== "exit-btn" && button.id !== "start-btn") {
-                playSound(SOUND_PATHS.menuClick);
+                playMenuClickSound();
             }
         }
     });
@@ -93,6 +92,23 @@ export function initGlobalListeners() {
 
     //////////////////////////////////// Lobby
 
+    socket.on('arena-confirmed', ( roomData: RoomEntity ) => {
+        const arenaButtons = document.querySelectorAll(".map-selection-btn") as NodeListOf<HTMLButtonElement>;
+        const arenaImage = document.getElementById('arena-image') as HTMLImageElement;
+        arenaButtons.forEach(button => {
+            if (button.dataset.arenaName && button.dataset.arenaName === roomData.arena) {
+                const chosenImagePath = button.dataset.arenaImagePath;
+                if (arenaImage && chosenImagePath) {
+                    arenaImage.src = chosenImagePath;
+                }
+                button.classList.add("highlighted-arena");
+            } else {
+                button.classList.remove("highlighted-arena");
+            }
+        })
+        updateState({ currentRoom: roomData })
+    })
+
     socket.on('room-update', updatedRoom => {
         console.log('Room data received, updating state.');
         const currentRooms = appState.gameRooms;
@@ -117,7 +133,7 @@ export function initGlobalListeners() {
     });
 
     socket.on('start-game', () => {
-        playSound(SOUND_PATHS.startGame);
+        playStartGameAudio();
         renderPage("game", false);
     })
 

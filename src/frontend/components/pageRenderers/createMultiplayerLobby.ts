@@ -18,6 +18,13 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const startButton = tempDiv.querySelector(".start-btn") as HTMLButtonElement;
     const arenaButtons = tempDiv.querySelectorAll(".map-selection-btn") as NodeListOf<HTMLButtonElement>;
     
+    arenaButtons.forEach(button => {
+        if (button.dataset.arenaName && button.dataset.arenaName === appState.currentRoom?.arena) {
+            button.classList.add("highlighted-arena");
+        } else {
+            button.classList.remove("highlighted-arena");
+        }
+    })
 
     const unsubscribe = subscribe(state => {
         if (state.currentPage === 'multiplayer-lobby') {
@@ -184,5 +191,16 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
             playerCard.appendChild(playerControls);
         playerList.appendChild(playerCard);
     })
+    updateMapSelectorState(isHost);
 }
 
+function updateMapSelectorState(isHost: boolean) {
+  const mapSelector = document.getElementById('map-selector');
+  if (mapSelector) {
+    if (isHost) {
+      mapSelector.classList.remove('disabled-container');
+    } else {
+      mapSelector.classList.add('disabled-container');
+    }
+  }
+}

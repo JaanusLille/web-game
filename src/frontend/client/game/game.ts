@@ -102,7 +102,6 @@ export async function initMultiplayerListeners() {
   if (!arena) {
     return
   }
-  console.log("State update received")
   const serverPlayers = state.players;
   const serverStructures = state.structures;
     //console.log(state.players)

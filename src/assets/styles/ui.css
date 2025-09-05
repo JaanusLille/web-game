@@ -304,6 +304,7 @@ h1 {
     justify-content: space-between;
     justify-items: center;
     align-items: center;
+    height: 100%;
 }
 
 .middle-section {
@@ -402,25 +403,27 @@ h1 {
 
 #map-container {
     display: grid;
+    height: 100%;
     grid-template-rows: 4fr 1fr;
+    justify-items: center;
     font-size: 1vw;
 }
 
 #map-preview {
     height: 100%;
     width: 100%;
-    justify-self: center;
-    align-self:center;
+    align-self: start;
     border-bottom: 1px solid #3272b3;
 }
 
 #map-selector {
+    height: 100%;
+    width: 100%;
     display: flex;
-    justify-content: center;
-    align-content: center;
+    align-self: end;
+    justify-content: space-evenly;
     font-style: italic;
     gap: 2%;
-    margin-left: 2%;
 }
 
 .map-selection-btn {
@@ -433,7 +436,6 @@ h1 {
     font-weight: bold;
     color: goldenrod;
     background-color:#273043;
-
     /*
         #990000 red
         #F56416 orange
@@ -441,6 +443,9 @@ h1 {
     */
 }
 
+.highlighted-arena {
+    border:2px solid gold;
+}
 
 #game-settings {
     min-height: 100px;
@@ -448,49 +453,6 @@ h1 {
     border-radius: 6px;
     margin-bottom: 20px;
     padding: 10px;
-}
-
-#game-container {
-    position: relative;
-}
-
-#scoreboard {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 1.5%;
-    font-size: 1.1vw;
-    background-color: rgba(0, 0, 0, 0.5);
-    color: white;
-    border-radius: 5px;
-    z-index: 10;
-}
-
-#scoreboard-header {
-    margin-bottom: 5%;
-}
-
-#scoreboard-players {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 1%;
-}
-
-.scoreboard-player-listing {
-    display: contents;
-    /* Makes the child elements the grid items */
-}
-
-.scoreboard-player-listing .position {
-    font-size: 1vw;
-    justify-self: start;
-    align-self: center;
-}
-
-.scoreboard-player-listing .score {
-    justify-self: end;
 }
 
 /*

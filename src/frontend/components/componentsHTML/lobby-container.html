@@ -12,14 +12,17 @@
         </div>
         <div class="middle-right-section">
                     <div id="map-container">
-                        <div id="map-preview">GIANT MAP PREVIEWS</div>
-                        <div id="map-selector">
-                            <button class="map-selection-btn" data-arena-name="arena1">Blender</button>
-                            <button class="map-selection-btn" data-arena-name="arena2">Chaos</button>
-                            <button class="map-selection-btn" data-arena-name="arena3">Walls</button>
+                        <div id="map-preview">
+                            <img id="arena-image" src="" alt="Arena Preview">
+                        </div>
+                        <div id="map-selector" class="disabled-container">
+                            <button class="map-selection-btn" data-arena-name="arena1" data-arena-image-path="src/assets/images/arena1.png">Blender</button>
+                            <button class="map-selection-btn" data-arena-name="arena2" data-arena-image-path="src/assets/images/arena2.png">Chaos</button>
+                            <button class="map-selection-btn" data-arena-name="arena3" data-arena-image-path="src/assets/images/arena3.png">Walls</button>
                         </div>
                     </div>
-        </div>
+                    
+        </div> 
         <div id="confirmation-modal" class="modal hidden">
             <div class="modal-content">
                 <h2 class="confirmation-modal">Are you sure you want to leave?</h2>

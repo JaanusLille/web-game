@@ -1,6 +1,6 @@
 import { initGlobalListeners } from "./components/listeners/globalListeners";
 import { renderPage } from "./components/utils/renderPage";
-import { playSong } from "./client/game/utils/sound";
+import { playDefaultMusic } from "./components/utils/menuSounds";
 
 //Application entrypoint
 
@@ -9,4 +9,4 @@ import { playSong } from "./client/game/utils/sound";
 initGlobalListeners();
 
 renderPage('landing-page', false);
-playSong("src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
+playDefaultMusic(true);

@@ -127,8 +127,8 @@ menuSockets(io, gameRooms, sessionCounter, socket);
   socket.on('arena-chosen', ({ newArena, roomId}) => {
     const room = gameRooms.get(roomId);
     if (!room) return;
-    console.log("Arena change received: " + newArena)
     room.arena = newArena;
+    io.to(roomId).emit("arena-confirmed", room);
   })
 
 socket.on("restart-game-request", (roomId) => {
