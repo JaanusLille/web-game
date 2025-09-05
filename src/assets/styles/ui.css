@@ -630,26 +630,25 @@ h1 {
     padding: 8px 12px;
     font-size: 14px;
     font-weight: bold;
-    color: white;
     border: none;
     border-radius: 4px;
     cursor: pointer;
     align-items:center;
 }
 
-.resume-btn {
+#resume-btn {
     background-color: #36ac3aaf;
 }
 
-.resume-btn:hover {
+#resume-btn:hover {
     background-color: #2ae030af;
 }
 
-.restart-btn {
+#restart-btn {
     background-color: #c09d3b;
 }
 
-.restart-btn:hover {
+#restart-btn:hover {
     background-color: #d4ac0d;
 }
 

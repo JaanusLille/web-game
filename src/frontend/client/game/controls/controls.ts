@@ -1,5 +1,6 @@
 import type { Player } from "../player-client";
 import { socket } from "../../network/socket";
+import { appState } from "../../../../utils/appState";
 
 const MAX_CHARGE = 500; /**Should remove this constant from client */ 
 
@@ -76,7 +77,7 @@ export function setupControls(player: Player) {
   };
 
   const onKeyUp = (e: KeyboardEvent) => {
-    if (e.code === "KeyP") {
+    if (e.code === "KeyP" && appState.currentRoom?.hostId === player.id) {
       console.log("sending pause from", socket.id);
       /**TODO: and is game master check also */
       socket.emit("game-master-control", { action: "pause", by: socket.id })

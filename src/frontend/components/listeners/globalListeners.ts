@@ -16,43 +16,29 @@ export function initGlobalListeners() {
 
     app?.addEventListener('click', (event) => {
         const target = event.target as HTMLElement;
+        const button = target.closest('button');
 
-        if (target.classList.contains('back-btn')) {
-            goBack();
+        if (button) {
+            if (target.classList.contains('back-btn')) {
+                goBack();
+            } else if (target.classList.contains('exit-btn')) {
+                updateState({ currentRoom: null });
+                renderPage('front-page');
+                playSong("src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
+            } else if ((target.id === 'rematch-btn') || (target.id === 'restart-btn')) {
+                console.log(appState.currentRoom?.id);
+                socket.emit('restart-game-request', (appState.currentRoom?.id));
+            } else if (target.id === 'resume-btn') {
+                console.log("resume here!");
+                console.log(appState.currentRoom?.id);
+                socket.emit("game-master-control", { action: "unpause", by: socket.id });
+            }
+
+            if (button && button.id !== "test-sound-btn" && button.id !== "exit-btn" && button.id !== "start-btn") {
+                playSound(SOUND_PATHS.menuClick);
+            }
         }
-        
     });
-
-    app?.addEventListener('click', (event) => {
-        const target = event.target as HTMLElement;
-        if (target.classList.contains('exit-btn')) {
-            updateState({ currentRoom: null})
-            renderPage('front-page');
-            playSong("src/assets/sounds/Asian Drums.mp3", { loop: true, volume: 1 });
-        }
-    })
-
-
-    
-    app?.addEventListener('click', (event) => {
-        const target = event.target as HTMLElement;
-       
-        if (target.classList.contains('rematch-btn') || target.classList.contains('restart-btn')) {
-            console.log(appState.currentRoom?.id)
-            socket.emit('restart-game-request', (appState.currentRoom?.id))
-        }
-    })
-
-    app?.addEventListener('click', (event) => {
-        const target = event.target as HTMLElement;
-        
-        if (target.classList.contains('resume-btn')) {
-            console.log("resume here!")
-            console.log(appState.currentRoom?.id)
-            socket.emit("game-master-control", { action: "unpause", by: socket.id })
-        }
-    })
-    
 
     app?.addEventListener('input', (event) => {
         if (event.target instanceof HTMLInputElement && event.target.id === 'volume-slider') {
@@ -60,20 +46,6 @@ export function initGlobalListeners() {
             updateVolume(percentage);
         }
     });
-
-    function handleButtonClick(event: MouseEvent) {
-        const target = event.target as HTMLElement;
-
-        // Check if the clicked element or its parent is a button
-        const button = target.closest('button');
-
-        if (button && button.id !== "test-sound-btn" && button.id !== "exit-btn" && button.id !== "start-btn") {
-            playSound(SOUND_PATHS.menuClick);
-        }
-    }
-
-    app?.addEventListener('click', handleButtonClick);
-
 
     //////////////////////////////////// Frontpage
     socket.on("player-connected", (defaultName: string) => {
@@ -133,7 +105,7 @@ export function initGlobalListeners() {
         console.log('Player removed from room, updating state.');
         updateState({ currentRoom: null });
         renderPage('session-browser', true);
-        showNotification("You have been removed from session by the Host")
+        showNotification("You have been kicked from the room")
     });
 
 
@@ -141,20 +113,28 @@ export function initGlobalListeners() {
         console.log('Room deleted, navigating back.');
         updateState({ currentRoom: null  });
         renderPage('session-browser', true);
-        showNotification("Room has been deleted")
+        showNotification("Host left - room has been deleted")
     });
 
     socket.on('start-game', () => {
         playSound(SOUND_PATHS.startGame);
         renderPage("game", false);
-        showNotification("Game has started")
     })
 
     socket.on("pause", (data?: { timeLeft: number }) => {
         const pauseModal = document.getElementById('pause-modal');
         if (pauseModal){
             pauseModal.classList.toggle('hidden');
-  
+            const resumeButton = document.getElementById("resume-btn");
+            const restartButton = document.getElementById("restart-btn");
+            if (appState.currentRoom?.hostId === socket.id) {
+                resumeButton?.classList.remove("hidden");
+                restartButton?.classList.remove("hidden");
+            } else {
+                resumeButton?.classList.add("hidden");
+                restartButton?.classList.add("hidden");
+            }
+            
             if (pauseModal.classList.contains('hidden')) {
                 /**resume timer */
                 if (data?.timeLeft !== undefined) {
@@ -168,7 +148,6 @@ export function initGlobalListeners() {
                 }
             }
         }
-        showNotification("Game has been paused by the Host")
     })
 
     socket.on('restart-game', (roomId) => {
@@ -350,7 +329,6 @@ function pauseTimer() {
 
 let notificationTimer: ReturnType<typeof setTimeout> | null = null;
 function showNotification(message: string) {
-    console.log("Show notification called")
 
     const notificationArea = document.getElementById('notification-area');
     if (notificationArea) {
