@@ -197,9 +197,81 @@ function arenaTwo() {
     });
 }
 
+function arenaThree() {
+    const rectCirclesR = 0.030;
+    const centerBodySpeed = -Math.PI / 4;
+    const innerCirclesRadiusFromCenter = 0.15;
+    const outerCirclesRadiusFromCenter = 0.40;
 
+    // Inner orbiting circles (same as arenaTwo)
+    addStructure("orbiting-circle-top", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: innerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: -Math.PI / 2,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-bottom", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: innerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: Math.PI / 2,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-left", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: innerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: Math.PI,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    addStructure("orbiting-circle-right", {
+        type: "circle",
+        radius: rectCirclesR,
+        orbitRadius: innerCirclesRadiusFromCenter,
+        centerX: 0.5,
+        centerY: 0.5,
+        angle: 0,
+        rotationSpeed: centerBodySpeed,
+    });
+
+    // Outer orbiting rectangles (rotated 90° and smaller)
+    const outerPositions = [
+        { id: "top", angle: -Math.PI / 2 },
+        { id: "bottom", angle: Math.PI / 2 },
+        { id: "left", angle: Math.PI },
+        { id: "right", angle: 0 },
+        { id: "top-left", angle: -3 * Math.PI / 4 },
+        { id: "top-right", angle: -Math.PI / 4 },
+        { id: "bottom-left", angle: 3 * Math.PI / 4 },
+        { id: "bottom-right", angle: Math.PI / 4 },
+    ];
+
+    for (const pos of outerPositions) {
+        const angleToCenter = pos.angle + Math.PI + Math.PI / 2; // add 90° rotation
+        addStructure(`orbiting-rect-${pos.id}`, {
+            type: "rectangle",
+            width: 0.01,   // long side now small
+            height: 0.1, // short side now small
+            orbitRadius: outerCirclesRadiusFromCenter,
+            centerX: 0.5,
+            centerY: 0.5,
+            angle: angleToCenter,
+            rotationSpeed: centerBodySpeed,
+        });
+    }
+}
 export const Arenas: Record<string, () => void> = {
   arena1: arenaOne,
   arena2: arenaTwo,
-//   arena2: arenaTwo,
+  arena3: arenaThree
 };

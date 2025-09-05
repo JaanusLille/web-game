@@ -90,19 +90,22 @@ applyImpulse(angleRad: number, strength: number) {
     this.y += dy;
   }
 
-  setRotation(angleRad: number) {
-      // adjust for sprite orientation
-    const adjusted = angleRad + Math.PI / 2;
+setRotation(angleRad: number) {
+  const adjusted = angleRad + Math.PI / 2;
 
-      // just store the normalized absolute angle
-    this.lastAngleRad = normalizeAngle(adjusted);
-  }
+  /**compute smallest angular difference to skip 360 turn*/
+  let delta = adjusted - this.lastAngleRad;
+  while (delta < -Math.PI) delta += 2 * Math.PI;
+  while (delta >  Math.PI) delta -= 2 * Math.PI;
+
+  this.lastAngleRad += delta; 
+}
 
     checkArenaCollision() {
     const dx = this.x - 0.5;
     const dy = this.y - 0.5;
     const distance = Math.sqrt(dx * dx + dy * dy);
-    const arenaRadius = 0.4; // normalized
+    const arenaRadius = 0.43; // normalized
     const maxDistance = arenaRadius - this.size / 2;
 
     if (distance > maxDistance) {
@@ -208,11 +211,7 @@ resolveCollisionWith(other: PlayerEntity) {
   }
 }
 
-function normalizeAngle(angle: number) {
-  while (angle < -Math.PI) angle += 2 * Math.PI;
-  while (angle > Math.PI) angle -= 2 * Math.PI;
-  return angle;
-}
+
 
 export type PlayerNetData = {
   id: string;

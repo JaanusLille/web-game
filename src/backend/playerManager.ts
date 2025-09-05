@@ -51,6 +51,7 @@ export function removePlayer(id: string) {
 }
 
 export function handleInput(id: string, input: any) {
+  if (getCurrentState() !== "playing") return;
   const player = players[id];
   if (!player) return;
   if(!player.isOut){
@@ -128,24 +129,33 @@ export function update(delta: number) {
     for (const id of ids) {
         const player = players[id];
 
-        // Check for structure collision
-        const normalData = getPlayerStructureCollision(id);
+        /**Iteratively resolve collisions to handle multiple overlaps
+        */
+        const iterations = 3; /**ensures player moves out of multiple overlapping structures */
+        for (let iter = 0; iter < iterations; iter++) {
+            const normalData = getPlayerStructureCollision(id);
 
-        if (normalData) {
-            const { nx, ny, penetration } = normalData;
+            if (normalData && normalData.penetration > 0) {
+                const { nx, ny, penetration } = normalData;
 
-            // Reflect velocity along the normal
-            const dot = player.vx * nx + player.vy * ny;
-            player.vx = player.vx - 2 * dot * nx;
-            player.vy = player.vy - 2 * dot * ny;
-
-            // Push player outside the structure
-            if (penetration > 0) {
+                /**Push player outside of stucture, otherwise player is stuck in moving
+                 * structure until both move opposite directions
+                 */
                 player.x += nx * penetration;
                 player.y += ny * penetration;
+
+                /**Reflect velocity only if moving into the structure */
+                const dot = player.vx * nx + player.vy * ny;
+                if (dot < 0) {
+                    player.vx -= 2 * dot * nx;
+                    player.vy -= 2 * dot * ny;
+                }
+            } else {
+                /**no collision */
+                break;
             }
         }
-      }
+    }
       /**4. Elimination check and scoring based on match timer */
       for (const id of ids) {
         const player = players[id];

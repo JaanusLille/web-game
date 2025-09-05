@@ -24,8 +24,9 @@ export function destroyStructures(id: string) {
 /**Update structures accordingly to the updated values */
 export function updateStructures(delta: number){
   if(getCurrentState() === 'playing'){
+    const safeDelta = Math.min(delta, 0.05); /**Delta us capped to 50ms per update to prevent moving structure jumps on unpause */
     for (const structure of Object.values(structures)) {
-        structure.update(delta);
+        structure.update(safeDelta);
     }
   }
 }

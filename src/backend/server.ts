@@ -5,7 +5,7 @@ import { createServer } from "http";
 import { players, addPlayer, handleInput, removePlayer, update, resetPlayers } from "./playerManager";
 import { getStructuresNetData, resetStructures, updateStructures } from "./structureManager";
 import { loadArena } from "./arenaStorage.ts/arenaLoader";
-import { getCurrentState, getLeaderboard, getMatchTimeLeft, resetMatchTimer, setCurrentState } from "./gameManager";
+import { getCurrentState, getLeaderboard, getMatchTimeLeft, resetMatchTimer, setCurrentState, updateMatchTimer } from "./gameManager";
 import menuSockets from "./sockets/menuSockets";
 import type { LeaderboardEntry, RoomEntity } from "./types";
 
@@ -72,7 +72,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     
     
     // TODO: arena name will come from room
-    loadArena("arena2");
+    loadArena("arena3");
     setCurrentState("playing");
     room.status = "playing";
     
@@ -107,7 +107,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     switch (action) {
     case "pause":
       console.log("Host has paused the game")
-      if (getCurrentState() !== "gameover" || getCurrentState() !== "menu") {
+      if (getCurrentState() !== "gameover" && getCurrentState() !== "menu") {
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal();
       }
@@ -115,7 +115,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 
     case "unpause":
       console.log("Host has resumed the game")
-      if (getCurrentState() !== "gameover" || getCurrentState() !== "menu") {
+      if (getCurrentState() !== "gameover" && getCurrentState() !== "menu") {
         // Server timer continuation here somewhere
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal();
@@ -179,6 +179,7 @@ setInterval(() => {
 
   update(delta);
   updateStructures(delta);
+  updateMatchTimer()
 
   io.to(activeRoomId).emit("state-update", {
     players: Object.values(players),
@@ -207,7 +208,8 @@ function startServerTimer() {
 /////////////////////////////////////////////////////////////////////////////////////
 export function initializeClientPauseModal() {
   if (!activeRoomId) return;{
-    io.to(activeRoomId).emit('pause')
+    const currentTimeLeft = getMatchTimeLeft();
+    io.to(activeRoomId).emit("pause", { timeLeft: currentTimeLeft });
   }
 }
 
