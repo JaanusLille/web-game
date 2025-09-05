@@ -1,4 +1,3 @@
-import type { players } from "../../../backend/playerManager";
 import { PlayerEntity } from "../../../utils/playerEntity";
 import { playBounceSound, playPlayerOutSound } from "./utils/sound";
 
@@ -49,17 +48,22 @@ export class Player extends PlayerEntity {
     if (this.initialized) this.updateRender(); 
   }
 
-  override checkArenaCollision() {
-    super.checkArenaCollision();
+override checkArenaCollision() {
+  super.checkArenaCollision();
 
-    if (this.isOut && !this.hasPlayedOutSound) {
+  if (this.isOut) {
+    if (!this.hasPlayedOutSound) {
       playPlayerOutSound();
       console.log("out sound triggered");
       this.hasPlayedOutSound = true;
     }
-
-    if (!this.isOut) this.hasPlayedOutSound = false;
+      setTimeout(() => {
+      this.destroy();
+    }, 1000);
+  } else {
+    this.hasPlayedOutSound = false;
   }
+}
   
 
   override resolveCollisionWith(other: Player) {
