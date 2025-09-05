@@ -8,6 +8,15 @@ import { subscribe, appState  } from "../listeners/stateManager";
 export async function createMultiplayerLobby(roomId: string): Promise<PageSetup> {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = await fetchHTML('lobby-container');
+
+    const addButton = tempDiv.querySelector("#add-btn");
+    const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
+    const confirmModal = tempDiv.querySelector("#confirmation-modal") as HTMLDivElement;
+    const yesButton = tempDiv.querySelector("#leave-yes-button") as HTMLButtonElement;
+    const noButton = tempDiv.querySelector("#leave-no-button") as HTMLButtonElement;
+    const backButton = tempDiv.querySelector('.back-btn') as HTMLButtonElement;
+    const startButton = tempDiv.querySelector(".start-btn") as HTMLButtonElement;
+    const arenaButtons = tempDiv.querySelectorAll(".map-selection-btn") as NodeListOf<HTMLButtonElement>;
     
 
     const unsubscribe = subscribe(state => {
@@ -19,30 +28,22 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     });
 
     // This will be removed when the base game is done.
-    const addButton = tempDiv.querySelector("#add-btn");
     const onAddButtonCLicked = () => {
         const fakePlayerName = `TestPlayer${Math.floor(Math.random() * 10)}`;
         addFakePlayerToRoom(roomId, fakePlayerName);
     }
 
-    const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
-
-    const confirmModal = tempDiv.querySelector("#confirmation-modal") as HTMLDivElement;
-    const yesButton = tempDiv.querySelector("#leave-yes-button") as HTMLButtonElement;
     const onYesButtonClicked = () => {
         socket.emit("room-delete-request", roomId)
         confirmModal.classList.add('hidden');
     }
 
-
-    const noButton = tempDiv.querySelector("#leave-no-button") as HTMLButtonElement;
     const onNoButtonClicked = () => {
        confirmModal.classList.add('hidden');
     }
 
     //Additional check for the back button to ensure a better user experience
     //This will be added if you are the host, otherwise the global back button is used
-    const backButton = tempDiv.querySelector('.back-btn') as HTMLButtonElement;
     const onBackButtonClicked = (event:MouseEvent) => {
         event.stopPropagation();
         console.log("back button clicked")
@@ -70,10 +71,28 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
             }
         }
     }
-
-     const startButton = tempDiv.querySelector(".start-btn");
     const onStartButtonClicked = () => {
         socket.emit('start-game-request', (roomId));
+    }
+
+    const onChooseArenaClick = (event: MouseEvent) => {
+        const target = event.target as HTMLElement;
+        if (target.classList.contains('map-selection-btn')) {
+            console.log("Arena button clicked")
+            let chosenArena: string = "";
+            if (target.dataset.arenaName) {
+                console.log("Arena found: " + target.dataset.arenaName)
+                chosenArena = target.dataset.arenaName;
+            }
+            if (chosenArena !== "") {
+                socket.emit('arena-chosen', {
+                    newArena: chosenArena,
+                    roomId: appState.currentRoom?.id
+                });
+            } else {
+                "No text value available to send to backend (arena button) m-lobby @82"
+            }
+        }
     }
     
     addButton?.addEventListener('click', onAddButtonCLicked);
@@ -82,6 +101,10 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     backButton.addEventListener('click', onBackButtonClicked);
     startButton?.addEventListener('click', onStartButtonClicked);
     playerList.addEventListener('click', onRemovePlayerClick)
+
+    arenaButtons.forEach(arenaButton => {
+        arenaButton.addEventListener('click', onChooseArenaClick);
+    })
 
     const cleanup = () => {
         unsubscribe();
@@ -114,51 +137,52 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
     }
 
     const playerCountDiv = tempDiv.querySelector('#player-count') as HTMLButtonElement;
-        console.log(room?.players);
-        playerCountDiv.textContent = room?.players.length + "/4 players";
-        const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
-        playerList.innerHTML = '';
-        let playerCount: number = 0;
-        const playerColours: string[] = ["red", "blue", "green", "yellow"];
-        room?.players.forEach(player => {
+    console.log(room?.players);
+    playerCountDiv.textContent = room?.players.length + "/4 players";
+    let playerCount: number = 0;
+    const playerColours: string[] = ["red", "blue", "green", "yellow"];
 
-            const playerCard = document.createElement("div")
-            playerCard.classList.add("lobby-player")
-            playerCard.id = player.id;
+    const playerList = tempDiv.querySelector('#player-list') as HTMLButtonElement;
+    playerList.innerHTML = '';
 
-                const playerName = document.createElement("div")
-                playerName.classList.add("lobby-player-name")
-                playerName.textContent = player.name;
-                if (player.id === socket.id) {
-                    playerName.textContent = playerName.textContent + " - You"
-                } else if (player.id === room.hostId) {
-                    playerName.textContent = playerName.textContent + " - Host"
+    room?.players.forEach(player => {
+        const playerCard = document.createElement("div")
+        playerCard.classList.add("lobby-player")
+        playerCard.id = player.id;
+
+            const playerName = document.createElement("div")
+            playerName.classList.add("lobby-player-name")
+            playerName.textContent = player.name;
+            if (player.id === socket.id) {
+                playerName.textContent = playerName.textContent + " - You"
+            } else if (player.id === room.hostId) {
+                playerName.textContent = playerName.textContent + " - Host"
+            }
+
+            const playerControls = document.createElement("div");
+            playerControls.classList.add("lobby-player-controls");
+
+                const playerColourBox = document.createElement("span");
+                playerColourBox.classList.add("lobby-player-colour-box");
+                playerColourBox.style.background = playerColours[playerCount];
+                playerCount++;
+
+                const removePlayer = document.createElement("button");
+                removePlayer.innerHTML = "X";
+                removePlayer.classList.add("remove-player-btn");
+                removePlayer.classList.add("hidden");
+
+            playerControls.appendChild(playerColourBox);
+            playerControls.appendChild(removePlayer);
+
+            if(isHost) {
+                if (player.id !== socket.id) {
+                    removePlayer.classList.remove("hidden");
                 }
-
-                const playerControls = document.createElement("div");
-                playerControls.classList.add("lobby-player-controls");
-
-                    const playerColourBox = document.createElement("span");
-                    playerColourBox.classList.add("lobby-player-colour-box");
-                    playerColourBox.style.background = playerColours[playerCount];
-                    playerCount++;
-
-                    const removePlayer = document.createElement("button");
-                    removePlayer.innerHTML = "X";
-                    removePlayer.classList.add("remove-player-btn");
-                    removePlayer.classList.add("hidden");
-
-                playerControls.appendChild(playerColourBox);
-                playerControls.appendChild(removePlayer);
-
-                if(isHost) {
-                    if (player.id !== socket.id) {
-                        removePlayer.classList.remove("hidden");
-                    }
-                }
-                playerCard.appendChild(playerName);
-                playerCard.appendChild(playerControls);
-            playerList.appendChild(playerCard);
-        })
+            }
+            playerCard.appendChild(playerName);
+            playerCard.appendChild(playerControls);
+        playerList.appendChild(playerCard);
+    })
 }
 

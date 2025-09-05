@@ -26,7 +26,7 @@ export async function createFrontPage(): Promise<PageSetup> {
     if (appState.currentUsername !== '') {
     // If a username exists, show the name and hide the input field
         nameForm.style.display = 'none';
-        playerNameContainer.style.display = 'block';
+        playerNameContainer.style.display = 'flex';
         playerNameElement.textContent = `You are playing as: ${appState.currentUsername}`;
     }
 
@@ -35,8 +35,8 @@ export async function createFrontPage(): Promise<PageSetup> {
             if (state.currentUsername) {
                 // If a username exists, show the name and hide the input field
                 nameForm.style.display = 'none';
-                playerNameContainer.style.display = 'block';
-                playerNameElement.textContent = `You are playing as: ${state.currentUsername}`;
+                playerNameContainer.style.display = 'flex';
+                playerNameElement.textContent = `Playing as: ${state.currentUsername}`;
             } else {
                 // If no username exists, show the input field and hide the name
                 nameForm.style.display = 'block';
@@ -58,7 +58,7 @@ export async function createFrontPage(): Promise<PageSetup> {
     
     function onCancel() {
         nameInput.value = appState.currentUsername || '';
-        nameForm.style.display = 'block';
+        nameForm.style.display = 'flex';
         playerNameContainer.style.display = 'none';
         nameInput.classList.remove("invalid-input");
         errorBox?.classList.add("hidden");
@@ -66,7 +66,7 @@ export async function createFrontPage(): Promise<PageSetup> {
 
     function onEdit() {
         nameInput.value = appState.currentUsername || '';
-        nameForm.style.display = 'block';
+        nameForm.style.display = 'flex';
         playerNameContainer.style.display = 'none';
         nameInput.classList.remove("invalid-input");
         errorBox?.classList.add("hidden");

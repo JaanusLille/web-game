@@ -1,5 +1,5 @@
 import type { PlayerNetData } from "./playerEntity";
-import type { RoomEntity } from "./roomEntity";
+import type { RoomEntity } from "../backend/types";
 
 export interface GlobalState {
     currentUsername: string,

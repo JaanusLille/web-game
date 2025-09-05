@@ -68,8 +68,19 @@ export async function createSessionBrowser(): Promise<PageSetup> {
         }
         if (validSessions === 0) {
             const notification = document.createElement("h1");
+            notification.id = "session-notification";
             notification.textContent = `No sessions available yet`
             sessionList.appendChild(notification);
+        } else {
+            const sessionCounter = document.getElementById("session-counter");
+            if (sessionCounter) {
+                if (validSessions === 1) {
+                    sessionCounter.textContent = validSessions + " session available"
+                } else {
+                    sessionCounter.textContent = validSessions + " sessions available"
+                }
+                
+            }
         }
     });
     

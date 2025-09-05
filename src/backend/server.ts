@@ -72,7 +72,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     
     
     // TODO: arena name will come from room
-    loadArena("arena3");
+    loadArena(room.arena);
     setCurrentState("playing");
     room.status = "playing";
     
@@ -123,6 +123,13 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     break
     }
   });
+
+  socket.on('arena-chosen', ({ newArena, roomId}) => {
+    const room = gameRooms.get(roomId);
+    if (!room) return;
+    console.log("Arena change received: " + newArena)
+    room.arena = newArena;
+  })
 
 socket.on("restart-game-request", (roomId) => {
   console.log('restarting game')
