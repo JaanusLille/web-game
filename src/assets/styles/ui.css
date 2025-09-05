@@ -34,17 +34,19 @@
 ///////////////////////////// FRONT-PAGE ///////////////////////////////////////////////////////////////////////////////////////
 */
 
-#front-page-container {
+#front-page-container, #settings-container, #lobby-container, #session-browser-container, #tutorial-container {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-content: center;
+    justify-content: center;
     gap: 20px;
     padding: 40px;
     background-color: rgba(24, 24, 24, 0.932);
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     max-width: 90%;
-    width: 400px;
+    width: 25vw;
+    height: 30vw;
     text-align: center;
 }
 
@@ -182,24 +184,13 @@ label {
     background-color: #ff4e4ec4;
 }
 
-
+#settings-controls {
+    justify-self: center;
+    align-self: center;
+}
 /*
 ///////////////////////////// SESSION-BROWSER ///////////////////////////////////////////////////////////////////////////////////////
 */
-#session-browser-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
-    width: 90%;
-    margin: 40px auto;
-    padding: 20px;
-    background-color: #2c3e50;
-    color: #ecf0f1;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-    font-family: 'Arial', sans-serif;
-}
 
 h1 {
     font-size: 2em;
@@ -220,8 +211,7 @@ h1 {
     width: 100%;
     justify-items: center;
     align-items: center;
-    background-color: #34495e;
-    border: 1px solid #7f8c8d;
+    border: 5px solid #4d6cf7;
     border-radius: 5px;
     padding: 10px;
     gap: 8px;
@@ -242,7 +232,9 @@ h1 {
     align-items: center;
     width: 100%;
     padding: 15px;
-    background-color: #2c3e50;
+    margin-left: 10px;
+    margin-right: 10px;
+    background-color: #007bff70;
     border-radius: 5px;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -301,24 +293,6 @@ h1 {
 /*
 ///////////////////////////// LOBBY ///////////////////////////////////////////////////////////////////////////////////////
 */
-
-#lobby-container {
-    display:flex;
-    flex-direction: column;
-    max-width: none;
-    min-height: 400px;
-    min-width: 400px;
-    height: 100%;
-    width: 100%;
-    font-family: sans-serif;
-    margin: 40px auto;
-    padding: 20px;
-    background-color: #2c3e50;
-    color: #ecf0f1;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    text-align: center;
-}
 
 .top-section {
     display:flex;
@@ -410,12 +384,19 @@ h1 {
     filter:brightness(0.9)
 }
 
+#map-preview {
+    width: 30%;
+    height: 80%;
+}
+
 #map-container {
     margin-bottom: 20px;
+
+    font-size: 4vw;
 }
 
 #map-selector {
-    height: 150px;
+    height: 20%;
     /* Placeholder for visual map selector */
     background-color: #34495e;
     border-radius: 6px;
@@ -476,24 +457,6 @@ h1 {
 .scoreboard-player-listing .score {
     justify-self: end;
 }
-
-#timer {
-    display: flex;
-    position: absolute;
-    justify-content: center;
-    align-items: center;
-    gap: 5%;
-    font-size: 1vw;
-    top: 5%;
-    left: 50%;
-    padding: 10px;
-    background-color: rgba(0, 0, 0, 0.5);
-    color: white;
-    border-radius: 5px;
-    z-index: 10;
-}
-
-
 
 /*
 ///////////////////////////// SHARED (MODALS AND GLOBAL LISTENERS) ///////////////////////////////////////////////////////////////////////////////////////

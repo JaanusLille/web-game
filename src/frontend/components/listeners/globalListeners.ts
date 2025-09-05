@@ -203,7 +203,7 @@ export function initGlobalListeners() {
             clearInterval(gameIntervalId);
         }
         timeRemaining = gameEndTime;
-        startTimer(); 
+        startTimer();
     })
 
     const coloursArray: string[] = ['red', 'blue', 'green', 'yellow'];
