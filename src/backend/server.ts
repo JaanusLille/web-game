@@ -194,13 +194,12 @@ setInterval(() => {
   });
 }, 15);
 
-/////////////////////////////////////////// Scoreboard updates with a very wasteful loop
-setInterval(() => {
+/////////////////////////////////////////// Scoreboard updates
+export function updateLeaderboard() {
   if (!activeRoomId || getCurrentState() !== "playing") return;
-
   const currentLeaderboard = getLeaderboard();
   io.to(activeRoomId).emit("leaderboard-from-server", currentLeaderboard);
-}, 1000);
+}
 
 
 function startServerTimer() {
