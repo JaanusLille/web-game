@@ -17,9 +17,13 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const backButton = tempDiv.querySelector('.back-btn') as HTMLButtonElement;
     const startButton = tempDiv.querySelector(".start-btn") as HTMLButtonElement;
     const arenaButtons = tempDiv.querySelectorAll(".map-selection-btn") as NodeListOf<HTMLButtonElement>;
-    
+    const arenaImage = tempDiv.querySelector('#arena-image') as HTMLImageElement;
     arenaButtons.forEach(button => {
         if (button.dataset.arenaName && button.dataset.arenaName === appState.currentRoom?.arena) {
+            const chosenImagePath = button.dataset.arenaImagePath;
+            if (arenaImage && chosenImagePath) {
+                arenaImage.src = chosenImagePath;
+            }
             button.classList.add("highlighted-arena");
         } else {
             button.classList.remove("highlighted-arena");
