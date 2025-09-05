@@ -12,8 +12,6 @@ let gameIntervalId: ReturnType<typeof setTimeout>;
 let timeRemaining: number = 0;
 export function initGlobalListeners() {
 
-
-
     const app = document.getElementById('app');
 
     app?.addEventListener('click', (event) => {
@@ -133,9 +131,9 @@ export function initGlobalListeners() {
 
     socket.on('player-removed', () => {
         console.log('Player removed from room, updating state.');
-        // Example of updating multiple state properties at once.
-         updateState({ currentRoom: null });
-         renderPage('session-browser', true);
+        updateState({ currentRoom: null });
+        renderPage('session-browser', true);
+        showNotification("You have been removed from session by the Host")
     });
 
 
@@ -143,11 +141,13 @@ export function initGlobalListeners() {
         console.log('Room deleted, navigating back.');
         updateState({ currentRoom: null  });
         renderPage('session-browser', true);
+        showNotification("Room has been deleted")
     });
 
     socket.on('start-game', () => {
         playSound(SOUND_PATHS.startGame);
         renderPage("game", false);
+        showNotification("Game has started")
     })
 
     socket.on("pause", (data?: { timeLeft: number }) => {
@@ -168,10 +168,12 @@ export function initGlobalListeners() {
                 }
             }
         }
+        showNotification("Game has been paused by the Host")
     })
 
     socket.on('restart-game', (roomId) => {
         renderPage("multiplayer-lobby", false, roomId)
+        showNotification("Host has restarted the game!")
     })
     
     socket.on('leaderboard-from-server', (leaderboard: LeaderboardEntry[]) => {
@@ -346,3 +348,22 @@ function pauseTimer() {
   clearInterval(gameIntervalId);
 }
 
+let notificationTimer: ReturnType<typeof setTimeout> | null = null;
+function showNotification(message: string) {
+    console.log("Show notification called")
+
+    const notificationArea = document.getElementById('notification-area');
+    if (notificationArea) {
+
+        if (notificationTimer) {
+            clearTimeout(notificationTimer);
+        }
+        notificationArea.textContent = message;
+        notificationArea.classList.remove("hidden");
+
+        notificationTimer = setTimeout(() => {
+            notificationArea.classList.add("hidden");
+            notificationTimer = null;
+        }, 3000);
+    }
+}

@@ -81,7 +81,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
             console.log("Arena button clicked")
             let chosenArena: string = "";
             if (target.dataset.arenaName) {
-                console.log("Arena found: " + target.dataset.arenaName)
+                console.log("Arena found in HTML: " + target.dataset.arenaName)
                 chosenArena = target.dataset.arenaName;
             }
             if (chosenArena !== "") {

@@ -20,6 +20,18 @@ html, body {
   align-items: center;
 }
 
+#notification-area {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 5px;
+  z-index: 1000;
+}
+
 #timer {
   display: flex;
   position: absolute;
