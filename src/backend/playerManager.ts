@@ -1,7 +1,7 @@
 import { PlayerEntity } from "../utils/playerEntity";
 import { getPlayerStructureCollision } from "./structureManager";
 import { getMatchTimeLeft, getMatchDuration, updateMatchTimer, getCurrentState, setCurrentState, getLeaderboard } from "./gameManager"; 
-import { initializeClientGameoverModal } from "./server";
+import { initializeClientGameoverModal, updateLeaderboard } from "./server";
 
 export const players: Record<string, PlayerEntity> = {};
 export let lastManStanding = false;
@@ -177,6 +177,7 @@ export function update(delta: number) {
             attacker.score += scoreAward;
             console.log(attacker.score)
             console.log(`${attacker.username} gains ${scoreAward} points for eliminating ${player.username}`);
+            updateLeaderboard()
           }
         }
       }

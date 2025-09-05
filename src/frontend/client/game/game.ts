@@ -95,6 +95,8 @@ export async function initMultiplayerListeners() {
     }
   });
 
+  
+
 
   socket.on("state-update", (state) => {
   if (!arena) {
