@@ -47,7 +47,7 @@ export class Structure {
   this.element.style.backgroundSize = "contain";  // keeps image aspect ratio
   this.element.style.backgroundPosition = "center";
     } else { //rect
-      this.element.style.backgroundColor = "#e74c3c";
+      this.element.style.backgroundColor = "#f5a022ff";
     }
 
     this.container.appendChild(this.element);

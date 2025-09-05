@@ -201,7 +201,7 @@ function arenaThree() {
     const rectCirclesR = 0.030;
     const centerBodySpeed = -Math.PI / 4;
     const innerCirclesRadiusFromCenter = 0.15;
-    const outerCirclesRadiusFromCenter = 0.40;
+    const outerCirclesRadiusFromCenter = 0.395;
 
     // Inner orbiting circles (same as arenaTwo)
     addStructure("orbiting-circle-top", {
@@ -260,7 +260,7 @@ function arenaThree() {
         const angleToCenter = pos.angle + Math.PI + Math.PI / 2; // add 90° rotation
         addStructure(`orbiting-rect-${pos.id}`, {
             type: "rectangle",
-            width: 0.01,   // long side now small
+            width: 0.02,   // long side now small
             height: 0.1, // short side now small
             orbitRadius: outerCirclesRadiusFromCenter,
             centerX: 0.5,
