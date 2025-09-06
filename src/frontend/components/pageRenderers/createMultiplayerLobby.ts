@@ -138,13 +138,13 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
     let isHost = room?.hostId === socket.id;
 
     const startButton = tempDiv.querySelector(".start-btn") as HTMLButtonElement;
-    const addButton = tempDiv.querySelector("#add-btn") as HTMLButtonElement;
+    // const addButton = tempDiv.querySelector("#add-btn") as HTMLButtonElement;
     if (isHost) {
         startButton?.classList.remove("hidden");
-        addButton?.classList.remove("hidden");
+        // addButton?.classList.remove("hidden");
     } else {
         startButton?.classList.add("hidden");
-        addButton?.classList.add("hidden");
+        // addButton?.classList.add("hidden");
     }
 
     const playerCountDiv = tempDiv.querySelector('#player-count') as HTMLButtonElement;
