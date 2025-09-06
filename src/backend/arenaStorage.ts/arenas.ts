@@ -12,7 +12,7 @@ function arenaOne() {
         x: 0.5,
         y: 0.5,
         width: 0.025,
-        height: 0.3,
+        height: 0.20,
         angle: 0,
         rotationSpeed: centerBodySpeed, //Math.pi = 180°/sec
     });
@@ -20,7 +20,7 @@ function arenaOne() {
         type: "rectangle",
         x: 0.5,
         y: 0.5,
-        width: 0.3,
+        width: 0.20,
         height: 0.025,
         angle: 0,
         rotationSpeed: centerBodySpeed, //Math.pi = 180°/sec
