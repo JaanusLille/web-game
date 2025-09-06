@@ -1,5 +1,5 @@
 import type { RoomEntity } from "../../../backend/types";
-import { socket } from "../../client/network/socket";
+import { socket } from "../../network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
 import type { PageSetup } from "../utils/pageSetup";

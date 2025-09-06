@@ -1,6 +1,6 @@
 import type { LeaderboardEntry } from "../../../backend/types";
 import type { RoomEntity } from "../../../backend/types";
-import { socket } from "../../client/network/socket";
+import { socket } from "../../network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";
 import { playDefaultMusic, playMenuClickSound, playStartGameAudio, stopDefaultMusic } from "../utils/menuSounds";
 import { goBack } from "../utils/pageHistory";

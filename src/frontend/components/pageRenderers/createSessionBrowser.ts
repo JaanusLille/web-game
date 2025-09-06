@@ -1,4 +1,4 @@
-import { socket } from "../../client/network/socket";
+import { socket } from "../../network/socket";
 import { renderPage } from "../utils/renderPage";
 import { fetchHTML } from "../utils/fetchHTML";
 import type { PageSetup } from "../utils/pageSetup";

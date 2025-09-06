@@ -2,7 +2,7 @@
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
 import { playSong, stopSong } from "./utils/sound";
-import { socket } from "../network/socket";
+import { socket } from "../../network/socket";
 import { Player } from "./player-client";
 import { Structure } from "./structure-client";
 import { setupControls } from "./controls/controls";
