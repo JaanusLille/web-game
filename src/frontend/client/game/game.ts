@@ -105,7 +105,6 @@ export async function initMultiplayerListeners() {
   }
   const serverPlayers = state.players;
   const serverStructures = state.structures;
-    console.log(state.players)
     // console.log(state.structures)
   // --- players ---
   for (const serverPlayer of serverPlayers) {

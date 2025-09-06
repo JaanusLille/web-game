@@ -10,8 +10,7 @@ function gameLoop(timestamp: number) {
     const delta = (timestamp - lastTimeStamp) / 1000;
     lastTimeStamp = timestamp;
 
-    fps = 1 / delta; 
-    console.log("FPS:", Math.round(fps));
+    fps = 1 / delta;
 
     updateCollisions();
 
