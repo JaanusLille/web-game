@@ -1,8 +1,37 @@
-# Sumo Showdown: The Last One Standing
+# SUMO WARRIOR: ULTIMATE SHOWDOWN
 
-!(https://i.imgur.com/your-image-url.png)
+A frantic, real-time multiplayer game where you control a sumo wrestler and
+fight to be the last one in the ring. Push, dodge, and outmaneuver your
+opponents to become the ultimate champion! This game was created to provide
+a fun, engaging, and competitive experience for up to four players using only
+standard web technologies, with a special focus on performance and seamless
+real-time interaction.
 
-A frantic, real-time multiplayer game where you control a sumo wrestler and fight to be the last one in the ring. Push, dodge, and outmaneuver your opponents to become the ultimate champion! This game was created to provide a fun, engaging, and competitive experience for up to four players using only standard web technologies, with a special focus on performance and seamless real-time interaction.
+<pre>
+                  +%.                   
+      .         --:-%#=                 
+                .==--%-                 
+                -----=-::.....          
+                ..+====------=---:-.    
+              .---====-----=====------. 
+          . .:-========::::-===:.---==. 
+           :--====--======------====.   
+        =---====. -=-------====..   .   
+  ---.-----==*    --::::::--==-.      . 
+=------===..      .=:::::::-=+...       
+ .  .       .-:::-.---=====+.   .::-:   
+         :-------=   . .        #-::::- 
+ .      .---------.  .  .-    .+%-=----.
+.        =----=..=-*   :    :*+++--=--= 
+          ----=  -++++****++--=-+-==-== 
+          ----= .-++++++++++++++++-=-== 
+         . ---= .-+++++++++++++--.====. 
+   .       +--.     .----+--.    .==-=  
+           .---                  .=--   
+        .------           .      .=--.  
+                                  ==----
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+</pre>
 
 ---
 
