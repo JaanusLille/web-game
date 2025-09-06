@@ -138,10 +138,10 @@ export function initGlobalListeners() {
         showNotification("Host left - room has been deleted")
     });
 
-    socket.on('start-game', () => {
+    socket.on('start-game', (roomId) => {
         stopDefaultMusic();
         playStartGameAudio();
-        renderPage("game", false);
+        renderPage("game", false, roomId);
     })
 
     socket.on("pause", (data?: { timeLeft: number }) => {
