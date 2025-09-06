@@ -20,7 +20,6 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     if (currentPageCleanup) {
         currentPageCleanup();
     }
-    
 
     //Check if the requested page is already written in history, if it isn't, record it
     if (addToHistory && pageHistory[pageHistory.length - 1] !== pageName) {
@@ -88,6 +87,7 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
     }
     
     if (pageName === 'game') {
-        await startGame();
+        if (!roomId) throw new Error("Cannot start game without a roomId");
+        await startGame(roomId);
     }
 }

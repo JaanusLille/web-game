@@ -23,10 +23,12 @@ let arena: HTMLDivElement;
 
 
 
-export async function startGame() {
+export async function startGame(roomId: string) {
   arena = document.getElementById("game-container")! as HTMLDivElement;
   if (!arena) throw new Error("Arena not found in DOM");
   await initMultiplayerListeners();   // 🔑 make sure listeners are in place
+  socket.emit("ready-for-player-data", roomId);
+  console.log("here!")
   setCurrentState("playing");
   startGameLoop();
   playSong("/src/assets/sounds/taiko-percussion-loop-preparation-for-action-355034.mp3", { loop: true, volume: 1 });
@@ -103,7 +105,7 @@ export async function initMultiplayerListeners() {
   }
   const serverPlayers = state.players;
   const serverStructures = state.structures;
-    //console.log(state.players)
+    console.log(state.players)
     // console.log(state.structures)
   // --- players ---
   for (const serverPlayer of serverPlayers) {
@@ -116,6 +118,7 @@ export async function initMultiplayerListeners() {
     //     //initialize controls only for local player
     //   }
     }
+
 
     //Sync all players
     player.syncFromServer(serverPlayer);

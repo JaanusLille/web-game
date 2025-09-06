@@ -25,6 +25,7 @@ const io = new Server(httpServer, {
   cors: { origin: "*" },
 });
 export let playerCounter: number = 0;
+const playerReadiness: Record<string, boolean> = {};
 io.on("connection", (socket) => {
 
   playerCounter++;
@@ -75,22 +76,36 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     loadArena(room.arena);
     setCurrentState("playing");
     room.status = "playing";
+    
 
-    io.to(roomId).emit("start-game");
-    /**TODO : Find better solution for making sure that playes don't miss that emit */
-    setTimeout(() => {
-      room.players.forEach((player, idx) => {
-        if (!players[player.id]) addPlayer(player.id, player.name);
-        const p = players[player.id];
-        io.to(player.id).emit("current-player", {...p, index: idx,}
-        );
-      });
-      startServerTimer()
+    io.to(roomId).emit("start-game", roomId);
 
-    }, 300);
-
-    console.log(`Game started in room ${roomId}`);
+  // mark all players as not ready yet
+  room.players.forEach((p) => {
+    playerReadiness[p.id] = false;
   });
+});
+
+// Each client will send this when their listeners/UI are ready
+socket.on("ready-for-player-data", (roomId) => {
+  const room = gameRooms.get(roomId);
+  if (!room) return;
+
+  playerReadiness[socket.id] = true;
+
+  // Check if everyone in the room is ready
+  const allReady = room.players.every((p) => playerReadiness[p.id]);
+  console.log(allReady)
+  if (allReady) {
+    console.log(allReady)
+    room.players.forEach((player, idx) => {
+      if (!players[player.id]) addPlayer(player.id, player.name);
+      const p = players[player.id];
+      io.to(player.id).emit("current-player", { ...p, index: idx });
+    });
+    startServerTimer();
+  }
+});
 
   // Gameplay input only if inside active room
   socket.on("player-controls", (data) => {
@@ -125,8 +140,8 @@ menuSockets(io, gameRooms, sessionCounter, socket);
   socket.on('arena-chosen', ({ newArena, roomId}) => {
     const room = gameRooms.get(roomId);
     if (!room) return;
+    console.log("Arena change received: " + newArena)
     room.arena = newArena;
-    io.to(roomId).emit("arena-confirmed", room);
   })
 
 socket.on("restart-game-request", (roomId) => {
