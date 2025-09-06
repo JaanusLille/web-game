@@ -1,4 +1,4 @@
-# SUMO WARRIOR: ULTIMATE SHOWDOWN
+# SUMO ARENA: ULTIMATE SHOWDOWN
 
 A frantic, real-time multiplayer game where you control a sumo wrestler and
 fight to be the last one in the ring. Push, dodge, and outmaneuver your
