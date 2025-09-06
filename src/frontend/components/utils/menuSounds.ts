@@ -8,9 +8,9 @@ const SOUND_PATHS = {
   // gameStart: '../assets/sounds/game-start.mp3',
 };
 
-const menuClickAudio = new Audio(SOUND_PATHS.menuClick);
-const startGameAudio = new Audio(SOUND_PATHS.startGame);
-const defaultMusic = new Audio(SOUND_PATHS.defaultMusic);
+let menuClickAudio: HTMLAudioElement = new Audio(SOUND_PATHS.menuClick);
+let startGameAudio: HTMLAudioElement = new Audio(SOUND_PATHS.startGame);
+let defaultMusic: HTMLAudioElement | null = new Audio(SOUND_PATHS.defaultMusic);
 
 export function playMenuClickSound(): void {
   try {
@@ -32,10 +32,19 @@ export function playStartGameAudio(): void {
 
 export function playDefaultMusic(loop: boolean): void {
   try {
-    defaultMusic.volume = Math.min(1.0, Math.max(0.0, appState.soundVolume));
-    defaultMusic.loop = loop;
-    defaultMusic.play().catch(e => console.error("Error playing sound:", e));
+    if (defaultMusic) {
+      defaultMusic.volume = Math.min(1.0, Math.max(0.0, appState.soundVolume));
+      defaultMusic.loop = loop;
+      defaultMusic.play().catch(e => console.error("Error playing sound:", e));
+    }
   } catch (e) {
     console.error("Failed to play sound:", e);
   }
+}
+
+export function stopDefaultMusic() {
+    if(defaultMusic) {
+        defaultMusic.pause();
+        defaultMusic.currentTime = 0;
+    }
 }

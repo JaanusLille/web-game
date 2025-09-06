@@ -3,6 +3,7 @@ import type { RoomEntity } from "../types";
 import { type PlayerNetData } from "../../utils/playerEntity";
 import type { GameState } from "../../frontend/client/game/state/gameState";
 import { isNameTaken } from "../../frontend/components/utils/isNameTaken";
+import { broadcastSessionsList } from "../server";
 
 export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntity>, sessionCounter: { value: number }, socket: Socket) {
     
@@ -72,23 +73,20 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
                 lastMouseX: 0,
                 lastMouseY: 0,
                 }
-            const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState, arena: "arena1"}
+            const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState, arena: "arenaDefault"}
             gameRooms.set(createdRoom.id, createdRoom);
             sessionCounter.value++;
-            console.log(`Room created, rooms available: ${gameRooms.size}`);
-            console.log(`roomId is: ${createdRoom.id}`)
+            console.log(`Room created, rooms in backend: ${gameRooms.size}`);
             socket.join(createdRoom.id);
             const roomId = createdRoom.id;
             console.log(`Socket ${socket.id} (player: ${playerName}) joined room ${roomId}`);
             socket.emit("create-room-response", createdRoom);
 
-            const serializableGameRooms = Object.fromEntries(gameRooms);
-            io.emit("sessions-list-update", serializableGameRooms)
+            broadcastSessionsList();
         })
 
         socket.on("sessions-list-request", () => {
-            const serializableGameRooms = Object.fromEntries(gameRooms);
-            socket.emit("sessions-list-update",(serializableGameRooms))
+            broadcastSessionsList();
         })
 
         socket.on("current-room-data-request", (roomId:string) => {
@@ -105,17 +103,16 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             console.log(`Room deleted, rooms available: ${gameRooms.size}`);
             io.to(roomId).emit('room-delete-response', roomId);
 
-            const serializableGameRooms = Object.fromEntries(gameRooms);
-            io.emit("sessions-list-update",(serializableGameRooms))
+            broadcastSessionsList();
         })
 
-        socket.on("remove-player-request", (currentRoomId: string, playerId: string) => {
-            console.log(`Remove player request received in room ${currentRoomId}`)
-            removePlayerFromRoom(currentRoomId, playerId);
+        socket.on("remove-player-request", ({ roomId, playerId, action })  => {
+            console.log(`Remove player request received in room ${roomId}`)
+            removePlayerFromRoom(roomId, playerId, action);
         })
 
 
-    function removePlayerFromRoom (roomId: string, playerId: string) {
+    function removePlayerFromRoom (roomId: string, playerId: string, action: string) {
         const currentRoom = gameRooms.get(roomId)
         const removedPlayer = currentRoom?.players.find(player => player.id === playerId)
         if (currentRoom) {
@@ -123,25 +120,32 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const removedPlayerSocket = io.sockets.sockets.get(playerId);
             if (removedPlayerSocket) {
                 removedPlayerSocket.leave(roomId);
-                removedPlayerSocket.emit('player-removed');
+                removedPlayerSocket.emit('player-removed', action);
             }
 
             currentRoom.players = currentRoom.players.filter(player => player.id !== playerId);
-            console.log(`Socket ${playerId} (player: ${removedPlayer?.name}) has left the room ${roomId}`);
+            if (action === 'kick') {
+                console.log(`Socket ${playerId} (player: ${removedPlayer?.name}) has been kicked from the room ${roomId}`);
+            } else {
+                console.log(`Socket ${playerId} (player: ${removedPlayer?.name}) has left the room ${roomId}`);
+            }
+
+            if (action === 'disband') {
+                console.log(`Room ${roomId} was disbanded`)
+            }
+
             
             if (currentRoom.players.length === 0) {
                 gameRooms.delete(roomId);
                 console.log(`Room ${roomId} deleted (empty).`);
 
-                io.emit("sessions-list-update", Object.fromEntries(gameRooms));
+                broadcastSessionsList();
                 return;
             }
             /**If room is not empty, update room*/
             io.to(roomId).emit('room-update', currentRoom);
 
-            const serializableGameRooms = Object.fromEntries(gameRooms);
-            io.emit("sessions-list-update",(serializableGameRooms))
-
+            broadcastSessionsList();
         } else {
             console.log("Couldn't find a room to remove a player from (menuSockets)")
         }
