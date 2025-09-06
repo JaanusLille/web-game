@@ -46,3 +46,49 @@ A frantic, real-time multiplayer game where you control a sumo wrestler and figh
 
 To ensure a smooth gaming experience, special care was taken to prevent "jank" and maintain a constant 60 FPS. The game relies on **`requestAnimationFrame`** for rendering, ensuring animations are synchronized with the browser's refresh rate. For optimization we made sure to
 keep the rendering clean, by removing unused and duplicate resources, thus keeping memory usage low and as efficient as possible.
+
+## 🛠️ Installation
+
+Follow these steps to set up the servers and run the game online.
+
+1.  **Install Dependencies:** In your terminal, navigate to the project's root directory and run `npm install` to install the required packages.
+2.  **Set up ngrok:** You'll need to have ngrok installed and configured to create a public URL for your server.
+3.  **Prepare and Activate Tunneling:**
+    - First get your ngrok authtoken by typing `ngrok config edit`. Copy your local authtoken.
+      The authtoken looks something like this inside the config file, copy this value:
+    ```
+    agent:
+        authtoken: 2snWKN0XE6huPJl9SNlm7jxb7oG_2FznLcVgmFUTd5W4v2y9E
+    ```
+    - Open `ngrok.yml` in root directory and change the authtoken in there to yours and save.
+    - Once swapped, run `ngrok start --config ngrok.yml --all` to start the tunneling service.
+4.  **Update Frontend:**
+
+    - Copy the ngrok-provided backend URL and use it to replace the local socket address in your frontend's network folder `const URL = "http://localhost:3000";` <- swap this to ngrok tunneled backend URL.
+    - Allow access to the frontend by configuring vite.config.js by modifying the .env file
+      in root, changing `VITE_NGROK_URL=<your frontend tunneled URL here>`, keep in mind not to include the protocol (`https://` part of the URL) in the `VITE_NGROK_URL`.
+
+5.  **Start the servers:**
+
+- In root folder, have two terminals open and in one run the following command to start the frontend server:
+
+```
+npm run dev
+```
+
+- In the same location, but the other terminal, run the following command to start the backend server:
+
+```
+npm run server
+```
+
+6.  **Share the URL:**
+
+- Distribute the final tunneled frontend URL to other players so they can join and play.
+- The host can play on their localhost machine if they want.
+
+## **Extra**:
+
+You can omit setting up ngrok tunneling if you want to test locally, by having the default
+socket URL value inside frontend/network/socket.ts `const URL = "http://localhost:3000";`.
+Then after having installed dependencies, run the frontend in one terminal and backend in the other and open http://localhost:5173/ and you can test the game locally.
