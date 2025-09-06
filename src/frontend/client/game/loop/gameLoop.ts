@@ -5,18 +5,19 @@ import { frontendPlayers } from "../game";
 
 
 let lastTimeStamp = performance.now();
-
+let fps = 0;
 function gameLoop(timestamp: number) {
     const delta = (timestamp - lastTimeStamp) / 1000;
     lastTimeStamp = timestamp;
 
+    fps = 1 / delta; 
+    console.log("FPS:", Math.round(fps));
 
     updateCollisions();
 
     if (getCurrentState() === "playing") {
         requestAnimationFrame(gameLoop);
     }
-    
 }
 
 function updateCollisions() {
