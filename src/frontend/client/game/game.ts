@@ -26,7 +26,7 @@ let arena: HTMLDivElement;
 export async function startGame(roomId: string) {
   arena = document.getElementById("game-container")! as HTMLDivElement;
   if (!arena) throw new Error("Arena not found in DOM");
-  await initMultiplayerListeners();   // 🔑 make sure listeners are in place
+  await initMultiplayerListeners();   //  make sure listeners are in place
   socket.emit("ready-for-player-data", roomId);
   console.log("here!")
   setCurrentState("playing");

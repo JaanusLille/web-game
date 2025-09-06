@@ -114,7 +114,6 @@ export class StructureEntity {
         const closestY = Math.max(-halfHeight, Math.min(localY, halfHeight));
 
         /**Collision check
-         * 
          * We find vector from closest point to player,
          * get squared distance from rect to player.
          */
@@ -128,9 +127,7 @@ export class StructureEntity {
             const penetration = playerRadius - dist;
 
             /**Compute normal vector to figure out which rectangle edge collision is on 
-             * 
              * epsilon is used to add tiny tolerance to avoid floating point errors. 
-             * 
              * if the collision is at a rectangle corner, normal is the vector from closest point to player
             */
             let normalX = 0;
