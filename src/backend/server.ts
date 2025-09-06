@@ -150,6 +150,8 @@ socket.on("ready-for-player-data", (roomId) => {
     if (!room) return;
     console.log("Arena change received: " + newArena)
     room.arena = newArena;
+    console.log("Emitting new room for arena highlight")
+    io.to(roomId).emit('arena-confirmed', room)
   })
 
 socket.on("restart-game-request", (roomId) => {

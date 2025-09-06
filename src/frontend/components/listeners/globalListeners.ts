@@ -94,6 +94,7 @@ export function initGlobalListeners() {
     //////////////////////////////////// Lobby
 
     socket.on('arena-confirmed', ( roomData: RoomEntity ) => {
+        console.log("Arena socket received from server")
         const arenaButtons = document.querySelectorAll(".map-selection-btn") as NodeListOf<HTMLButtonElement>;
         const arenaImage = document.getElementById('arena-image') as HTMLImageElement;
         arenaButtons.forEach(button => {
