@@ -43,7 +43,7 @@ real-time interaction.
 
 ## ✨ Features
 
-- **Real-time Multiplayer:** Engage in simultaneous, real-time combat against 2 to 4 players. There are no turns—everyone can act at the same time.
+- **Real-time Multiplayer:** Engage in simultaneous, real-time combat against 2 to 4 players. There are no turns - everyone can act at the same time.  
 - **DOM-Based Graphics:** Experience a jank-free 60 FPS gameplay rendered entirely using **DOM elements**, sidestepping the use of the canvas element while maintaining smooth, responsive animation.
 - **Player Hosting System:** One player acts as the host, with full control over the game session. The host can manage players, select maps, and start the game. If the host leaves, the game ends.
 - **Keyboard Controls:** Use your keyboard to control your sumo wrestler with smooth, responsive, and lag-free input.
