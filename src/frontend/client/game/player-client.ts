@@ -14,7 +14,7 @@ export class Player extends PlayerEntity {
   private lastBounceTime = 0;
   private bounceCooldown = 500;
   private hasPlayedOutSound = false;
-  private initialized = false; // 🔹 new flag
+  private initialized = false; //  new flag
 
   constructor(
     id: string,
