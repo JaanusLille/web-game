@@ -75,10 +75,8 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     loadArena(room.arena);
     setCurrentState("playing");
     room.status = "playing";
-    
 
     io.to(roomId).emit("start-game");
-
     /**TODO : Find better solution for making sure that playes don't miss that emit */
     setTimeout(() => {
       room.players.forEach((player, idx) => {

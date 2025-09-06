@@ -14,19 +14,18 @@ export let frontendStructures: Record<string, Structure> = {};
 
 let arena: HTMLDivElement;
 
-const startingPositions = [ // Unused atm
-    { x: 0.25, y: 0.25 }, // Top-left
-    { x: 0.25, y: 0.75 }, // Bottom-left
-    { x: 0.75, y: 0.25 }, // Top-right
-    { x: 0.75, y: 0.75 }, // Bottom-right
-];
+// const startingPositions = [ // Unused atm
+//     { x: 0.25, y: 0.25 }, // Top-left
+//     { x: 0.25, y: 0.75 }, // Bottom-left
+//     { x: 0.75, y: 0.25 }, // Top-right
+//     { x: 0.75, y: 0.75 }, // Bottom-right
+// ];
 
 
 
 export async function startGame() {
   arena = document.getElementById("game-container")! as HTMLDivElement;
   if (!arena) throw new Error("Arena not found in DOM");
-
   await initMultiplayerListeners();   // 🔑 make sure listeners are in place
   setCurrentState("playing");
   startGameLoop();

@@ -54,6 +54,9 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
 
         //socket.emit('create-room-request', socket.id, currentName) in createSessionBrowser.ts @105
         socket.on("create-room-request", (creatorId, playerName?) => {
+            if (gameRooms.size >= 1) {
+                return;
+            }
             const hostPlayer = {
                 id: creatorId,
                 name: playerName || "Player " + 1,
@@ -69,7 +72,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
                 lastMouseX: 0,
                 lastMouseY: 0,
                 }
-            const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState}
+            const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState, arena: "arena1"}
             gameRooms.set(createdRoom.id, createdRoom);
             sessionCounter.value++;
             console.log(`Room created, rooms available: ${gameRooms.size}`);

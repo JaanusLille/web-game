@@ -26,6 +26,11 @@ export async function createSessionBrowser(): Promise<PageSetup> {
                 sessionList.innerHTML = '';
             }
         }
+        if (state.gameRooms.size >= 1) {
+            createButton.classList.add("disabled");
+        } else {
+            createButton.classList.remove("disabled");
+        }
 
         let validSessions: number = 0;
         //gameRooms.values() gives the values of each key inside  the map
@@ -98,7 +103,7 @@ export async function createSessionBrowser(): Promise<PageSetup> {
 
     
     function onCreate() {
-        if (!socket.connected || !appState.currentUsername) {
+        if (!socket.connected || !appState.currentUsername || appState.gameRooms.size >= 1) {
             return
         }
         console.log("Create clicked")
