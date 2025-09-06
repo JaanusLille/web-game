@@ -270,8 +270,13 @@ function arenaThree() {
         });
     }
 }
+
+function arenaDefault() {
+    //No structures
+}
 export const Arenas: Record<string, () => void> = {
-  arena1: arenaOne,
-  arena2: arenaTwo,
-  arena3: arenaThree
+    arenaDefault: arenaDefault,
+    arena1: arenaOne,
+    arena2: arenaTwo,
+    arena3: arenaThree
 };

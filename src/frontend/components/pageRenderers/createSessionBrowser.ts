@@ -1,4 +1,4 @@
-import { socket } from "../../client/network/socket";
+import { socket } from "../../network/socket";
 import { renderPage } from "../utils/renderPage";
 import { fetchHTML } from "../utils/fetchHTML";
 import type { PageSetup } from "../utils/pageSetup";
@@ -26,65 +26,58 @@ export async function createSessionBrowser(): Promise<PageSetup> {
                 sessionList.innerHTML = '';
             }
         }
-        if (state.gameRooms.size >= 1) {
-            createButton.classList.add("disabled");
-        } else {
-            createButton.classList.remove("disabled");
-        }
 
-        let validSessions: number = 0;
         //gameRooms.values() gives the values of each key inside  the map
+        // This method is the way it is only because we are using a single session at once,
+        // otherwise we would filter and only fetch rooms that are in menu status(joinable)
         for (const room of state.gameRooms.values()) {
-            if (room.status === "menu") {
-                validSessions++;
-                const sessionCard = document.createElement('div')
-                sessionCard.id = room.id
-                sessionCard.classList.add("session");
+            const sessionCard = document.createElement('div')
+            sessionCard.id = room.id
+            sessionCard.classList.add("session");
 
-                const sessionName = document.createElement('div');
-                sessionName.textContent = room.roomName
+            const sessionName = document.createElement('div');
+            sessionName.textContent = room.roomName
 
-                const playerAmount = document.createElement('div');
-                playerAmount.classList.add("players-in-session");
-                playerAmount.textContent = room.players.length + "/4 players";
+            const playerAmount = document.createElement('div');
+            playerAmount.classList.add("players-in-session");
+            playerAmount.textContent = room.players.length + "/4 players";
 
-                const roomStatus = document.createElement('div');
-                roomStatus.classList.add('session-status');
-                roomStatus.textContent = room.status;
+            const roomStatus = document.createElement('div');
+            roomStatus.classList.add('session-status');
+            roomStatus.textContent = room.status;
 
-                const joinButton = document.createElement('button');
-                joinButton.classList.add('join-session-btn');
-                joinButton.textContent = "Join";
-                if (room.players.length === 4) {
-                    joinButton.classList.add('disabled');
-                    joinButton.disabled = true;
-                } else {
-                    joinButton.classList.remove('disabled');
-                    joinButton.disabled = false;
-                }
+            const joinButton = document.createElement('button');
+            joinButton.classList.add('join-session-btn');
+            joinButton.textContent = "Join";
+            if (room.players.length === 4 || room.status !== "menu") {
+                joinButton.classList.add('disabled');
+                joinButton.disabled = true;
+            } else {
+                joinButton.classList.remove('disabled');
+                joinButton.disabled = false;
+            }
 
-                sessionCard.appendChild(sessionName);
-                sessionCard.appendChild(playerAmount);
-                sessionCard.appendChild(roomStatus);
-                sessionCard.appendChild(joinButton);
+            sessionCard.appendChild(sessionName);
+            sessionCard.appendChild(playerAmount);
+            sessionCard.appendChild(roomStatus);
+            sessionCard.appendChild(joinButton);
 
-                sessionList?.appendChild(sessionCard);
-                }
+            sessionList?.appendChild(sessionCard);
         }
-        if (validSessions === 0) {
-            const notification = document.createElement("h1");
-            notification.id = "session-notification";
-            notification.textContent = `No sessions available yet`
-            sessionList.appendChild(notification);
-        } else {
-            const sessionCounter = document.getElementById("session-counter");
-            if (sessionCounter) {
-                if (validSessions === 1) {
-                    sessionCounter.textContent = validSessions + " session available"
-                } else {
-                    sessionCounter.textContent = validSessions + " sessions available"
-                }
-                
+        const sessionCounter = document.getElementById("session-counter");
+        if (sessionCounter) {
+            if (state.validRoomsCount === 0) {
+                sessionCounter.textContent = '';
+                const notification = document.createElement("h1");
+                notification.id = "session-notification";
+                notification.textContent = `No sessions available yet`
+                sessionList.appendChild(notification);
+                createButton.classList.remove("disabled");
+            } else if (state.validRoomsCount > 0) {
+                    if (state.validRoomsCount >= 1) {
+                        sessionCounter.textContent = state.validRoomsCount + " session available"
+                        createButton.classList.add("disabled");
+                    }
             }
         }
     });
@@ -103,7 +96,7 @@ export async function createSessionBrowser(): Promise<PageSetup> {
 
     
     function onCreate() {
-        if (!socket.connected || !appState.currentUsername || appState.gameRooms.size >= 1) {
+        if (!socket.connected || !appState.currentUsername || appState.validRoomsCount >= 1) {
             return
         }
         console.log("Create clicked")

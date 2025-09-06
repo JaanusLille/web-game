@@ -11,11 +11,17 @@ import type { LeaderboardEntry, RoomEntity } from "./types";
 
 
 /////////////////////////////////////////////////////////////////////////////////////
-// ONE ROOM ONLY
 let sessionCounter = { value: 1 };
 
 export const gameRooms: Map<string, RoomEntity> = new Map();
 let activeRoomId: string | null = null; // only one session
+
+export function broadcastSessionsList() {
+    const serializableGameRooms = Object.fromEntries(gameRooms);
+
+    io.emit("sessions-list-update", serializableGameRooms);
+    io.emit("menu-sessions-count-update", gameRooms.size);
+}
 
 /////////////////////////////////////////////////////////////////////////////////////
 // SERVER CREATION
@@ -77,6 +83,8 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     setCurrentState("playing");
     room.status = "playing";
     
+    broadcastSessionsList()
+
 
     io.to(roomId).emit("start-game", roomId);
 
@@ -142,6 +150,8 @@ socket.on("ready-for-player-data", (roomId) => {
     if (!room) return;
     console.log("Arena change received: " + newArena)
     room.arena = newArena;
+    console.log("Emitting new room for arena highlight")
+    io.to(roomId).emit('arena-confirmed', room)
   })
 
 socket.on("restart-game-request", (roomId) => {
@@ -159,6 +169,7 @@ socket.on("restart-game-request", (roomId) => {
   //   return;
   // }
   room.status = "menu";
+  broadcastSessionsList();
   io.to(roomId).emit("restart-game", roomId);
 });
 
@@ -180,8 +191,7 @@ socket.on("restart-game-request", (roomId) => {
             } else {
                 io.to(roomId).emit("room-update", room);
             }
-
-            io.emit("sessions-list-update", Object.fromEntries(gameRooms));
+            broadcastSessionsList();
         }
     });
   });
@@ -240,13 +250,17 @@ export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[
   io.to(finishedRoomId).emit("gameover", leaderboardData);
 
   
-
+  const room = gameRooms.get(finishedRoomId);
+  if (room) {
+      room.status = "gameover";
+  }
+  
   activeRoomId = null;
   resetPlayers()
   resetStructures()
   resetMatchTimer(60);
-  setCurrentState("menu");
-  
+  setCurrentState("gameover");
+  broadcastSessionsList();
 
   // const room = gameRooms.get(finishedRoomId);
   // if (room) {

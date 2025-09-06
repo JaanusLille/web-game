@@ -1,5 +1,5 @@
 import type { RoomEntity } from "../../../backend/types";
-import { socket } from "../../client/network/socket";
+import { socket } from "../../network/socket";
 import { addFakePlayerToRoom } from "../utils/fakePlayerAdder";
 import { fetchHTML } from "../utils/fetchHTML";
 import type { PageSetup } from "../utils/pageSetup";
@@ -65,7 +65,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
             confirmModal.classList.remove('hidden');
         } else {
             confirmModal.classList.add('hidden');
-            socket.emit('remove-player-request', roomId, socket.id);
+            socket.emit('remove-player-request', { roomId: roomId, playerId: socket.id, action: "disband"});
         }
     };
     
@@ -76,7 +76,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
             const playerListing = target.closest('.lobby-player')
             if (playerListing) {
                 console.log("PlayerId to remove is found and valid")
-                socket.emit("remove-player-request", appState.currentRoom?.id, playerListing.id);
+                socket.emit("remove-player-request", { roomId: appState.currentRoom?.id, playerId: playerListing.id, action: "kick" });
             } else {
                 console.log("No playerID found to remove")
             }

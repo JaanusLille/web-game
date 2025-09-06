@@ -1,5 +1,5 @@
 import type { Player } from "../player-client";
-import { socket } from "../../network/socket";
+import { socket } from "../../../network/socket";
 import { appState } from "../../../../utils/appState";
 
 const MAX_CHARGE = 500; /**Should remove this constant from client */ 

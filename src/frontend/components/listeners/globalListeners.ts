@@ -1,8 +1,8 @@
 import type { LeaderboardEntry } from "../../../backend/types";
 import type { RoomEntity } from "../../../backend/types";
-import { socket } from "../../client/network/socket";
+import { socket } from "../../network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";
-import { playDefaultMusic, playMenuClickSound, playStartGameAudio } from "../utils/menuSounds";
+import { playDefaultMusic, playMenuClickSound, playStartGameAudio, stopDefaultMusic } from "../utils/menuSounds";
 import { goBack } from "../utils/pageHistory";
 import { renderPage } from "../utils/renderPage";
 import { appState, updateState } from "./stateManager";
@@ -21,6 +21,7 @@ export function initGlobalListeners() {
             if (target.classList.contains('back-btn')) {
                 goBack();
             } else if (target.classList.contains('exit-btn')) {
+                socket.emit("remove-player-request", { roomId: appState.currentRoom?.id, playerId: socket.id, action: "leave" });
                 updateState({ currentRoom: null });
                 renderPage('front-page');
                 playDefaultMusic(true);
@@ -93,6 +94,7 @@ export function initGlobalListeners() {
     //////////////////////////////////// Lobby
 
     socket.on('arena-confirmed', ( roomData: RoomEntity ) => {
+        console.log("Arena socket received from server")
         const arenaButtons = document.querySelectorAll(".map-selection-btn") as NodeListOf<HTMLButtonElement>;
         const arenaImage = document.getElementById('arena-image') as HTMLImageElement;
         arenaButtons.forEach(button => {
@@ -117,11 +119,16 @@ export function initGlobalListeners() {
         updateState({ gameRooms: updatedGameRooms, currentRoom: updatedRoom });
     });
 
-    socket.on('player-removed', () => {
-        console.log('Player removed from room, updating state.');
+    socket.on('player-removed', (action: string) => {
         updateState({ currentRoom: null });
         renderPage('session-browser', true);
-        showNotification("You have been kicked from the room")
+        if (action === 'kick') {
+            showNotification("You have been kicked from the room")
+        } else if (action === 'disband'){
+            showNotification("The room was disbanded")
+        } else {
+            showNotification("You have left the room")
+        }
     });
 
 
@@ -133,6 +140,7 @@ export function initGlobalListeners() {
     });
 
     socket.on('start-game', (roomId) => {
+        stopDefaultMusic();
         playStartGameAudio();
         renderPage("game", false, roomId);
     })
@@ -169,6 +177,10 @@ export function initGlobalListeners() {
     socket.on('restart-game', (roomId) => {
         renderPage("multiplayer-lobby", false, roomId)
         showNotification("Host has restarted the game!")
+    })
+
+    socket.on("menu-sessions-count-update", (validSessions: number) => {
+        updateState({validRoomsCount: validSessions});
     })
     
     socket.on('leaderboard-from-server', (leaderboard: LeaderboardEntry[]) => {
@@ -292,13 +304,10 @@ function renderWinScreen(leaderboardData: LeaderboardEntry[], coloursArray: stri
             finishList.appendChild(pointsText);
             finishList.appendChild(allPlayers);
             setTimeout(() => {
-                console.log("Host ID before checking rematch button " + hostPlayerId)
                 if (hostPlayerId === socket.id) {
                     setRematchButtonVisibility(true);
-                    console.log("Added visible to rematchButton")
                 } else {
                     setRematchButtonVisibility(false);
-                    console.log("Removed visibility from rematchButton")
                 }
             }, 100)
         }
