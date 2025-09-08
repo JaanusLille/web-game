@@ -45,11 +45,11 @@
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     width: 30vw;
-    min-width: 300px;
+    min-width: 500px;
     height: 40vw;
-    min-height: 400px;
+    min-height: 600px;
     text-align: center;
-    overflow: auto;
+    overflow: hidden;
     box-sizing: border-box;
 }
 
@@ -67,7 +67,7 @@
 }
 
 #front-page-container h1 {
-    font-size: 2em;
+    font-size: x-large;
     margin-bottom: 10px;
     color: #ffb517;
 }
@@ -179,6 +179,7 @@ label {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    font-size: 0.7em;
 }
 
 .invalid-input {
@@ -280,11 +281,11 @@ h1 {
 #create-session-btn,
 .join-session-btn {
     padding: 1% 2%;
-    height: 5vh;
-    width: 7vw;
+    height: 40px;
+    width: 80px;
     border: none;
     border-radius: 5px;
-    font-size: 1em;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.1s ease;
@@ -300,8 +301,6 @@ h1 {
 .join-session-btn {
     background-color: #d65b35;
     color: #fff;
-    height: 4vh;
-    width: 5vw;
 }
 
 #create-session-btn:hover,
@@ -453,7 +452,7 @@ h1 {
     height: 100%;
     width: 100%;
     padding: 2%;
-    font-size: 1em;
+    font-size: 14px;
     border-radius: 5%;
     cursor: pointer;
     font-weight: bold;
@@ -620,8 +619,8 @@ h1 {
 }
 
 #pause-options button {
-    width: 8vw;
-    height: 4vw;
+    width: 80px;
+    height: 50px;
     padding: 8px 12px;
     font-size: 0.8em;
     font-weight: bold;

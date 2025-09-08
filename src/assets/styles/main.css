@@ -82,7 +82,7 @@ html, body {
   top: 0;
   left: 0;
   padding: 1.5%;
-  font-size: 1.1vw;
+  font-size: 16px;
   background-color: rgba(0, 0, 0, 0.5);
   color: white;
   border-radius: 5px;
@@ -105,7 +105,7 @@ html, body {
 }
 
 .scoreboard-player-listing .position {
-  font-size: 1vw;
+  font-size: 12px;
   justify-self: start;
   align-self: center;
 }
