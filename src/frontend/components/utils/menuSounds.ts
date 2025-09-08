@@ -48,3 +48,10 @@ export function stopDefaultMusic() {
         defaultMusic.currentTime = 0;
     }
 }
+
+export function stopGameMusic() {
+    if(startGameAudio) {
+        startGameAudio.pause();
+        startGameAudio.currentTime = 0;
+    }
+}

@@ -2,7 +2,7 @@ import type { LeaderboardEntry } from "../../../backend/types";
 import type { RoomEntity } from "../../../backend/types";
 import { socket } from "../../network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";
-import { playDefaultMusic, playMenuClickSound, playStartGameAudio, stopDefaultMusic } from "../utils/menuSounds";
+import { playDefaultMusic, playMenuClickSound, playStartGameAudio, stopDefaultMusic, stopGameMusic } from "../utils/menuSounds";
 import { goBack } from "../utils/pageHistory";
 import { renderPage } from "../utils/renderPage";
 import { appState, updateState } from "./stateManager";
@@ -24,9 +24,11 @@ export function initGlobalListeners() {
                 socket.emit("remove-player-request", { roomId: appState.currentRoom?.id, playerId: socket.id, action: "leave" });
                 updateState({ currentRoom: null });
                 renderPage('front-page');
+                stopGameMusic();
                 playDefaultMusic(true);
             } else if (target.classList.contains('rematch-btn') || (target.id === 'restart-btn')) {
                 console.log(appState.currentRoom?.id);
+                stopGameMusic();
                 socket.emit('restart-game-request', (appState.currentRoom?.id));
             } else if (target.id === 'resume-btn') {
                 console.log("resume here!");
@@ -140,8 +142,13 @@ export function initGlobalListeners() {
     });
 
     socket.on('start-game', (roomId) => {
+        stopDefaultMusic();
         playStartGameAudio();
         renderPage("game", false, roomId);
+    })
+
+    socket.on('start-failed-message', () => {
+        showNotification("Start game failed - at least 2 players are required to start the game.")
     })
 
     socket.on("pause", (data?: { timeLeft: number }) => {
@@ -173,8 +180,9 @@ export function initGlobalListeners() {
         }
     })
 
-    socket.on('restart-game', (roomId) => {
+    socket.on('restart-game', (roomId: string) => {
         renderPage("multiplayer-lobby", false, roomId)
+        playDefaultMusic(true);
         showNotification("Host has restarted the game!")
     })
 
@@ -225,7 +233,7 @@ export function initGlobalListeners() {
     const coloursArray: string[] = ['red', 'blue', 'green', 'yellow'];
     let hostPlayerId: string = '';
 
-    socket.on("gameover", (leaderboardData) => {
+    socket.on("gameover", (leaderboardData: LeaderboardEntry[]) => {
         if (gameIntervalId) {
             clearInterval(gameIntervalId);
         }

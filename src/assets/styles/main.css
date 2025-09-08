@@ -13,8 +13,8 @@ html, body {
 }
 
 #app {
-  width: 50vw;
-  height: 80vh;
+  width: 50%;
+  height: 80%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -24,9 +24,10 @@ html, body {
   position: fixed;
   top: 10%;
   left: 50%;
+  font-size: 1em;
   transform: translateX(-50%);
-  background-color:#3272b3;
-  color: white;
+  background-color:#b36132;
+  color: rgb(255, 255, 255);
   padding: 10px 20px;
   border-radius: 7px;
   z-index: 1000;
@@ -35,6 +36,12 @@ html, body {
 .hidden {
   visibility: hidden;
   opacity: 0;
+  pointer-events: none;
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
   pointer-events: none;
 }
 
