@@ -33,7 +33,6 @@ export function addPlayer(id: string, username: string) {
     (player as any).index = index; 
     players[id] = player;
 
-    console.log(`Player ${id} added at position (${position.x}, ${position.y}) with index ${index}`);
     return player;
 }
 
@@ -45,7 +44,6 @@ export function removePlayer(id: string) {
   }
 
   delete players[id];
-  console.log(`Player: ${player.username}  (${id}) removed from game`);
 }
 
 export function handleInput(id: string, input: any) {
@@ -172,8 +170,6 @@ export function update(delta: number) {
             const scoreAward = Math.floor(minPoints + ratio * (maxPoints - minPoints));
 
             attacker.score += scoreAward;
-            console.log(attacker.score)
-            console.log(`${attacker.username} gains ${scoreAward} points for eliminating ${player.username}`);
             updateLeaderboard()
           }
         }
@@ -185,7 +181,6 @@ export function update(delta: number) {
 
         alivePlayers.forEach(id => {
           players[id].score += 100;
-          console.log(`${players[id].username} survives and earns 100 points!`);
         });
         /** Added timeout to make sure that when player isOut happens, sound is played
          *  (needs some testing still) */

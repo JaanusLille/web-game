@@ -99,7 +99,6 @@ export async function createSessionBrowser(): Promise<PageSetup> {
         if (!socket.connected || !appState.currentUsername || appState.validRoomsCount >= 1) {
             return
         }
-        console.log("Create clicked")
         socket.emit('create-room-request', socket.id, appState.currentUsername)
     };
 

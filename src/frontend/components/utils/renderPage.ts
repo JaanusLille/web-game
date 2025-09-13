@@ -91,7 +91,6 @@ export async function renderPage(pageName: string, addToHistory: boolean = true,
 
     if (pageName === 'game') {
         const gameMode = getGameMode();
-        console.log(`gamemode at renderPage: ${gameMode}`);
         if (gameMode === 'multiplayer') {
             if (!roomId) throw new Error("Cannot start multiplayer game without a roomId");
             await startGame(roomId); // multiplayer start

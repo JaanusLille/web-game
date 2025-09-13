@@ -26,11 +26,8 @@ export function initGlobalListeners() {
                 renderPage('front-page');
                 playDefaultMusic(true);
             } else if (target.classList.contains('rematch-btn') || (target.id === 'restart-btn')) {
-                console.log(appState.currentRoom?.id);
                 socket.emit('restart-game-request', (appState.currentRoom?.id));
             } else if (target.id === 'resume-btn') {
-                console.log("resume here!");
-                console.log(appState.currentRoom?.id);
                 socket.emit("game-master-control", { action: "unpause", by: socket.id });
             }
 
@@ -56,7 +53,6 @@ export function initGlobalListeners() {
 
     socket.on("name-validation-and-join-response", ({ success,  enteredName = 'Player', roomId = null }) => {
         if (!success) {
-            console.log(`Name is already taken.`)
             if (appState.currentPage === "session-browser") {
                 const errorBox = document.getElementById("error-modal");
                 errorBox?.classList.remove("hidden");
@@ -94,7 +90,6 @@ export function initGlobalListeners() {
     //////////////////////////////////// Lobby
 
     socket.on('arena-confirmed', ( roomData: RoomEntity ) => {
-        console.log("Arena socket received from server")
         const arenaButtons = document.querySelectorAll(".map-selection-btn") as NodeListOf<HTMLButtonElement>;
         const arenaImage = document.getElementById('arena-image') as HTMLImageElement;
         arenaButtons.forEach(button => {
@@ -112,7 +107,6 @@ export function initGlobalListeners() {
     })
 
     socket.on('room-update', updatedRoom => {
-        console.log('Room data received, updating state.');
         const currentRooms = appState.gameRooms;
         const updatedGameRooms = new Map(currentRooms);
         updatedGameRooms.set(updatedRoom.id, updatedRoom);
@@ -133,7 +127,6 @@ export function initGlobalListeners() {
 
 
     socket.on('room-delete-response', () => {
-        console.log('Room deleted, navigating back.');
         updateState({ currentRoom: null  });
         renderPage('session-browser', true);
         showNotification("Host left - room has been deleted")
@@ -234,7 +227,6 @@ export function initGlobalListeners() {
             timerText.textContent = "00:00";
         }
 
-        console.log("gameover ",leaderboardData)
         renderWinScreen(leaderboardData, coloursArray, hostPlayerId)
     });
 }
@@ -255,8 +247,6 @@ export function renderWinScreen(leaderboardData: LeaderboardEntry[], coloursArra
 
         const currentPlayer = leaderboardData.find((player: LeaderboardEntry) => player.id === idToFind);
         // const currentPlayer = leaderboardData.find((player: LeaderboardEntry) => player.id === socket.id);
-        console.log("currentPlayer", currentPlayer);
-        console.log("leaderboardData", leaderboardData);
 
         if (!winscreenModal.classList.contains('hidden') && currentPlayer && finishList) {
 

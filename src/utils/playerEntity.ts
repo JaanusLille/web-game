@@ -57,7 +57,6 @@ applyImpulse(angleRad: number, strength: number) {
   this.setVelocity(vx, vy);
   
   this.setRotation(angleRad);
-    //   console.log(
     //     "[applyImpulse]",
     //     "strength:", strength.toFixed(4),
     //     "vx:", vx.toFixed(4),
@@ -74,7 +73,6 @@ applyImpulse(angleRad: number, strength: number) {
     const chargeScaled = Math.pow(chargeRatio, curve);
     const strength = minStrength + chargeScaled * (maxStrength - minStrength);
 
-    // console.log(`[startBurst] ${this.id} | chargeRatio=${chargeRatio.toFixed(3)} strength=${strength.toFixed(3)}`);
     this.applyImpulse(angleRad, strength);
 
     this.burstTimer = 0.5; // seconds
@@ -201,7 +199,6 @@ resolveCollisionWith(other: PlayerEntity) {
     this.checkArenaCollision();
 
     // Debug log per frame
-    // console.log(
     //   `[updatePosition] ${this.id} | burstTimer=${this.burstTimer.toFixed(3)} moving=${moving} ` +
     //   `pos=(${this.x.toFixed(3)},${this.y.toFixed(3)}) ` +
     //   `deltaPos=(${(this.x - oldX).toFixed(4)},${(this.y - oldY).toFixed(4)}) ` +

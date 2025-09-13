@@ -9,7 +9,6 @@ let controlledPlayer: Player | null = null;
 
 export function initPlayerControls(player: Player) {
     
-  console.log("InitPlayerControls called for");
 
   const { state, cleanup } = setupControls(player, "singleplayer");
   controlsState = state;

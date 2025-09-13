@@ -54,7 +54,6 @@ override checkArenaCollision() {
   if (this.isOut) {
     if (!this.hasPlayedOutSound) {
       playPlayerOutSound();
-      console.log("out sound triggered");
       this.hasPlayedOutSound = true;
     }
       setTimeout(() => {

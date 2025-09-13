@@ -43,7 +43,6 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             socket.emit("name-validation-and-join-response", ({ success, enteredName, roomId }));
             if (success) {
                 socket.join(roomId);
-                console.log(`Socket ${socket.id} (player: ${enteredName}) joined room ${roomId}`);
 
                 io.to(roomId).emit('room-update', currentRoom);
 
@@ -75,10 +74,8 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             const createdRoom = {id: "session" + sessionCounter.value, roomName: "Session " + sessionCounter.value, hostId: hostPlayer.id, players: [hostPlayer], status: "menu" as GameState, arena: "arenaDefault"}
             gameRooms.set(createdRoom.id, createdRoom);
             sessionCounter.value++;
-            console.log(`Room created, rooms in backend: ${gameRooms.size}`);
             socket.join(createdRoom.id);
             const roomId = createdRoom.id;
-            console.log(`Socket ${socket.id} (player: ${playerName}) joined room ${roomId}`);
             socket.emit("create-room-response", createdRoom);
 
             broadcastSessionsList();
@@ -93,20 +90,17 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             if (currentRoom) {
                 socket.emit("current-room-data-response", currentRoom);
             } else {
-                console.log("Currentroom is undefined in server menuSockets @142")
             }
         });
 
         socket.on("room-delete-request", (roomId:string) => {
             gameRooms.delete(roomId);
-            console.log(`Room deleted, rooms available: ${gameRooms.size}`);
             io.to(roomId).emit('room-delete-response', roomId);
 
             broadcastSessionsList();
         })
 
         socket.on("remove-player-request", ({ roomId, playerId, action })  => {
-            console.log(`Remove player request received in room ${roomId}`)
             removePlayerFromRoom(roomId, playerId, action);
         })
 
@@ -124,19 +118,15 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
 
             currentRoom.players = currentRoom.players.filter(player => player.id !== playerId);
             if (action === 'kick') {
-                console.log(`Socket ${playerId} (player: ${removedPlayer?.name}) has been kicked from the room ${roomId}`);
             } else {
-                console.log(`Socket ${playerId} (player: ${removedPlayer?.name}) has left the room ${roomId}`);
             }
 
             if (action === 'disband') {
-                console.log(`Room ${roomId} was disbanded`)
             }
 
             
             if (currentRoom.players.length === 0) {
                 gameRooms.delete(roomId);
-                console.log(`Room ${roomId} deleted (empty).`);
 
                 broadcastSessionsList();
                 return;
@@ -146,7 +136,6 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
 
             broadcastSessionsList();
         } else {
-            console.log("Couldn't find a room to remove a player from (menuSockets)")
         }
         
     }

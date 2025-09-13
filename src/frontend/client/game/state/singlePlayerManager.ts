@@ -17,24 +17,20 @@ export function resetSingleplayerTimer(duration: number = 60) {
 }
 
 export function updateSingleplayerTimer() {
-  // console.log("Timer running: state =", getCurrentState(), " timeLeft =", matchTimeLeft.toFixed(2));
   const now = Date.now();
 
   if (getCurrentState() !== "playing") return;
 
   const delta = (now - lastUpdate) / 1000;
-  // console.log("delta: ", delta);
   lastUpdate = now;
 
   matchTimeLeft = Math.max(0, matchTimeLeft - delta);
-  // console.log("matchTimeLeft: ", matchTimeLeft);
 
   const leaderboard = getSingleplayerLeaderboard();
   renderScoreboard(leaderboard);
 
   if (matchTimeLeft <= 0) {
     setCurrentState("gameover");
-    // console.log("Game Over!");
     renderSingleplayerWinScreen();
   }
 }
@@ -99,7 +95,6 @@ export function updateSingleplayerGameLogic(delta: number) {
         const scoreAward = Math.floor(20 + ratio * (100 - 20));
         attacker.score += scoreAward;
 
-        // console.log(`${attacker.username} gains ${scoreAward} points for eliminating ${player.username}`);
       }
     }
   }
@@ -113,7 +108,6 @@ export function updateSingleplayerGameLogic(delta: number) {
     const survivor = frontendPlayers[alive[0]];
     survivor.score += 100;
 
-    // console.log(`${survivor.username} survives and earns 100 points!!!$$$€€€!!!`);
 
     setTimeout(() => {
       setCurrentState("gameover");

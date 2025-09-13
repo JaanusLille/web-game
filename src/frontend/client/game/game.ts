@@ -19,9 +19,7 @@ let arena: HTMLDivElement;
 
 
 export async function startGame(roomId?: string) {
-  console.log("startGame called!");
   arena = document.getElementById("game-container") as HTMLDivElement;
-  console.log(document.getElementById("arena"));
   if (!arena) throw new Error("Arena not found in DOM");
 
   if (getGameMode() === "singleplayer") {
@@ -38,7 +36,6 @@ export async function startGame(roomId?: string) {
 
   await initMultiplayerListeners();   //  make sure listeners are in place
   socket.emit("ready-for-player-data", roomId);
-  console.log("here!")
   setCurrentState("playing");
   startGameLoop();
   playSong("/src/assets/sounds/taiko-percussion-loop-preparation-for-action-355034.mp3", { loop: true, volume: 1 });
@@ -49,13 +46,11 @@ let multiplayerInitialized = false;
 let controlCleanups: (() => void)[] = [];
 
 export async function initMultiplayerListeners() {
-  console.log("initializing Multiplayer")
   if (multiplayerInitialized) return;
   multiplayerInitialized = true;
 
   // Register listeners immediately (before start-game)
   socket.on("current-player", (data) => {
-    console.log(">>> current-player", data);
     
     const player = new Player(data.id, data.username, data.x, data.y, arena, data.index);
     player.setPosition(data.x, data.y);
@@ -81,14 +76,12 @@ export async function initMultiplayerListeners() {
   socket.on("player-joined", (player) => {
     if (frontendPlayers[player.id]) return;
 
-    console.log("Player joined:", player.id);
     const other = new Player(player.id, player.username, player.x, player.y, arena, player.index);
     other.setPosition(player.x, player.y);
     frontendPlayers[other.id] = other;
   });
 
   socket.on("player-left", ({ id }) => {
-    console.log("Player left:", id);
     const player = frontendPlayers[id];
     if (player) {
       player.destroy();
@@ -105,7 +98,6 @@ export async function initMultiplayerListeners() {
   }
   const serverPlayers = state.players;
   const serverStructures = state.structures;
-    // console.log(state.structures)
   // --- players ---
   for (const serverPlayer of serverPlayers) {
     let player = frontendPlayers[serverPlayer.id];
@@ -127,7 +119,6 @@ export async function initMultiplayerListeners() {
   for (const serverStructure of serverStructures) {
     
     let structure = frontendStructures[serverStructure.id];
-    // console.log(structure)
     if (!structure) {
       structure = new Structure(
         serverStructure.id,
@@ -171,5 +162,4 @@ export function cleanupGame() {
   stopSong()
   arena = undefined as any;
   multiplayerInitialized = false;
-  console.log("Clean up!")
 }

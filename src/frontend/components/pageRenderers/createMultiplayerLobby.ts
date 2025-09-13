@@ -57,7 +57,6 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     //This will be added if you are the host, otherwise the global back button is used
     const onBackButtonClicked = (event:MouseEvent) => {
         event.stopPropagation();
-        console.log("back button clicked")
         let isCurrentPlayerHost = appState.currentRoom?.hostId === socket.id;
 
         const confirmModal = tempDiv.querySelector("#confirmation-modal") as HTMLDivElement;
@@ -72,13 +71,10 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const onRemovePlayerClick = (event: MouseEvent) => {
         const target = event.target as HTMLElement;
         if (target.classList.contains('remove-player-btn') && appState.currentUsername) {
-            console.log("Remove player clicked")
             const playerListing = target.closest('.lobby-player')
             if (playerListing) {
-                console.log("PlayerId to remove is found and valid")
                 socket.emit("remove-player-request", { roomId: appState.currentRoom?.id, playerId: playerListing.id, action: "kick" });
             } else {
-                console.log("No playerID found to remove")
             }
         }
     }
@@ -89,10 +85,8 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
     const onChooseArenaClick = (event: MouseEvent) => {
         const target = event.target as HTMLElement;
         if (target.classList.contains('map-selection-btn')) {
-            console.log("Arena button clicked")
             let chosenArena: string = "";
             if (target.dataset.arenaName) {
-                console.log("Arena found in HTML: " + target.dataset.arenaName)
                 chosenArena = target.dataset.arenaName;
             }
             if (chosenArena !== "") {
@@ -148,7 +142,6 @@ function renderPlayers (room: RoomEntity, tempDiv: HTMLDivElement) {
     }
 
     const playerCountDiv = tempDiv.querySelector('#player-count') as HTMLButtonElement;
-    console.log(room?.players);
     playerCountDiv.textContent = room?.players.length + "/4 players";
     let playerCount: number = 0;
     const playerColours: string[] = ["red", "blue", "green", "yellow"];

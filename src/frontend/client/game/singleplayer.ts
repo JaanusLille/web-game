@@ -28,8 +28,6 @@ const startingPositions = [
 ];
 
 export async function startSingleplayerGame(difficulty: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, numberOfOpponents: 1 | 2 | 3, speedSettings: string[]) {
-    console.log("Launching singleplayer game (difficulty:", difficulty, ")");
-    console.log("Launching singleplayer game (opponents:", numberOfOpponents, ")");
     arena = document.getElementById("game-container")! as HTMLDivElement;
     if (!arena) throw new Error("Arena not found in DOM");
 
@@ -47,8 +45,6 @@ export async function startSingleplayerGame(difficulty: 1 | 2 | 3 | 4 | 5 | 6 | 
 
     resetSingleplayerTimer();
 
-    console.log("arena:", arena);
-    console.log("arena rect:", arena.getBoundingClientRect());
     // Create human player
     const humanPlayer = new Player("human", "You", 0, 0, arena, 0);
     humanPlayer.speed = humanSpeed;
@@ -73,7 +69,6 @@ export async function startSingleplayerGame(difficulty: 1 | 2 | 3 | 4 | 5 | 6 | 
 
         const aiSpeedLabel = speedSettings[i - 1] || "normal"; // fallback
         ai.speed = getSpeedFromLabel(aiSpeedLabel);
-        console.log("ai.speed: ", ai.speed);
 
         ai.setPosition(pos.x, pos.y);
         frontendPlayers[id] = ai;

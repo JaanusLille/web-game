@@ -60,7 +60,6 @@ export function setupControls(player: Player, mode: "singleplayer" | "multiplaye
   const emitter = startControlEmitter(player.id, state);
 
   const onMouseMove = (e: MouseEvent) => {
-    // console.log("Controls initialized for", player.id, "current state:", getCurrentState());
     if (getCurrentState() !== "playing") return;
 
     const arena = document.getElementById("game-container");
@@ -73,19 +72,16 @@ export function setupControls(player: Player, mode: "singleplayer" | "multiplaye
   };
 
   const onMouseDown = (e: MouseEvent) => {
-    // console.log("Controls initialized for", player.id, "current state:", getCurrentState());
     if (getCurrentState() !== "playing") return;
     if (e.button === 0) state.isMoving = true;
   };
 
   const onMouseUp = (e: MouseEvent) => {
-    // console.log("Controls initialized for", player.id, "current state:", getCurrentState());
     if (getCurrentState() !== "playing") return;
     if (e.button === 0) state.isMoving = false;
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    // console.log("Controls initialized for", player.id, "current state:", getCurrentState());
     if (getCurrentState() !== "playing") return;
     if (e.code === "Space" && !state.isCharging) {
       state.isCharging = true;
@@ -96,14 +92,11 @@ export function setupControls(player: Player, mode: "singleplayer" | "multiplaye
 
   const onKeyUp = (e: KeyboardEvent) => {
     if (e.code === "KeyP") {
-      // console.log("Current state: ", getCurrentState());
-      // console.log("Key P-ressed");
       // const mode = getGameMode();
 
       if (mode === "singleplayer") {
         const newState = getCurrentState() === "paused" ? "playing" : "paused";
         setCurrentState(newState);
-        // console.log("Singleplayer pause toggled :", newState);
 
         if (newState === "paused") {
           showPauseModal();
