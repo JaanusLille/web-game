@@ -44,12 +44,14 @@ menuSockets(io, gameRooms, sessionCounter, socket);
 /////////////////////////////////////////////////////////////////////////////////////
 // GAME SOCKETS
 
+  console.log("Connected:", socket.id);
 
   // Wait until "start-game-request" marks a room as active
   socket.on("start-game-request", ( roomId ) => {
     
     const currentRoom = gameRooms.get(roomId);
     if (!currentRoom) return;
+    // console.log("Current-room", currentRoom)
 
     if (socket.id !== currentRoom.hostId) {
         socket.emit("error", "Only host can start the game");
@@ -57,9 +59,13 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     }
 
     if (currentRoom.players.length < 2 || currentRoom.players.length > 4) {
+      console.log("Starting failed - invalid player count (less than 2 or more than 4")
+      return
     }
     activeRoomId = null
     if (activeRoomId) {
+      console.log("A game is already running.", activeRoomId);
+      return;
     }
     const room = gameRooms.get(roomId);
     if (!room) return;
@@ -94,7 +100,9 @@ socket.on("ready-for-player-data", (roomId) => {
 
   // Check if everyone in the room is ready
   const allReady = room.players.every((p) => playerReadiness[p.id]);
+  console.log(allReady)
   if (allReady) {
+    console.log(allReady)
     room.players.forEach((player, idx) => {
       if (!players[player.id]) addPlayer(player.id, player.name);
       const p = players[player.id];
@@ -113,8 +121,10 @@ socket.on("ready-for-player-data", (roomId) => {
 
   socket.on("game-master-control", ({ action }) => {
     if (!activeRoomId) return;
+    console.log(gameRooms.get(activeRoomId)?.status)
     switch (action) {
     case "pause":
+      console.log("Host has paused the game")
       if (getCurrentState() !== "gameover" && getCurrentState() !== "menu") {
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
         initializeClientPauseModal();
@@ -122,6 +132,7 @@ socket.on("ready-for-player-data", (roomId) => {
     break;
 
     case "unpause":
+      console.log("Host has resumed the game")
       if (getCurrentState() !== "gameover" && getCurrentState() !== "menu") {
         // Server timer continuation here somewhere
         setCurrentState(getCurrentState() === "playing" ? "paused" : "playing");
@@ -134,11 +145,14 @@ socket.on("ready-for-player-data", (roomId) => {
   socket.on('arena-chosen', ({ newArena, roomId}) => {
     const room = gameRooms.get(roomId);
     if (!room) return;
+    console.log("Arena change received: " + newArena)
     room.arena = newArena;
+    console.log("Emitting new room for arena highlight")
     io.to(roomId).emit('arena-confirmed', room)
   })
 
 socket.on("restart-game-request", (roomId) => {
+  console.log('restarting game')
   const room = gameRooms.get(roomId);
   if (!room) return;
   
@@ -158,6 +172,7 @@ socket.on("restart-game-request", (roomId) => {
 
   socket.on("disconnect", () => {
     if (players[socket.id]) {
+      console.log(`Player: ${players[socket.id].username} (id: ${socket.id}) has been disconnected`)
       removePlayer(socket.id);
       socket.broadcast.emit("player-left", { id: socket.id });
     }
@@ -169,6 +184,7 @@ socket.on("restart-game-request", (roomId) => {
 
             if (room.players.length === 0) {
                 gameRooms.delete(roomId);
+                console.log(`Room ${roomId} deleted (empty).`);
             } else {
                 io.to(roomId).emit("room-update", room);
             }
@@ -246,6 +262,7 @@ export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[
   // const room = gameRooms.get(finishedRoomId);
   // if (room) {
   //   gameRooms.delete(finishedRoomId);
+  //   console.log(`Room ${finishedRoomId} deleted after game over.`);
     
 
   //   io.emit("sessions-list-update", Object.fromEntries(gameRooms));
@@ -253,4 +270,5 @@ export function initializeClientGameoverModal(leaderboardData: LeaderboardEntry[
 }
 // START SERVER
 httpServer.listen(PORT, () => {
+  console.log(`Socket.IO server running on http://localhost:${PORT}`);
 });
