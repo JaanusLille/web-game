@@ -62,7 +62,7 @@ menuSockets(io, gameRooms, sessionCounter, socket);
       console.log("Starting failed - invalid player count (less than 2 or more than 4")
       return
     }
-    activeRoomId = null /**Temp fix,  */
+    activeRoomId = null
     if (activeRoomId) {
       console.log("A game is already running.", activeRoomId);
       return;
@@ -78,7 +78,6 @@ menuSockets(io, gameRooms, sessionCounter, socket);
     lastTime = Date.now();
     
     
-    // TODO: arena name will come from room
     loadArena(room.arena);
     setCurrentState("playing");
     room.status = "playing";

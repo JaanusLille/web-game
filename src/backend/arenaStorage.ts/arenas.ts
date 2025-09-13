@@ -14,7 +14,7 @@ function arenaOne() {
         width: 0.025,
         height: 0.20,
         angle: 0,
-        rotationSpeed: centerBodySpeed, //Math.pi = 180°/sec
+        rotationSpeed: centerBodySpeed,
     });
     addStructure("center-rect2", {
         type: "rectangle",
@@ -23,15 +23,15 @@ function arenaOne() {
         width: 0.20,
         height: 0.025,
         angle: 0,
-        rotationSpeed: centerBodySpeed, //Math.pi = 180°/sec
+        rotationSpeed: centerBodySpeed, 
     });
     addStructure("orbiting-circle-top", {
         type: "circle",
         radius: rectCirclesR,
-        orbitRadius: radiusFromCenter,    // same as before
+        orbitRadius: radiusFromCenter,
         centerX: 0.5,
         centerY: 0.5,
-        angle: -Math.PI / 2,  // upward (top end)
+        angle: -Math.PI / 2, 
         rotationSpeed: centerBodySpeed,
     });
 
@@ -41,18 +41,17 @@ function arenaOne() {
         orbitRadius: radiusFromCenter,
         centerX: 0.5,
         centerY: 0.5,
-        angle: Math.PI / 2,   // downward (bottom end)
+        angle: Math.PI / 2,  
         rotationSpeed: centerBodySpeed,
     });
 
-        // horizontal rectangle ends → left & right
     addStructure("orbiting-circle-left", {
         type: "circle",
         radius: rectCirclesR,
         orbitRadius: radiusFromCenter,
         centerX: 0.5,
         centerY: 0.5,
-        angle: Math.PI,       // left end
+        angle: Math.PI,       
         rotationSpeed: centerBodySpeed,
     });
 
@@ -62,7 +61,7 @@ function arenaOne() {
         orbitRadius: radiusFromCenter,
         centerX: 0.5,
         centerY: 0.5,
-        angle: 0,             // right end
+        angle: 0,          
         rotationSpeed: centerBodySpeed,
     });
 }
@@ -73,7 +72,6 @@ function arenaTwo() {
     const innerCirclesRadiusFromCenter = 0.15;
     const outerCirclesRadiusFromCenter = 0.35;
 
-    // Inner orbiting circles (top, bottom, left, right)
     addStructure("orbiting-circle-top", {
         type: "circle",
         radius: rectCirclesR,
@@ -114,7 +112,6 @@ function arenaTwo() {
         rotationSpeed: centerBodySpeed,
     });
 
-    // Outer orbiting circles (top, bottom, left, right)
     addStructure("orbiting-circle-top-outer", {
         type: "circle",
         radius: rectCirclesR,
@@ -155,14 +152,13 @@ function arenaTwo() {
         rotationSpeed: centerBodySpeed,
     });
 
-    // Diagonal outer orbiting circles
     addStructure("orbiting-circle-top-left", {
         type: "circle",
         radius: rectCirclesR,
         orbitRadius: outerCirclesRadiusFromCenter,
         centerX: 0.5,
         centerY: 0.5,
-        angle: -3 * Math.PI / 4, // top-left
+        angle: -3 * Math.PI / 4, 
         rotationSpeed: centerBodySpeed,
     });
 
@@ -172,7 +168,7 @@ function arenaTwo() {
         orbitRadius: outerCirclesRadiusFromCenter,
         centerX: 0.5,
         centerY: 0.5,
-        angle: -Math.PI / 4, // top-right
+        angle: -Math.PI / 4, 
         rotationSpeed: centerBodySpeed,
     });
 
@@ -182,7 +178,7 @@ function arenaTwo() {
         orbitRadius: outerCirclesRadiusFromCenter,
         centerX: 0.5,
         centerY: 0.5,
-        angle: 3 * Math.PI / 4, // bottom-left
+        angle: 3 * Math.PI / 4, 
         rotationSpeed: centerBodySpeed,
     });
 
@@ -192,7 +188,7 @@ function arenaTwo() {
         orbitRadius: outerCirclesRadiusFromCenter,
         centerX: 0.5,
         centerY: 0.5,
-        angle: Math.PI / 4, // bottom-right
+        angle: Math.PI / 4, 
         rotationSpeed: centerBodySpeed,
     });
 }
@@ -203,7 +199,6 @@ function arenaThree() {
     const innerCirclesRadiusFromCenter = 0.15;
     const outerCirclesRadiusFromCenter = 0.395;
 
-    // Inner orbiting circles (same as arenaTwo)
     addStructure("orbiting-circle-top", {
         type: "circle",
         radius: rectCirclesR,
@@ -244,7 +239,6 @@ function arenaThree() {
         rotationSpeed: centerBodySpeed,
     });
 
-    // Outer orbiting rectangles (rotated 90° and smaller)
     const outerPositions = [
         { id: "top", angle: -Math.PI / 2 },
         { id: "bottom", angle: Math.PI / 2 },
@@ -257,11 +251,11 @@ function arenaThree() {
     ];
 
     for (const pos of outerPositions) {
-        const angleToCenter = pos.angle + Math.PI + Math.PI / 2; // add 90° rotation
+        const angleToCenter = pos.angle + Math.PI + Math.PI / 2; 
         addStructure(`orbiting-rect-${pos.id}`, {
             type: "rectangle",
-            width: 0.02,   // long side now small
-            height: 0.1, // short side now small
+            width: 0.02,   
+            height: 0.1, 
             orbitRadius: outerCirclesRadiusFromCenter,
             centerX: 0.5,
             centerY: 0.5,
@@ -272,7 +266,6 @@ function arenaThree() {
 }
 
 function arenaDefault() {
-    //No structures
 }
 export const Arenas: Record<string, () => void> = {
     arenaDefault: arenaDefault,

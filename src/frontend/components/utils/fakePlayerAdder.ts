@@ -4,7 +4,7 @@ import { io } from 'socket.io-client';
 export function addFakePlayerToRoom(roomId: string, playerName: string) {
     console.log(`[Mock Client] Simulating a new player joining: ${playerName}`);
     
-    // Create a new, temporary socket connection for the fake player.
+    // Create a new, temporary socket connection for the fake player:::
     const fakePlayerSocket = io('http://localhost:3000', {});
 
     fakePlayerSocket.on('connect', () => {

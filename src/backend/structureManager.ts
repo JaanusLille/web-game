@@ -50,7 +50,7 @@ export function getPlayerStructureCollision(playerId: string): { nx: number; ny:
       y: player.y,
       size: player.size
     });
-    /**If a collision occurs, collision normal is added to the total accumulators
+    /**If a collision occurs, colllision normal is added to the total accumulators
      * Max pen is found, and a check if at least one collison is found.
       */
     if (normalData) {
@@ -66,8 +66,8 @@ export function getPlayerStructureCollision(playerId: string): { nx: number; ny:
 
   if (!collisionFound) return null;
 
-  /**Normalize the combined normal vector so it has a unit length, and 
-   * return it, along with maximum penetration.
+  /**Normalize the combined normal vecktor so it has a unit length, and 
+   * return it, along with maximum penettration.
    */
   const length = Math.sqrt(totalNx * totalNx + totalNy * totalNy);
   if (length === 0) return null;
@@ -75,7 +75,7 @@ export function getPlayerStructureCollision(playerId: string): { nx: number; ny:
   return {
     nx: totalNx / length,
     ny: totalNy / length,
-    penetration: maxPenetration //TODO: Consider epsilon here, need more info first
+    penetration: maxPenetration 
   };
 }
 

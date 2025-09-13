@@ -17,7 +17,13 @@ export function updateVelocity(player: Player, controls: ControlState) {
   const mouseY = controls.mouseY * rect.height;
   // Compute angle toward mouse
   const angle = Math.atan2(mouseY - playerY, mouseX - playerX);
-  // player.setRotation(angle);
+  player.setRotation(angle);
+
+  // Character no move while space is pressed down: 
+  if (controls.isCharging) {
+    player.stopMovement(); 
+    return;
+  }
 
 if (controls.isBursting) {
   if (!controls.burstApplied) {

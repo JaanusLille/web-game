@@ -42,7 +42,7 @@ export async function createSettings(): Promise<PageSetup> {
     return { element: tempDiv, cleanup };
 }
 
-// This function converts the value to a logarithmic scale and updates the state
+// This function converts the value to a logarithmic scale and updates the State: 
 export function updateVolume(percentage: number) {
     const linearValue = percentage / 100;
     const newVolume = Math.pow(linearValue, 1.5);

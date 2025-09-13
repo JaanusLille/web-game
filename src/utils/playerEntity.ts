@@ -93,7 +93,6 @@ applyImpulse(angleRad: number, strength: number) {
 setRotation(angleRad: number) {
   const adjusted = angleRad + Math.PI / 2;
 
-  /**compute smallest angular difference to skip 360 turn*/
   let delta = adjusted - this.lastAngleRad;
   while (delta < -Math.PI) delta += 2 * Math.PI;
   while (delta >  Math.PI) delta -= 2 * Math.PI;

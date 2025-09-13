@@ -1,4 +1,3 @@
-
 import { setCurrentState } from "./state/gameState";
 import { startGameLoop } from "./loop/gameLoop";
 import { playSong, stopSong } from "./utils/sound";
@@ -6,6 +5,10 @@ import { socket } from "../../network/socket";
 import { Player } from "./player-client";
 import { Structure } from "./structure-client";
 import { setupControls } from "./controls/controls";
+import { getGameMode } from "./mode/gameMode"; 
+import { startSingleplayerGame } from "./singleplayer.ts"
+import { getSingleplayerDifficulty } from "./mode/difficulty";
+import { getOpponentCount } from "../../client/game/mode/opponents";
 
 
 
@@ -14,18 +17,25 @@ export let frontendStructures: Record<string, Structure> = {};
 
 let arena: HTMLDivElement;
 
-// const startingPositions = [ // Unused atm
-//     { x: 0.25, y: 0.25 }, // Top-left
-//     { x: 0.25, y: 0.75 }, // Bottom-left
-//     { x: 0.75, y: 0.25 }, // Top-right
-//     { x: 0.75, y: 0.75 }, // Bottom-right
-// ];
 
-
-
-export async function startGame(roomId: string) {
-  arena = document.getElementById("game-container")! as HTMLDivElement;
+export async function startGame(roomId?: string) {
+  console.log("startGame called!");
+  arena = document.getElementById("game-container") as HTMLDivElement;
+  console.log(document.getElementById("arena"));
   if (!arena) throw new Error("Arena not found in DOM");
+
+  if (getGameMode() === "singleplayer") {
+    const difficulty = getSingleplayerDifficulty();
+    const opponents = getOpponentCount();
+
+    // Load the speed settings saved earlier in the lobby
+    const raw = sessionStorage.getItem("aiSpeedSettings");
+    const speedSettings: string[] = raw ? JSON.parse(raw) : [];
+
+    await startSingleplayerGame(difficulty, opponents, speedSettings); // now three args
+    return;
+  }
+
   await initMultiplayerListeners();   //  make sure listeners are in place
   socket.emit("ready-for-player-data", roomId);
   console.log("here!")
@@ -34,19 +44,7 @@ export async function startGame(roomId: string) {
   playSong("/src/assets/sounds/taiko-percussion-loop-preparation-for-action-355034.mp3", { loop: true, volume: 1 });
 }
 
-// function createLocalPlayer() {
 
-//     const player = new Player("local", 0, 0, arena);
-
-//     const position = startingPositions[0];
-
-//     player.setPosition(position.x, position.y);
-//     frontendPlayers[player.id] = player;
-
-//     initPlayerControls(player);
-//     // startTimer(player.size);
-
-// }
 let multiplayerInitialized = false;
 let controlCleanups: (() => void)[] = [];
 
@@ -63,8 +61,10 @@ export async function initMultiplayerListeners() {
     player.setPosition(data.x, data.y);
     frontendPlayers[player.id] = player;
 
-    const cleanupControls = setupControls(player);
-    controlCleanups.push(cleanupControls);
+    // const cleanupControls = setupControls(player);
+    // controlCleanups.push(cleanupControls);
+    const { state, cleanup } = setupControls(player, "multiplayer");
+    controlCleanups.push(cleanup);
 
   });
 

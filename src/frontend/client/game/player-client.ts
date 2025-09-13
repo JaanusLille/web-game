@@ -141,8 +141,18 @@ override checkArenaCollision() {
     }
 
     this.updateRender();
+      }
+
+  public initialize() {
+    this.initialized = true;
+    this.element.style.display = "block";
+    this.updateRender();
   }
 
-  
+  setColor(color: string) {
+    const validColors = ["red", "blue", "green", "yellow"];
+    const safeColor = validColors.includes(color) ? color : "red";
+    this.element.style.backgroundImage = `url("/src/assets/images/${safeColor}Sumo.png")`;
+  }
 }
 

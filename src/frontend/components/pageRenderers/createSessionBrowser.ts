@@ -27,9 +27,9 @@ export async function createSessionBrowser(): Promise<PageSetup> {
             }
         }
 
-        //gameRooms.values() gives the values of each key inside  the map
-        // This method is the way it is only because we are using a single session at once,
-        // otherwise we would filter and only fetch rooms that are in menu status(joinable)
+        //gameRooms.values()  gives the values of each key inside  the map
+        //   This  method is the way it is only  because we are using a single session at once,
+        // otherwise we would filter  and only fetch rooms that are in menu status(joinable)
         for (const room of state.gameRooms.values()) {
             const sessionCard = document.createElement('div')
             sessionCard.id = room.id

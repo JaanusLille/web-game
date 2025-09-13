@@ -1,8 +1,14 @@
 import type { Player } from "../player-client";
 import { socket } from "../../../network/socket";
 import { appState } from "../../../../utils/appState";
+import { getGameMode } from "../mode/gameMode";
+import { showPauseModal, hidePauseModal } from "../state/pauseModal";
+import { getCurrentState, setCurrentState } from "../state/gameState";
+import { resetSingleplayerLastUpdate } from "../state/singlePlayerManager";
 
 const MAX_CHARGE = 500; /**Should remove this constant from client */ 
+
+let activeCleanup: (() => void) | null = null;
 
 export const controlStates: Record<string, ControlState> = {};
 //------------------------------------------------------------------------------
@@ -33,7 +39,11 @@ export function startControlEmitter(playerId: string, state: ControlState, inter
 
 
 //------------------------------------------------------------------------------
-export function setupControls(player: Player) {
+export function setupControls(player: Player, mode: "singleplayer" | "multiplayer") {
+    if (activeCleanup) {
+    activeCleanup();
+    activeCleanup = null;
+  }
   const state: ControlState = {
     mouseX: 0,
     mouseY: 0,
@@ -43,32 +53,40 @@ export function setupControls(player: Player) {
     isMoving: false,
     burstApplied: false,
     chargeDuration: 0
-    
+
   };
 
   controlStates[player.id] = state;
   const emitter = startControlEmitter(player.id, state);
 
   const onMouseMove = (e: MouseEvent) => {
+    // console.log("Controls initialized for", player.id, "current state:", getCurrentState());
+    if (getCurrentState() !== "playing") return;
+
     const arena = document.getElementById("game-container");
     if (!arena) return;
     const rect = arena.getBoundingClientRect();
-    state.mouseX = (e.clientX - rect.left)/ rect.width;
-    state.mouseY = (e.clientY - rect.top)/ rect.height;
-
+    state.mouseX = (e.clientX - rect.left) / rect.width;
+    state.mouseY = (e.clientY - rect.top) / rect.height;
     state.mouseX = Math.max(0, Math.min(1, state.mouseX));
     state.mouseY = Math.max(0, Math.min(1, state.mouseY));
   };
 
   const onMouseDown = (e: MouseEvent) => {
+    // console.log("Controls initialized for", player.id, "current state:", getCurrentState());
+    if (getCurrentState() !== "playing") return;
     if (e.button === 0) state.isMoving = true;
   };
 
   const onMouseUp = (e: MouseEvent) => {
+    // console.log("Controls initialized for", player.id, "current state:", getCurrentState());
+    if (getCurrentState() !== "playing") return;
     if (e.button === 0) state.isMoving = false;
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // console.log("Controls initialized for", player.id, "current state:", getCurrentState());
+    if (getCurrentState() !== "playing") return;
     if (e.code === "Space" && !state.isCharging) {
       state.isCharging = true;
       state.chargeStart = Date.now();
@@ -77,14 +95,28 @@ export function setupControls(player: Player) {
   };
 
   const onKeyUp = (e: KeyboardEvent) => {
-    if (e.code === "KeyP" && appState.currentRoom?.hostId === player.id) {
-      console.log("sending pause from", socket.id);
-      /**TODO: and is game master check also */
-      socket.emit("game-master-control", { action: "pause", by: socket.id })
+    if (e.code === "KeyP") {
+      // console.log("Current state: ", getCurrentState());
+      // console.log("Key P-ressed");
+      // const mode = getGameMode();
+
+      if (mode === "singleplayer") {
+        const newState = getCurrentState() === "paused" ? "playing" : "paused";
+        setCurrentState(newState);
+        // console.log("Singleplayer pause toggled :", newState);
+
+        if (newState === "paused") {
+          showPauseModal();
+        } else {
+          hidePauseModal();
+          resetSingleplayerLastUpdate();
+        }
+      } else if (mode === "multiplayer" && appState.currentRoom?.hostId === player.id) {
+        socket.emit("game-master-control", { action: "pause", by: socket.id });
+      }
     }
-  
-    if (e.code === "Space" && state.isCharging) {
-      // Capture duration, but clamp to MAX_CHARGE
+
+  if (e.code === "Space" && state.isCharging) {
       const duration = Math.min(Date.now() - state.chargeStart, MAX_CHARGE);
 
       state.isCharging = false;
@@ -97,25 +129,27 @@ export function setupControls(player: Player) {
         state.chargeDuration = 0;
       }, 600);
     }
-    };
-
-        document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mousedown", onMouseDown);
-    document.addEventListener("mouseup", onMouseUp);
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("keyup", onKeyUp);
-
-    // --- Return cleanup ---
-    return () => {
-      clearInterval(emitter);
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mousedown", onMouseDown);
-      document.removeEventListener("mouseup", onMouseUp);
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("keyup", onKeyUp);
-      delete controlStates[player.id];
   };
 
+  document.addEventListener("mousemove", onMouseMove);
+  document.addEventListener("mousedown", onMouseDown);
+  document.addEventListener("mouseup", onMouseUp);
+  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keyup", onKeyUp);
+
+
+  const cleanup = () => {
+    clearInterval(emitter);
+    document.removeEventListener("mousemove", onMouseMove);
+    document.removeEventListener("mousedown", onMouseDown);
+    document.removeEventListener("mouseup", onMouseUp);
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("keyup", onKeyUp);
+    delete controlStates[player.id];
+  };
+  activeCleanup = cleanup;
+
+  return { state, cleanup };
 }
 
 

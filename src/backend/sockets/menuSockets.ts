@@ -53,7 +53,6 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
             }
         })
 
-        //socket.emit('create-room-request', socket.id, currentName) in createSessionBrowser.ts @105
         socket.on("create-room-request", (creatorId, playerName?) => {
             if (gameRooms.size >= 1) {
                 return;
@@ -142,7 +141,7 @@ export default function menuSockets(io: Server, gameRooms: Map<string, RoomEntit
                 broadcastSessionsList();
                 return;
             }
-            /**If room is not empty, update room*/
+            /**If room is not empty, Update room*/
             io.to(roomId).emit('room-update', currentRoom);
 
             broadcastSessionsList();

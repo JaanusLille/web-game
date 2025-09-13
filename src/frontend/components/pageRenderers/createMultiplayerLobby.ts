@@ -127,7 +127,7 @@ export async function createMultiplayerLobby(roomId: string): Promise<PageSetup>
         startButton?.removeEventListener('click', onStartButtonClicked);
         playerList.removeEventListener('click', onRemovePlayerClick)
     };
-        socket.emit("current-room-data-request", (roomId));
+            socket.emit("current-room-data-request", (roomId));
     
     //Return div and its socket cleaners
     return { element: tempDiv, cleanup };

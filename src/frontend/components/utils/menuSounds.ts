@@ -4,7 +4,7 @@ const SOUND_PATHS = {
   menuClick: 'src/assets/sounds/mixkit-stapling-paper-2995.wav',
   startGame: `src/assets/sounds/yooooooooooooooooooooooooo_4.mp3`,
   defaultMusic: `src/assets/sounds/Asian Drums.mp3`
-  // You can add more sounds here for other events
+  // Cann add more sounds here for other events
   // gameStart: '../assets/sounds/game-start.mp3',
 };
 
@@ -46,12 +46,5 @@ export function stopDefaultMusic() {
     if(defaultMusic) {
         defaultMusic.pause();
         defaultMusic.currentTime = 0;
-    }
-}
-
-export function stopGameMusic() {
-    if(startGameAudio) {
-        startGameAudio.pause();
-        startGameAudio.currentTime = 0;
     }
 }

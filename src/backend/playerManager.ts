@@ -23,12 +23,10 @@ export function addPlayer(id: string, username: string) {
     let position = positions.find(pos =>
         !usedPositions.some(up => up.x === pos.x && up.y === pos.y)
     );
-    /**TODO: remove? */
     if (!position) {
         position = positions[0];
         console.warn("All starting positions are taken, assigning default position.");
     }
-    /**Index is used to assign proper image to character(reuses positions for indexing) */
     const index = positions.findIndex(pos => pos.x === position.x && pos.y === position.y);
 
     const player = new PlayerEntity(id, username, position.x, position.y);
@@ -107,7 +105,6 @@ export function resetPlayers() {
   Object.keys(players).forEach((id) => delete players[id]);
 }
 
-/**TODO: SIMPLIFY, same for loop 4 times?  */
 export function update(delta: number) {
   if(getCurrentState() === 'playing' || getCurrentState() === 'gameover'){
     updateMatchTimer();
