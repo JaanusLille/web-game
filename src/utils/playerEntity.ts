@@ -1,6 +1,8 @@
 // PlayerEntity.ts (shared server/client logic)
 
 export class PlayerEntity {
+  burstSpeed?: number;
+  customDamping?: number;
   public id: string;
   public x: number;
   public y: number;
@@ -181,7 +183,8 @@ resolveCollisionWith(other: PlayerEntity) {
         this.vy += this.inputVY * delta;
 
         // Apply small damping outside burst
-        const dampingPerSecond = 0.5;
+        const dampingPerSecond = this.customDamping ?? 0.5;
+
 
         this.vx *= Math.pow(dampingPerSecond, delta);
         this.vy *= Math.pow(dampingPerSecond, delta);
@@ -197,13 +200,6 @@ resolveCollisionWith(other: PlayerEntity) {
     this.x = Math.max(0, Math.min(1, this.x));
     this.y = Math.max(0, Math.min(1, this.y));
     this.checkArenaCollision();
-
-    // Debug log per frame
-    //   `[updatePosition] ${this.id} | burstTimer=${this.burstTimer.toFixed(3)} moving=${moving} ` +
-    //   `pos=(${this.x.toFixed(3)},${this.y.toFixed(3)}) ` +
-    //   `deltaPos=(${(this.x - oldX).toFixed(4)},${(this.y - oldY).toFixed(4)}) ` +
-    //   `vel=(${this.vx.toFixed(4)},${this.vy.toFixed(4)})`
-    // );
   }
 }
 

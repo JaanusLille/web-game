@@ -6,6 +6,7 @@ import { updatePlayerControls } from "../controls";
 import { updateAIPlayer } from "../ai/index";
 
 
+let animationFrameID: number;
 let lastTimeStamp = performance.now();
 let resizeBound = false;
 let fps = 0;
@@ -44,6 +45,7 @@ function gameLoop(timestamp: number) {
 
         updateSingleplayerGameLogic(delta);
         updateSingleplayerTimer(); // Only ticks while playing
+        console.log(`[GameLoop] Active player IDs:`, Object.keys(frontendPlayers));
     }
 
     requestAnimationFrame(gameLoop);
@@ -62,5 +64,11 @@ window.addEventListener("resize", () => {
 });
 
 export function startGameLoop() {
-    requestAnimationFrame(gameLoop);
+  animationFrameID = requestAnimationFrame(gameLoop);
+}
+
+export function cancelAnimationLoop() {
+  if (animationFrameID) {
+    cancelAnimationFrame(animationFrameID);
+  }
 }

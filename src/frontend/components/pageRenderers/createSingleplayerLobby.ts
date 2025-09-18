@@ -38,6 +38,7 @@ export async function createSingleplayerLobby(): Promise<PageSetup> {
           const option = document.createElement("option");
           option.value = speed.toLowerCase();
           option.text = speed;
+          if (speed === "Normal") option.selected = true; 
           select.appendChild(option);
         });
         ["Red", "Blue", "Green", "Yellow"].forEach(color => {
@@ -62,7 +63,7 @@ export async function createSingleplayerLobby(): Promise<PageSetup> {
 
     // Start button
     startBtn.addEventListener('click', () => {
-      const selectedDifficulty = parseInt(difficultySelect.value) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+      const selectedDifficulty = parseInt(difficultySelect.value) as 1 | 2 | 3;
       const opponents = parseInt(opponentCountSelect.value) as 1 | 2 | 3;
 
       const aiColors: string[] = [];
@@ -93,7 +94,7 @@ export async function createSingleplayerLobby(): Promise<PageSetup> {
   }
 
   const cleanup = () => {
-    };
+  };
 
-    return { element: tempDiv, cleanup };
+  return { element: tempDiv, cleanup };
 }

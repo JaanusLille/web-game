@@ -1,5 +1,6 @@
 import type { LeaderboardEntry } from "../../../backend/types";
 import type { RoomEntity } from "../../../backend/types";
+import { cleanupSingleplayerGame } from "../../client/game/state/singlePlayerManager";
 import { socket } from "../../network/socket";
 import { updateVolume } from "../pageRenderers/createSettings";
 import { playDefaultMusic, playMenuClickSound, playStartGameAudio, stopDefaultMusic } from "../utils/menuSounds";
@@ -24,6 +25,7 @@ export function initGlobalListeners() {
                 socket.emit("remove-player-request", { roomId: appState.currentRoom?.id, playerId: socket.id, action: "leave" });
                 updateState({ currentRoom: null });
                 renderPage('front-page');
+                cleanupSingleplayerGame();
                 playDefaultMusic(true);
             } else if (target.classList.contains('rematch-btn') || (target.id === 'restart-btn')) {
                 socket.emit('restart-game-request', (appState.currentRoom?.id));

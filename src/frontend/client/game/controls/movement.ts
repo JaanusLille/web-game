@@ -21,7 +21,9 @@ export function updateVelocity(player: Player, controls: ControlState) {
 
   // Character no move while space is pressed down: 
   if (controls.isCharging) {
-    player.stopMovement(); 
+    // player.stopMovement(); 
+    player.inputVX = 0;
+    player.inputVY = 0;
     return;
   }
 
@@ -35,9 +37,13 @@ if (controls.isBursting) {
   else if (controls.isMoving) {
     const vx = Math.cos(angle) * player.speed;
     const vy = Math.sin(angle) * player.speed;
-    player.setVelocity(vx, vy);
+    // player.setVelocity(vx, vy);
+    player.inputVX = vx;
+    player.inputVY = vy;
   } 
   else if (!controls.isCharging && !controls.isBursting) {
-    player.stopMovement();
+    // player.stopMovement();
+    player.inputVX = 0;
+    player.inputVY = 0;
   } 
 }

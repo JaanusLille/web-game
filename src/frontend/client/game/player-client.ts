@@ -1,4 +1,5 @@
 import { PlayerEntity } from "../../../utils/playerEntity";
+import { frontendPlayers } from "./game";
 import { playBounceSound, playPlayerOutSound } from "./utils/sound";
 
 const playerImages = [
@@ -9,6 +10,8 @@ const playerImages = [
 ];
 
 export class Player extends PlayerEntity {
+  isReady = false;
+  hasScheduledDestroy = false;
   public element: HTMLDivElement;
   private container: HTMLElement;
   private lastBounceTime = 0;
@@ -51,15 +54,19 @@ export class Player extends PlayerEntity {
 override checkArenaCollision() {
   super.checkArenaCollision();
 
-  if (this.isOut) {
-    if (!this.hasPlayedOutSound) {
-      playPlayerOutSound();
-      this.hasPlayedOutSound = true;
-    }
-      setTimeout(() => {
+if (this.isOut) {
+  if (!this.hasPlayedOutSound) {
+    playPlayerOutSound();
+    this.hasPlayedOutSound = true;
+  }
+
+  if (!this.hasScheduledDestroy) {
+    this.hasScheduledDestroy = true;
+    setTimeout(() => {
       this.destroy();
     }, 1000);
-  } else {
+  }
+} else {
     this.hasPlayedOutSound = false;
   }
 }
@@ -101,15 +108,26 @@ override checkArenaCollision() {
     this.element.style.filter = this.isOut ? "grayscale(100%)" : "none";
   }
 
+  remove() {
+  this.element?.remove();
+}
+
   onResize() {
     if (this.initialized) this.updateRender();
   }
 
-  destroy() {
-    if (this.element && this.element.parentNode) {
-      this.element.parentNode.removeChild(this.element);
-    }
+destroy() {
+  
+  if (this.element) {
+    this.element.remove();
   }
+
+delete frontendPlayers[this.id];
+
+  delete frontendPlayers[this.id];
+  this.hasScheduledDestroy = false;
+  this.hasPlayedOutSound = false;
+}
 
   syncFromServer(data: {
     x: number;

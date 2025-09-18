@@ -144,4 +144,6 @@ Then after having installed dependencies, run the frontend in one terminal and b
 
 - If you want to play Single-Player, it is not necessary to run the backend server ("npm run server"). Only the frontend ("npm run dev") is necessary. 
 
+- The Single-Player has 3 difficulty levels. In level 1 the AI is not as aggressive and the ring is not as slippery. In level 3 it is the opposite. 
+
 - Good Luck 😊

@@ -10,8 +10,7 @@ import { getSingleplayerDifficulty } from "./mode/difficulty";
 
 function getSpeedFromLabel(label: string): number {
     switch (label.toLowerCase()) {
-        // case "slow": return 0.25;
-        case "slow": return 0.01;
+        case "slow": return 0.20;
         case "normal": return 0.35;
         case "fast": return 0.45;
         case "very fast": return 0.6;
@@ -27,7 +26,7 @@ const startingPositions = [
     { x: 0.75, y: 0.75 }
 ];
 
-export async function startSingleplayerGame(difficulty: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, numberOfOpponents: 1 | 2 | 3, speedSettings: string[]) {
+export async function startSingleplayerGame(difficulty: 1 | 2 | 3, numberOfOpponents: 1 | 2 | 3, speedSettings: string[]) {
     arena = document.getElementById("game-container")! as HTMLDivElement;
     if (!arena) throw new Error("Arena not found in DOM");
 
@@ -52,11 +51,11 @@ export async function startSingleplayerGame(difficulty: 1 | 2 | 3 | 4 | 5 | 6 | 
     humanPlayer.setPosition(humanPos.x, humanPos.y);
     frontendPlayers[humanPlayer.id] = humanPlayer;
     initPlayerControls(humanPlayer);
-    humanPlayer.setColor(humanColor); 
+    humanPlayer.setColor(humanColor);
 
     humanPlayer.initialize();
     humanPlayer.element.style.display = "block";
-    humanPlayer.updateRender(); 
+    humanPlayer.updateRender();
 
     // AI players
     for (let i = 1; i <= numberOfOpponents; i++) {
@@ -73,10 +72,12 @@ export async function startSingleplayerGame(difficulty: 1 | 2 | 3 | 4 | 5 | 6 | 
         ai.setPosition(pos.x, pos.y);
         frontendPlayers[id] = ai;
         ai.initialize();
-         // if AI needs to be shown
     }
 
 
     playSong("/src/assets/sounds/taiko-percussion-loop-preparation-for-action-355034.mp3", { loop: true, volume: 1 });
-    startGameLoop();
+    requestAnimationFrame(() => {
+        Object.values(frontendPlayers).forEach(p => p.isReady = true);
+        startGameLoop();
+    });
 }

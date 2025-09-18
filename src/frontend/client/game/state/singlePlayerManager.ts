@@ -1,8 +1,10 @@
 import { getCurrentState, setCurrentState } from "./gameState";
 import { getSingleplayerLeaderboard, renderScoreboard } from "./singleplayerLeaderboard.ts";
 import { renderWinScreen } from "../../../components/listeners/globalListeners";
-import { frontendPlayers } from "../game";
+import { frontendPlayers, frontendStructures } from "../game";
 import { socket } from "../../../network/socket.ts";
+import { cancelAnimationLoop } from "../loop/gameLoop.ts";
+import { clearAILevelTargets } from "../ai/aiLevel2.ts";
 
 
 let matchDuration = 60;
@@ -61,6 +63,20 @@ export function renderSingleplayerWinScreen() {
   // renderWinScreen(leaderboard, coloursArray, humanId);
   renderWinScreen(leaderboard, coloursArray, "human", "human");
 }
+
+export function cleanupSingleplayerGame() {
+  clearAILevelTargets();
+  cancelAnimationLoop(); 
+  for (const id in frontendPlayers) {
+    const player = frontendPlayers[id];
+    if (player?.element?.remove) {
+      player.element.remove();
+    }
+    delete frontendPlayers[id];
+  }
+}
+
+
 
 let lastManStandingHandled = false;
 
