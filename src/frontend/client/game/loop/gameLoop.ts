@@ -5,11 +5,13 @@ import { getGameMode } from "../mode/gameMode";
 import { updatePlayerControls } from "../controls";
 import { updateAIPlayer } from "../ai/index";
 
-
-let animationFrameID: number;
-let lastTimeStamp = performance.now();
+let animationFrameID: number | null = null;
+let lastTimeStamp = 0;
+let clockPrimed = false;
 let resizeBound = false;
 let fps = 0;
+let dbgFrameCount = 0;
+
 function gameLoop(timestamp: number) {
     const state = getCurrentState();
 
@@ -22,15 +24,34 @@ function gameLoop(timestamp: number) {
         }
     }
 
-    // If not playing, skip rest but continue looping
     if (state !== "playing") {
-        requestAnimationFrame(gameLoop);
+        lastTimeStamp = timestamp;
+        clockPrimed = false; 
+        animationFrameID = requestAnimationFrame(gameLoop);
         return;
     }
 
-    const delta = (timestamp - lastTimeStamp) / 1000;
+    if (!clockPrimed) {
+        lastTimeStamp = timestamp;
+        clockPrimed = true;
+        dbgFrameCount = 0;
+        animationFrameID = requestAnimationFrame(gameLoop);
+        return;
+    }
+
+    const rawDelta = (timestamp - lastTimeStamp) / 1000;
+    const delta = Math.min(Math.max(rawDelta, 0), 0.033);
     lastTimeStamp = timestamp;
-    fps = 1 / delta;
+    fps = delta > 0 ? (1 / delta) : 0;
+
+    // DELTA DEBUG
+    // ---------------------------------------------------------
+    // const rawDeltaSec = (timestamp - lastTimeStamp) / 1000;
+    // if (dbgFrameCount < 5) {
+    //     console.log(`frame=${dbgFrameCount} rawDelta=${rawDeltaSec.toFixed(3)}s state=${state}`);
+    // }
+    // dbgFrameCount++;
+    // ---------------------------------------------------------
 
     updatePlayerControls();
 
@@ -45,10 +66,9 @@ function gameLoop(timestamp: number) {
 
         updateSingleplayerGameLogic(delta);
         updateSingleplayerTimer(); // Only ticks while playing
-        console.log(`[GameLoop] Active player IDs:`, Object.keys(frontendPlayers));
     }
 
-    requestAnimationFrame(gameLoop);
+    animationFrameID = requestAnimationFrame(gameLoop);
 
     if (!resizeBound) {
         resizeBound = true;
@@ -58,17 +78,25 @@ function gameLoop(timestamp: number) {
     }
 }
 
-
 window.addEventListener("resize", () => {
     Object.values(frontendPlayers).forEach(p => p.onResize());
 });
 
 export function startGameLoop() {
-  animationFrameID = requestAnimationFrame(gameLoop);
+    if (animationFrameID !== null) {
+        return;
+    }
+    // console.log("startGameLoop called");
+    clockPrimed = false;
+    lastTimeStamp = 0;
+    animationFrameID = requestAnimationFrame(gameLoop);
 }
 
 export function cancelAnimationLoop() {
-  if (animationFrameID) {
-    cancelAnimationFrame(animationFrameID);
-  }
+    // console.log("cancelAnimationLoop called, id=", animationFrameID);
+    if (animationFrameID !== null) {
+        cancelAnimationFrame(animationFrameID);
+        animationFrameID = null;
+    }
+    clockPrimed = false;
 }

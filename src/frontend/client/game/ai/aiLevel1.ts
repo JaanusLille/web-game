@@ -61,7 +61,9 @@ export function runAI_Level1(ai: Player, delta: number) {
 
   let target = frontendPlayers[state.targetId];
   if (!target || target.isOut) {
-      // Target is gone or out — pick a new one immediately
+    
+      // Target is gone or out
+      // pick a new one immediately
       const newTargetId = pickTarget(ai);
       if (!newTargetId) return;
       state.targetId = newTargetId;
@@ -71,6 +73,7 @@ export function runAI_Level1(ai: Player, delta: number) {
 
     if (!target || target.isOut) return;
   }
+
 
   const dx = target.x - ai.x;
   const dy = target.y - ai.y;
