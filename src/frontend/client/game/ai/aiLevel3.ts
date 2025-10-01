@@ -101,7 +101,8 @@ export function runAI_Level3(ai: Player, delta: number) {
       state.isCharging = true;
       state.chargeTime = 0;
     } else {
-      const controlMultiplier = 1.4;
+      ai.customDamping = 0.3;
+      const controlMultiplier = 2;
       ai.inputVX = directionX * ai.speed * controlMultiplier;
       ai.inputVY = directionY * ai.speed * controlMultiplier;
     }

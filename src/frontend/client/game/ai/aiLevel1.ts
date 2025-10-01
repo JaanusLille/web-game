@@ -105,7 +105,7 @@ export function runAI_Level1(ai: Player, delta: number) {
       state.isCharging = true;
       state.chargeTime = 0;
     } else {
-      const controlMultiplier = 1.4;
+      const controlMultiplier = 0.5;
       ai.inputVX = directionX * ai.speed * controlMultiplier;
       ai.inputVY = directionY * ai.speed * controlMultiplier;
     }
